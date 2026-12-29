@@ -292,10 +292,10 @@ transform = Transform3D(0.743145, 0, -0.669131, 0, 1, 0, 0.669131, 0, 0.743145, 
 transform = Transform3D(0.743145, 0, -0.669131, 0, 1, 0, 0.669131, 0, 0.743145, 24, 0.18, 30)
 
 [node name="JetBridgeWest" parent="." instance=ExtResource("ext18")]
-transform = Transform3D(0.669131, 0, 0.743145, 0, 1, 0, -0.743145, 0, 0.669131, -30.7, 0.18, 10.6)
+transform = Transform3D(0.995917, 0.000000, 0.094428, 0.000000, 1.000000, 0.000000, -0.090273, 0.000000, 1.041756, -20.000000, 0.180000, 3.900000)
 
 [node name="JetBridgeEast" parent="." instance=ExtResource("ext18")]
-transform = Transform3D(0.669131, 0, 0.743145, 0, 1, 0, -0.743145, 0, 0.669131, 17.3, 0.18, 10.6)
+transform = Transform3D(0.846154, 0.000000, 0.757679, 0.000000, 1.000000, 0.000000, -0.532939, 0.000000, 1.202976, 20.000000, 0.180000, 3.900000)
 
 [node name="LandscapingWest" parent="." instance=ExtResource("ext19")]
 transform = Transform3D(0.978148, 0, 0.207912, 0, 1, 0, -0.207912, 0, 0.978148, -68, 0, 34)
