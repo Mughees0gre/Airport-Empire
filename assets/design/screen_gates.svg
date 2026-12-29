@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-labelledby="title desc">
+<title id="title">Airport Empire — gate information panel</title><desc id="desc">Gate 1 occupied by SK318 ready for departure with turnaround progress. Gate 2 assigned to NV042 waiting for runway. How gates work explainer.</desc>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&amp;display=swap');
+  .sans { font-family: 'Barlow', Arial, Helvetica, "Noto Sans", sans-serif; }
+  .t24 { font-size: 24px; font-weight: 600; }
+  .t16 { font-size: 16px; font-weight: 600; }
+  .t16r { font-size: 16px; font-weight: 400; }
+  .t13 { font-size: 13px; font-weight: 400; }
+  .t13b { font-size: 13px; font-weight: 600; }
+  .t11 { font-size: 11px; font-weight: 400; }
+  .t11b { font-size: 11px; font-weight: 600; }
+  .tnum { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; }
+</style>
+<defs>
+  <filter id="elev1" x="-20%" y="-60%" width="140%" height="220%"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#000000" flood-opacity="0.25"/></filter>
+  <filter id="elev2" x="-20%" y="-40%" width="140%" height="200%"><feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#000000" flood-opacity="0.38"/></filter>
+  <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#77875F"/><stop offset="1" stop-color="#57684E"/></linearGradient>
+  <linearGradient id="asphaltGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B3F45"/><stop offset="1" stop-color="#2A2D32"/></linearGradient>
+  <linearGradient id="panelGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#272F36"/><stop offset="1" stop-color="#1D2228"/></linearGradient>
+  <linearGradient id="topGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#20262D"/><stop offset="1" stop-color="#171B1F"/></linearGradient>
+  <linearGradient id="sepGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3A424B" stop-opacity="0"/><stop offset="0.5" stop-color="#3A424B"/><stop offset="1" stop-color="#3A424B" stop-opacity="0"/></linearGradient>
+  <radialGradient id="vignette" cx="0.5" cy="0.42" r="0.75"><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#0A0E0A" stop-opacity="0.38"/></radialGradient>
+</defs>
+<rect x="0" y="0" width="1280" height="720" fill="url(#groundGrad)"/>
+<polygon points="0,0 520,0 432,296 0,352" fill="#687B61"/>
+<polygon points="760,0 1280,0 1280,264 824,176" fill="#687B61"/>
+<polygon points="0,472 1280,432 1280,720 0,720" fill="#56684F"/>
+<polygon points="208,448 464,448 448,600 192,600" fill="#8E9494"/>
+<polygon points="816,448 1072,448 1088,600 832,600" fill="#8E9494"/>
+<polygon points="600,0 680,0 736,720 544,720" fill="url(#asphaltGrad)"/>
+<line x1="604" y1="0" x2="552" y2="720" stroke="#CBD0D2" stroke-width="2" opacity="0.45"/>
+<line x1="676" y1="0" x2="728" y2="720" stroke="#CBD0D2" stroke-width="2" opacity="0.9"/>
+<polygon points="192,464 536,464 528,520 192,520" fill="url(#asphaltGrad)"/>
+<polygon points="744,464 1088,464 1088,520 752,520" fill="url(#asphaltGrad)"/>
+<line x1="208" y1="492" x2="520" y2="492" stroke="#D8C877" stroke-width="4" stroke-dasharray="16 16" opacity="0.85"/>
+<line x1="760" y1="492" x2="1072" y2="492" stroke="#D8C877" stroke-width="4" stroke-dasharray="16 16" opacity="0.85"/>
+<rect x="0" y="624" width="1280" height="32" fill="#7E8380" opacity="0.85"/><rect x="0" y="0" width="1280" height="720" fill="#0F1418" opacity="0.5"/><rect x="0" y="0" width="1280" height="720" fill="url(#vignette)"/><g class="sans">
+  <rect x="0" y="0" width="1280" height="56" fill="url(#topGrad)" fill-opacity="0.96"/>
+  <line x1="0" y1="56" x2="1280" y2="56" stroke="#343A40" stroke-width="1"/>
+  <text x="16" y="36" class="t16" fill="#E8ECEE">Airport Empire</text>
+  <text x="640" y="36" class="t13" fill="#C7CED4" text-anchor="middle">Gates</text>
+  <text x="1144" y="36" class="t13 tnum" fill="#9AA3AB" text-anchor="end">09:41</text>
+  <rect x="1160" y="4" width="48" height="48" rx="6" fill="#262C32" stroke="#394049"/>
+  <rect x="1177" y="18" width="5" height="20" fill="#C7CED4"/><rect x="1188" y="18" width="5" height="20" fill="#C7CED4"/>
+</g><g class="sans" filter="url(#elev1)"><rect x="16" y="72" width="616" height="380" rx="8" fill="url(#panelGrad)" fill-opacity="0.94" stroke="#394049"/></g><g class="sans"><line x1="24" y1="73" x2="624" y2="73" stroke="#FFFFFF" stroke-width="1" opacity="0.07"/></g><path d="M34 107 L34 98 L41 92 L48 98 L48 107 M32 107 L50 107" fill="#000000" fill-opacity="0" stroke="#C7CED4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="64" y="112" class="t16" fill="#E8ECEE">Gate 1</text><rect x="516" y="92" width="100" height="24" rx="12" fill="#262E35" stroke="#394049"/><text x="566" y="108" class="t11b" fill="#D9A441" text-anchor="middle">Occupied</text><polygon points="52.0,154.8 55.0,164.4 64.0,171.6 64.0,175.2 55.0,174.0 55.0,178.8 58.0,183.6 46.0,183.6 49.0,178.8 49.0,174.0 40.0,175.2 40.0,171.6 49.0,164.4" fill="#C7CED4"/><text x="80" y="176" class="t24 tnum" fill="#E8ECEE">SK318</text><text x="176" y="176" class="t16" fill="#9AA3AB">Lark</text><circle cx="48" cy="204" r="9" fill="#000000" fill-opacity="0" stroke="#D9A441" stroke-width="2"/><polyline points="48,200 48,204 52,206" fill="#000000" fill-opacity="0" stroke="#D9A441" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="68" y="212" class="t16" fill="#D9A441">Ready for departure</text><text x="32" y="264" class="t13" fill="#9AA3AB">Turnaround</text><text x="616" y="264" class="t13b tnum" fill="#E8ECEE" text-anchor="end">62%</text><rect x="32" y="276" width="584" height="8" rx="4" fill="#31383F"/><rect x="32" y="276" width="362" height="8" rx="4" fill="#D9A441"/><line x1="32" y1="308" x2="616" y2="308" stroke="url(#sepGrad)"/><text x="32" y="340" class="t13" fill="#9AA3AB">Arrived</text><text x="616" y="340" class="t13b tnum" fill="#C7CED4" text-anchor="end">08:57</text><text x="32" y="372" class="t13" fill="#9AA3AB">Next step</text><text x="616" y="372" class="t13b" fill="#C7CED4" text-anchor="end">Taxi out when the runway is free</text><text x="32" y="420" class="t11" fill="#9AA3AB">Held by SK318 until take-off taxi begins.</text><g class="sans" filter="url(#elev2)"><rect x="648" y="72" width="616" height="380" rx="8" fill="url(#panelGrad)" fill-opacity="0.95" stroke="#394049"/></g><g class="sans"><line x1="656" y1="73" x2="1256" y2="73" stroke="#FFFFFF" stroke-width="1" opacity="0.07"/></g><path d="M666 107 L666 98 L673 92 L680 98 L680 107 M664 107 L682 107" fill="#000000" fill-opacity="0" stroke="#C7CED4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="696" y="112" class="t16" fill="#E8ECEE">Gate 2</text><rect x="1148" y="92" width="100" height="24" rx="12" fill="#262E35" stroke="#394049"/><text x="1198" y="108" class="t11b" fill="#6E9BB8" text-anchor="middle">Assigned</text><polygon points="684.0,154.8 687.0,164.4 696.0,171.6 696.0,175.2 687.0,174.0 687.0,178.8 690.0,183.6 678.0,183.6 681.0,178.8 681.0,174.0 672.0,175.2 672.0,171.6 681.0,164.4" fill="#C7CED4"/><text x="712" y="176" class="t24 tnum" fill="#E8ECEE">NV042</text><text x="808" y="176" class="t16" fill="#9AA3AB">Kestrel</text><circle cx="680" cy="204" r="9" fill="#000000" fill-opacity="0" stroke="#D9A441" stroke-width="2"/><polyline points="680,200 680,204 684,206" fill="#000000" fill-opacity="0" stroke="#D9A441" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="700" y="212" class="t16" fill="#D9A441">Waiting for runway</text><text x="664" y="264" class="t13" fill="#9AA3AB">Runway queue</text><text x="1248" y="264" class="t13b tnum" fill="#E8ECEE" text-anchor="end">2nd</text><rect x="664" y="276" width="584" height="8" rx="4" fill="#31383F"/><rect x="664" y="276" width="292" height="8" rx="4" fill="#6E9BB8"/><line x1="664" y1="308" x2="1248" y2="308" stroke="url(#sepGrad)"/><text x="664" y="340" class="t13" fill="#9AA3AB">Assigned</text><text x="1248" y="340" class="t13b" fill="#C7CED4" text-anchor="end">Automatically on arrival</text><text x="664" y="372" class="t13" fill="#9AA3AB">Route</text><text x="1248" y="372" class="t13b tnum" fill="#C7CED4" text-anchor="end">NOR → SKP</text><text x="664" y="420" class="t11" fill="#9AA3AB">Assigned to NV042. TL204 is waiting for a free gate.</text><g class="sans" filter="url(#elev1)"><rect x="16" y="468" width="1248" height="164" rx="8" fill="url(#panelGrad)" fill-opacity="0.94" stroke="#394049"/></g><g class="sans"><line x1="24" y1="469" x2="1256" y2="469" stroke="#FFFFFF" stroke-width="1" opacity="0.07"/></g><text x="32" y="500" class="t11b" fill="#9AA3AB">How gates work</text><text x="32" y="536" class="t13b" fill="#E8ECEE">Automatic assignment</text><text x="32" y="560" class="t13" fill="#9AA3AB">Arriving flights are given a free gate</text><text x="32" y="580" class="t13" fill="#9AA3AB">automatically. Gates are held until take-off</text><text x="32" y="600" class="t13" fill="#9AA3AB">taxi begins.</text><text x="440" y="536" class="t13b" fill="#E8ECEE">One shared runway</text><text x="440" y="560" class="t13" fill="#9AA3AB">Landings and take-offs share a single</text><text x="440" y="580" class="t13" fill="#9AA3AB">runway, so flights queue in turn.</text><text x="848" y="536" class="t13b" fill="#E8ECEE">Waiting for a gate</text><text x="848" y="560" class="t13" fill="#9AA3AB">TL204 will be assigned the next gate that</text><text x="848" y="580" class="t13" fill="#9AA3AB">frees up.</text>
+</svg>

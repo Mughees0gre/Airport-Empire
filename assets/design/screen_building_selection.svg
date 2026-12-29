@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-labelledby="title desc">
+<title id="title">Airport Empire — contextual building selection panel</title><desc id="desc">Terminal 1 selected on the airfield with dashed selection ring. Context panel shows condition, level, gates served, flights today, and actions including an M3 proposal upgrade.</desc>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&amp;display=swap');
+  .sans { font-family: 'Barlow', Arial, Helvetica, "Noto Sans", sans-serif; }
+  .t24 { font-size: 24px; font-weight: 600; }
+  .t16 { font-size: 16px; font-weight: 600; }
+  .t16r { font-size: 16px; font-weight: 400; }
+  .t13 { font-size: 13px; font-weight: 400; }
+  .t13b { font-size: 13px; font-weight: 600; }
+  .t11 { font-size: 11px; font-weight: 400; }
+  .t11b { font-size: 11px; font-weight: 600; }
+  .tnum { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; }
+</style>
+<defs>
+  <filter id="elev1" x="-20%" y="-60%" width="140%" height="220%"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#000000" flood-opacity="0.25"/></filter>
+  <filter id="elev2" x="-20%" y="-40%" width="140%" height="200%"><feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#000000" flood-opacity="0.38"/></filter>
+  <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#77875F"/><stop offset="1" stop-color="#57684E"/></linearGradient>
+  <linearGradient id="asphaltGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B3F45"/><stop offset="1" stop-color="#2A2D32"/></linearGradient>
+  <linearGradient id="panelGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#272F36"/><stop offset="1" stop-color="#1D2228"/></linearGradient>
+  <linearGradient id="topGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#20262D"/><stop offset="1" stop-color="#171B1F"/></linearGradient>
+  <linearGradient id="sepGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3A424B" stop-opacity="0"/><stop offset="0.5" stop-color="#3A424B"/><stop offset="1" stop-color="#3A424B" stop-opacity="0"/></linearGradient>
+  <radialGradient id="vignette" cx="0.5" cy="0.42" r="0.75"><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#0A0E0A" stop-opacity="0.38"/></radialGradient>
+</defs>
+<rect x="0" y="0" width="1280" height="720" fill="url(#groundGrad)"/>
+<polygon points="0,0 520,0 432,296 0,352" fill="#687B61"/>
+<polygon points="760,0 1280,0 1280,264 824,176" fill="#687B61"/>
+<polygon points="0,472 1280,432 1280,720 0,720" fill="#56684F"/>
+<polygon points="208,448 464,448 448,600 192,600" fill="#8E9494"/>
+<polygon points="816,448 1072,448 1088,600 832,600" fill="#8E9494"/>
+<polygon points="600,0 680,0 736,720 544,720" fill="url(#asphaltGrad)"/>
+<line x1="604" y1="0" x2="552" y2="720" stroke="#CBD0D2" stroke-width="2" opacity="0.45"/>
+<line x1="676" y1="0" x2="728" y2="720" stroke="#CBD0D2" stroke-width="2" opacity="0.9"/>
+<polygon points="192,464 536,464 528,520 192,520" fill="url(#asphaltGrad)"/>
+<polygon points="744,464 1088,464 1088,520 752,520" fill="url(#asphaltGrad)"/>
+<line x1="208" y1="492" x2="520" y2="492" stroke="#D8C877" stroke-width="4" stroke-dasharray="16 16" opacity="0.85"/>
+<line x1="760" y1="492" x2="1072" y2="492" stroke="#D8C877" stroke-width="4" stroke-dasharray="16 16" opacity="0.85"/>
+<rect x="0" y="624" width="1280" height="32" fill="#7E8380" opacity="0.85"/><polygon points="120,480 120,520 500,520 500,480 420,452 200,452" fill="#D8DEE2"/><rect x="132" y="500" width="356" height="14" fill="#7FA3C0"/><rect x="112" y="518" width="396" height="6" fill="#000000" opacity="0.14"/><rect x="172" y="382" width="22" height="72" fill="#C9D2D8"/><polygon points="160,382 206,382 198,362 168,362" fill="#7FA3C0"/><rect x="0" y="0" width="1280" height="720" fill="#0F1418" opacity="0.28"/><rect x="0" y="0" width="1280" height="720" fill="url(#vignette)"/><rect x="104" y="438" width="412" height="98" rx="8" fill="none" stroke="#6E9BB8" stroke-width="2" stroke-dasharray="10 7"/><line x1="310" y1="416" x2="310" y2="438" stroke="#6E9BB8" stroke-width="2"/><text x="310" y="406" class="t13b" fill="#E8ECEE" text-anchor="middle">Terminal 1</text><g class="sans">
+  <rect x="0" y="0" width="1280" height="56" fill="url(#topGrad)" fill-opacity="0.96"/>
+  <line x1="0" y1="56" x2="1280" y2="56" stroke="#343A40" stroke-width="1"/>
+  <text x="16" y="36" class="t16" fill="#E8ECEE">Airport Empire</text>
+  <text x="640" y="36" class="t13" fill="#C7CED4" text-anchor="middle">Terminal 1 selected</text>
+  <text x="1144" y="36" class="t13 tnum" fill="#9AA3AB" text-anchor="end">09:41</text>
+  <rect x="1160" y="4" width="48" height="48" rx="6" fill="#262C32" stroke="#394049"/>
+  <rect x="1177" y="18" width="5" height="20" fill="#C7CED4"/><rect x="1188" y="18" width="5" height="20" fill="#C7CED4"/>
+</g><g class="sans" filter="url(#elev1)"><rect x="16" y="664" width="300" height="40" rx="8" fill="url(#panelGrad)" fill-opacity="0.92" stroke="#394049"/></g><g class="sans"><line x1="24" y1="665" x2="308" y2="665" stroke="#FFFFFF" stroke-width="1" opacity="0.07"/></g><text x="32" y="692" class="t13" fill="#C7CED4">Tap a building to select it</text><g class="sans" filter="url(#elev2)"><rect x="944" y="72" width="320" height="560" rx="8" fill="url(#panelGrad)" fill-opacity="0.95" stroke="#394049"/></g><g class="sans"><line x1="952" y1="73" x2="1256" y2="73" stroke="#FFFFFF" stroke-width="1" opacity="0.07"/></g><rect x="944" y="88" width="4" height="528" fill="#6E9BB8" opacity="0.9"/><text x="968" y="104" class="t11b" fill="#9AA3AB">Selected building</text><text x="968" y="140" class="t24" fill="#E8ECEE">Terminal 1</text><text x="968" y="166" class="t13" fill="#9AA3AB">Passenger terminal</text><line x1="968" y1="184" x2="1248" y2="184" stroke="url(#sepGrad)"/><text x="968" y="216" class="t13" fill="#9AA3AB">Condition</text><text x="1248" y="216" class="t13b tnum" fill="#7FB069" text-anchor="end">98%</text><rect x="968" y="228" width="280" height="8" rx="4" fill="#31383F"/><rect x="968" y="228" width="274" height="8" rx="4" fill="#7FB069"/><text x="968" y="268" class="t13" fill="#9AA3AB">Level</text><text x="1248" y="268" class="t13b tnum" fill="#C7CED4" text-anchor="end">1</text><text x="968" y="300" class="t13" fill="#9AA3AB">Gates served</text><text x="1248" y="300" class="t13b tnum" fill="#C7CED4" text-anchor="end">2</text><text x="968" y="332" class="t13" fill="#9AA3AB">Flights today</text><text x="1248" y="332" class="t13b tnum" fill="#C7CED4" text-anchor="end">4</text><text x="968" y="364" class="t13" fill="#9AA3AB">Aircraft on stands</text><text x="1248" y="364" class="t13b tnum" fill="#C7CED4" text-anchor="end">2</text><line x1="968" y1="388" x2="1248" y2="388" stroke="url(#sepGrad)"/><rect x="968" y="408" width="280" height="48" rx="6" fill="#262E35" stroke="#4A5560"/><text x="1108" y="437" class="t13b" fill="#E8ECEE" text-anchor="middle">View flights</text><rect x="968" y="468" width="280" height="48" rx="6" fill="#23282D" stroke="#343B42"/><text x="1108" y="497" class="t13b" fill="#7C868F" text-anchor="middle">Upgrade terminal</text><rect x="968" y="528" width="120" height="24" rx="12" fill="#23282D" stroke="#343B42"/><text x="1028" y="544" class="t11b" fill="#9AA3AB" text-anchor="middle">M3 PROPOSAL</text><text x="968" y="584" class="t11" fill="#9AA3AB">Upgrades arrive with the economy in M3.</text>
+</svg>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-labelledby="title desc">
+<title id="title">Airport Empire — expansion management screen</title><desc id="desc">Expansion projects concept for a later milestone. Additional stand and fuel depot locked, extended taxiway in progress, car park complete.</desc>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&amp;display=swap');
+  .sans { font-family: 'Barlow', Arial, Helvetica, "Noto Sans", sans-serif; }
+  .t24 { font-size: 24px; font-weight: 600; }
+  .t16 { font-size: 16px; font-weight: 600; }
+  .t16r { font-size: 16px; font-weight: 400; }
+  .t13 { font-size: 13px; font-weight: 400; }
+  .t13b { font-size: 13px; font-weight: 600; }
+  .t11 { font-size: 11px; font-weight: 400; }
+  .t11b { font-size: 11px; font-weight: 600; }
+  .tnum { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; }
+</style>
+<defs>
+  <filter id="elev1" x="-20%" y="-60%" width="140%" height="220%"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#000000" flood-opacity="0.25"/></filter>
+  <filter id="elev2" x="-20%" y="-40%" width="140%" height="200%"><feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#000000" flood-opacity="0.38"/></filter>
+  <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#77875F"/><stop offset="1" stop-color="#57684E"/></linearGradient>
+  <linearGradient id="asphaltGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B3F45"/><stop offset="1" stop-color="#2A2D32"/></linearGradient>
+  <linearGradient id="panelGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#272F36"/><stop offset="1" stop-color="#1D2228"/></linearGradient>
+  <linearGradient id="topGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#20262D"/><stop offset="1" stop-color="#171B1F"/></linearGradient>
+  <linearGradient id="sepGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3A424B" stop-opacity="0"/><stop offset="0.5" stop-color="#3A424B"/><stop offset="1" stop-color="#3A424B" stop-opacity="0"/></linearGradient>
+  <radialGradient id="vignette" cx="0.5" cy="0.42" r="0.75"><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#0A0E0A" stop-opacity="0.38"/></radialGradient>
+</defs>
+<rect x="0" y="0" width="1280" height="720" fill="url(#groundGrad)"/>
+<polygon points="0,0 520,0 432,296 0,352" fill="#687B61"/>
+<polygon points="760,0 1280,0 1280,264 824,176" fill="#687B61"/>
+<polygon points="0,472 1280,432 1280,720 0,720" fill="#56684F"/>
+<polygon points="208,448 464,448 448,600 192,600" fill="#8E9494"/>
+<polygon points="816,448 1072,448 1088,600 832,600" fill="#8E9494"/>
+<polygon points="600,0 680,0 736,720 544,720" fill="url(#asphaltGrad)"/>
+<line x1="604" y1="0" x2="552" y2="720" stroke="#CBD0D2" stroke-width="2" opacity="0.45"/>
+<line x1="676" y1="0" x2="728" y2="720" stroke="#CBD0D2" stroke-width="2" opacity="0.9"/>
+<polygon points="192,464 536,464 528,520 192,520" fill="url(#asphaltGrad)"/>
+<polygon points="744,464 1088,464 1088,520 752,520" fill="url(#asphaltGrad)"/>
+<line x1="208" y1="492" x2="520" y2="492" stroke="#D8C877" stroke-width="4" stroke-dasharray="16 16" opacity="0.85"/>
+<line x1="760" y1="492" x2="1072" y2="492" stroke="#D8C877" stroke-width="4" stroke-dasharray="16 16" opacity="0.85"/>
+<rect x="0" y="624" width="1280" height="32" fill="#7E8380" opacity="0.85"/><rect x="0" y="0" width="1280" height="720" fill="#0F1418" opacity="0.5"/><rect x="0" y="0" width="1280" height="720" fill="url(#vignette)"/><g class="sans">
+  <rect x="0" y="0" width="1280" height="56" fill="url(#topGrad)" fill-opacity="0.96"/>
+  <line x1="0" y1="56" x2="1280" y2="56" stroke="#343A40" stroke-width="1"/>
+  <text x="16" y="36" class="t16" fill="#E8ECEE">Airport Empire</text>
+  <text x="640" y="36" class="t13" fill="#C7CED4" text-anchor="middle">Expansion</text>
+  <text x="1144" y="36" class="t16 tnum" fill="#E8ECEE" text-anchor="end">$1,150</text>
+  <rect x="1160" y="4" width="48" height="48" rx="6" fill="#262C32" stroke="#394049"/>
+  <rect x="1177" y="18" width="5" height="20" fill="#C7CED4"/><rect x="1188" y="18" width="5" height="20" fill="#C7CED4"/>
+</g><g class="sans" filter="url(#elev1)"><rect x="16" y="72" width="1248" height="120" rx="8" fill="url(#panelGrad)" fill-opacity="0.94" stroke="#394049"/></g><g class="sans"><line x1="24" y1="73" x2="1256" y2="73" stroke="#FFFFFF" stroke-width="1" opacity="0.07"/></g><text x="32" y="104" class="t11b" fill="#9AA3AB">Airport level</text><text x="32" y="140" class="t24 tnum" fill="#E8ECEE">Level 2</text><text x="140" y="140" class="t13" fill="#9AA3AB">Level 3 at 100%</text><rect x="32" y="156" width="700" height="8" rx="4" fill="#31383F"/><rect x="32" y="156" width="280" height="8" rx="4" fill="#6E9BB8"/><text x="760" y="164" class="t13" fill="#9AA3AB">Running the airport well raises your level.</text><g class="sans" filter="url(#elev1)"><rect x="16" y="208" width="1248" height="424" rx="8" fill="url(#panelGrad)" fill-opacity="0.94" stroke="#394049"/></g><g class="sans"><line x1="24" y1="209" x2="1256" y2="209" stroke="#FFFFFF" stroke-width="1" opacity="0.07"/></g><text x="32" y="240" class="t11b" fill="#9AA3AB">Expansion projects</text><text x="1248" y="240" class="t11" fill="#9AA3AB" text-anchor="end">Nothing here is playable in M2</text><line x1="32" y1="252" x2="1248" y2="252" stroke="url(#sepGrad)"/><rect x="32" y="264" width="1216" height="80" rx="6" fill="#23282D" stroke="#343B42"/><rect x="48" y="280" width="112" height="24" rx="12" fill="#23282D" stroke="#343B42"/><text x="104" y="296" class="t11b" fill="#9AA3AB" text-anchor="middle">LOCKED</text><text x="48" y="328" class="t13b tnum" fill="#9AA3AB">$8,000</text><text x="180" y="300" class="t16" fill="#E8ECEE">Additional passenger stand</text><text x="180" y="322" class="t13" fill="#9AA3AB">More parking for aircraft, beside the apron.</text><rect x="1088.0" y="294.0" width="16.0" height="13.0" rx="2" fill="#000000" fill-opacity="0" stroke="#9AA3AB" stroke-width="2"/><path d="M1091.0 294.0 L1091.0 289.0 A5.0 5.0 0 0 1 1101.0 289.0 L1101.0 294.0" fill="#000000" fill-opacity="0" stroke="#9AA3AB" stroke-width="2"/><circle cx="1096" cy="300.5" r="2.2" fill="#9AA3AB"/><text x="1116" y="302" class="t13" fill="#9AA3AB">Locked</text><rect x="32" y="356" width="1216" height="80" rx="6" fill="#23282D" stroke="#343B42"/><rect x="48" y="372" width="112" height="24" rx="12" fill="#23282D" stroke="#343B42"/><text x="104" y="388" class="t11b" fill="#9AA3AB" text-anchor="middle">LOCKED</text><text x="48" y="420" class="t13b tnum" fill="#9AA3AB">$6,500</text><text x="180" y="392" class="t16" fill="#E8ECEE">Fuel depot</text><text x="180" y="414" class="t13" fill="#9AA3AB">Faster turnaround for every flight.</text><rect x="1088.0" y="386.0" width="16.0" height="13.0" rx="2" fill="#000000" fill-opacity="0" stroke="#9AA3AB" stroke-width="2"/><path d="M1091.0 386.0 L1091.0 381.0 A5.0 5.0 0 0 1 1101.0 381.0 L1101.0 386.0" fill="#000000" fill-opacity="0" stroke="#9AA3AB" stroke-width="2"/><circle cx="1096" cy="392.5" r="2.2" fill="#9AA3AB"/><text x="1116" y="394" class="t13" fill="#9AA3AB">Locked</text><rect x="32" y="448" width="1216" height="80" rx="6" fill="#23282D" stroke="#343B42"/><rect x="48" y="464" width="112" height="24" rx="12" fill="#262E35" stroke="#6E9BB8"/><text x="104" y="480" class="t11b" fill="#6E9BB8" text-anchor="middle">IN PROGRESS</text><text x="48" y="512" class="t13b tnum" fill="#E8ECEE">$4,200</text><text x="180" y="484" class="t16" fill="#E8ECEE">Extended taxiway</text><text x="180" y="506" class="t13" fill="#9AA3AB">Shorter taxi times and smoother departures.</text><rect x="760" y="478" width="320" height="8" rx="4" fill="#31383F"/><rect x="760" y="478" width="112" height="8" rx="4" fill="#6E9BB8"/><text x="1096" y="486" class="t13b tnum" fill="#6E9BB8">35% built</text><rect x="32" y="540" width="1216" height="80" rx="6" fill="#23282D" stroke="#343B42"/><rect x="48" y="556" width="112" height="24" rx="12" fill="#262E35" stroke="#394049"/><text x="104" y="572" class="t11b" fill="#7FB069" text-anchor="middle">COMPLETE</text><text x="48" y="604" class="t13b tnum" fill="#E8ECEE">Included</text><text x="180" y="576" class="t16" fill="#E8ECEE">Visitor car park</text><text x="180" y="598" class="t13" fill="#9AA3AB">Expanded parking near the terminal.</text><rect x="760" y="570" width="320" height="8" rx="4" fill="#31383F"/><rect x="760" y="570" width="320" height="8" rx="4" fill="#7FB069"/><text x="1096" y="578" class="t13b tnum" fill="#7FB069">Done</text><text x="32" y="616" class="t11" fill="#9AA3AB">Expansion is a design concept for a later milestone. Costs shown are placeholders.</text>
+</svg>

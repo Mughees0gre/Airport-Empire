@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-labelledby="title desc">
+<title id="title">Airport Empire — pause and settings menu</title><desc id="desc">Pause menu over dimmed airport. Resume, sound music effects and autosave toggles, graphics quality segmented control, saved load ready status, quit to title.</desc>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&amp;display=swap');
+  .sans { font-family: 'Barlow', Arial, Helvetica, "Noto Sans", sans-serif; }
+  .t24 { font-size: 24px; font-weight: 600; }
+  .t16 { font-size: 16px; font-weight: 600; }
+  .t16r { font-size: 16px; font-weight: 400; }
+  .t13 { font-size: 13px; font-weight: 400; }
+  .t13b { font-size: 13px; font-weight: 600; }
+  .t11 { font-size: 11px; font-weight: 400; }
+  .t11b { font-size: 11px; font-weight: 600; }
+  .tnum { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; }
+</style>
+<defs>
+  <filter id="elev1" x="-20%" y="-60%" width="140%" height="220%"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#000000" flood-opacity="0.25"/></filter>
+  <filter id="elev2" x="-20%" y="-40%" width="140%" height="200%"><feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#000000" flood-opacity="0.38"/></filter>
+  <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#77875F"/><stop offset="1" stop-color="#57684E"/></linearGradient>
+  <linearGradient id="asphaltGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B3F45"/><stop offset="1" stop-color="#2A2D32"/></linearGradient>
+  <linearGradient id="panelGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#272F36"/><stop offset="1" stop-color="#1D2228"/></linearGradient>
+  <linearGradient id="topGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#20262D"/><stop offset="1" stop-color="#171B1F"/></linearGradient>
+  <linearGradient id="sepGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3A424B" stop-opacity="0"/><stop offset="0.5" stop-color="#3A424B"/><stop offset="1" stop-color="#3A424B" stop-opacity="0"/></linearGradient>
+  <radialGradient id="vignette" cx="0.5" cy="0.42" r="0.75"><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#0A0E0A" stop-opacity="0.38"/></radialGradient>
+</defs>
+<rect x="0" y="0" width="1280" height="720" fill="url(#groundGrad)"/>
+<polygon points="0,0 520,0 432,296 0,352" fill="#687B61"/>
+<polygon points="760,0 1280,0 1280,264 824,176" fill="#687B61"/>
+<polygon points="0,472 1280,432 1280,720 0,720" fill="#56684F"/>
+<polygon points="208,448 464,448 448,600 192,600" fill="#8E9494"/>
+<polygon points="816,448 1072,448 1088,600 832,600" fill="#8E9494"/>
+<polygon points="600,0 680,0 736,720 544,720" fill="url(#asphaltGrad)"/>
+<line x1="604" y1="0" x2="552" y2="720" stroke="#CBD0D2" stroke-width="2" opacity="0.45"/>
+<line x1="676" y1="0" x2="728" y2="720" stroke="#CBD0D2" stroke-width="2" opacity="0.9"/>
+<polygon points="192,464 536,464 528,520 192,520" fill="url(#asphaltGrad)"/>
+<polygon points="744,464 1088,464 1088,520 752,520" fill="url(#asphaltGrad)"/>
+<line x1="208" y1="492" x2="520" y2="492" stroke="#D8C877" stroke-width="4" stroke-dasharray="16 16" opacity="0.85"/>
+<line x1="760" y1="492" x2="1072" y2="492" stroke="#D8C877" stroke-width="4" stroke-dasharray="16 16" opacity="0.85"/>
+<rect x="0" y="624" width="1280" height="32" fill="#7E8380" opacity="0.85"/><rect x="0" y="0" width="1280" height="720" fill="#0F1418" opacity="0.62"/><rect x="0" y="0" width="1280" height="720" fill="url(#vignette)"/><g class="sans">
+  <rect x="0" y="0" width="1280" height="56" fill="url(#topGrad)" fill-opacity="0.96"/>
+  <line x1="0" y1="56" x2="1280" y2="56" stroke="#343A40" stroke-width="1"/>
+  <text x="16" y="36" class="t16" fill="#E8ECEE">Airport Empire</text>
+  <text x="640" y="36" class="t13" fill="#C7CED4" text-anchor="middle">Paused</text>
+  <text x="1144" y="36" class="t13 tnum" fill="#9AA3AB" text-anchor="end">09:41</text>
+  <rect x="1160" y="4" width="48" height="48" rx="6" fill="#262C32" stroke="#394049"/>
+  <rect x="1177" y="18" width="5" height="20" fill="#C7CED4"/><rect x="1188" y="18" width="5" height="20" fill="#C7CED4"/>
+</g><g class="sans" filter="url(#elev2)"><rect x="380" y="96" width="520" height="528" rx="8" fill="url(#panelGrad)" fill-opacity="0.97" stroke="#394049"/></g><g class="sans"><line x1="388" y1="97" x2="892" y2="97" stroke="#FFFFFF" stroke-width="1" opacity="0.07"/></g><rect x="380" y="112" width="4" height="496" fill="#6E9BB8" opacity="0.9"/><text x="404" y="140" class="t24" fill="#E8ECEE">Paused</text><text x="404" y="166" class="t13" fill="#9AA3AB">Airport Empire</text><rect x="404" y="188" width="472" height="48" rx="6" fill="#6E9BB8" stroke="#6E9BB8"/><text x="640" y="217" class="t13b" fill="#10161C" text-anchor="middle">Resume game</text><text x="404" y="276" class="t11b" fill="#9AA3AB">Settings</text><line x1="404" y1="288" x2="876" y2="288" stroke="url(#sepGrad)"/><text x="404" y="330" class="t13" fill="#C7CED4">Sound</text><rect x="820" y="312" width="44" height="24" rx="12" fill="#6E9BB8"/><circle cx="852" cy="324" r="9" fill="#FFFFFF"/><text x="404" y="374" class="t13" fill="#C7CED4">Music</text><rect x="820" y="356" width="44" height="24" rx="12" fill="#6E9BB8"/><circle cx="852" cy="368" r="9" fill="#FFFFFF"/><text x="404" y="418" class="t13" fill="#C7CED4">Sound effects</text><rect x="820" y="400" width="44" height="24" rx="12" fill="#6E9BB8"/><circle cx="852" cy="412" r="9" fill="#FFFFFF"/><text x="404" y="462" class="t13" fill="#C7CED4">Autosave progress</text><rect x="820" y="444" width="44" height="24" rx="12" fill="#6E9BB8"/><circle cx="852" cy="456" r="9" fill="#FFFFFF"/><text x="404" y="506" class="t13" fill="#C7CED4">Graphics quality</text><rect x="628" y="488" width="80" height="32" rx="6" fill="#23282D" stroke="#343B42"/><text x="668" y="509" class="t13b" fill="#9AA3AB" text-anchor="middle">Low</text><rect x="716" y="488" width="80" height="32" rx="6" fill="#262E35" stroke="#6E9BB8"/><text x="756" y="509" class="t13b" fill="#6E9BB8" text-anchor="middle">Medium</text><rect x="804" y="488" width="80" height="32" rx="6" fill="#23282D" stroke="#343B42"/><text x="844" y="509" class="t13b" fill="#9AA3AB" text-anchor="middle">High</text><line x1="404" y1="536" x2="876" y2="536" stroke="url(#sepGrad)"/><circle cx="420" cy="568" r="9" fill="#000000" fill-opacity="0" stroke="#7FB069" stroke-width="2"/><polyline points="416,568 419,572 425,564" fill="#000000" fill-opacity="0" stroke="#7FB069" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="440" y="576" class="t13b" fill="#7FB069">Progress saved · load ready</text><rect x="404" y="596" width="472" height="48" rx="6" fill="#23282D" stroke="#5A3A36"/><text x="640" y="625" class="t13b" fill="#C26A5E" text-anchor="middle">Quit to title</text><text x="404" y="604" class="t11" fill="#9AA3AB">Settings apply on this device.</text>
+</svg>
