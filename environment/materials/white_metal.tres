@@ -2,6 +2,6 @@
 
 [resource]
 resource_name = "White Painted Metal"
-albedo_color = Color(0.92, 0.93, 0.95, 1)
+albedo_color = Color(0.84, 0.86, 0.88, 1)
 roughness = 0.42
 metallic = 0.25
