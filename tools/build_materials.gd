@@ -46,20 +46,20 @@ func _surface(name: String, albedo: Color, roughness: float, metallic: float, ma
 
 
 func _build_surface_materials() -> void:
-	_surface("grass", Color(0.21, 0.37, 0.18), 0.95, 0.0, false, 0.0)
+	_surface("grass", Color(0.17, 0.25, 0.11), 0.95, 0.0, false, 0.0)
 	_surface("asphalt_runway", Color(0.18, 0.19, 0.20), 0.82, 0.0, true, 0.12)
 	_surface("asphalt_taxiway", Color(0.27, 0.28, 0.29), 0.76, 0.0, true, 0.12)
 	_surface("concrete_apron", Color(0.66, 0.65, 0.62), 0.90, 0.0, true, 0.12)
 	_surface("terminal_wall", Color(0.86, 0.84, 0.80), 0.62, 0.05, true, 0.2)
-	_surface("terminal_roof", Color(0.16, 0.22, 0.32), 0.42, 0.35, false, 0.0)
-	_surface("terminal_glass", Color(0.18, 0.42, 0.68), 0.07, 0.4, false, 0.0)
+	_surface("terminal_roof", Color(0.82, 0.84, 0.86), 0.55, 0.15, false, 0.0)
+	_surface("terminal_glass", Color(0.16, 0.38, 0.64), 0.07, 0.4, false, 0.0)
 	_surface("metal_painted", Color(0.76, 0.78, 0.80), 0.32, 0.65, false, 0.0)
 	_surface("metal_dark", Color(0.16, 0.18, 0.22), 0.5, 0.5, false, 0.0)
 	_surface("sign_blue", Color(0.06, 0.32, 0.72), 0.35, 0.1, false, 0.0)
-	_surface("sign_orange", Color(0.88, 0.42, 0.07), 0.35, 0.1, false, 0.0)
+	_surface("sign_orange", Color(0.89, 0.60, 0.18), 0.35, 0.1, false, 0.0)
 	_surface("lamp_glow", Color(1.0, 0.92, 0.72), 0.25, 0.0, false, 0.0, Color(1.0, 0.86, 0.58))
-	_surface("tree_foliage", Color(0.17, 0.40, 0.17), 0.9, 0.0, false, 0.0)
-	_surface("tree_top", Color(0.22, 0.47, 0.19), 0.9, 0.0, false, 0.0)
+	_surface("tree_foliage", Color(0.13, 0.25, 0.10), 0.9, 0.0, false, 0.0)
+	_surface("tree_top", Color(0.18, 0.32, 0.12), 0.9, 0.0, false, 0.0)
 	_surface("tree_trunk", Color(0.34, 0.24, 0.15), 0.9, 0.0, false, 0.0)
 	_surface("fence_metal", Color(0.55, 0.58, 0.62), 0.4, 0.6, false, 0.0)
 

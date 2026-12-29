@@ -2,5 +2,5 @@
 
 [resource]
 resource_name = "tree_foliage"
-albedo_color = Color(0.17, 0.4, 0.17, 1)
+albedo_color = Color(0.13, 0.25, 0.1, 1)
 roughness = 0.9

@@ -1,0 +1,31 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/Terrain.tscn" id="1_terrain"]
+[ext_resource type="PackedScene" path="res://scenes/world/Airfield.tscn" id="2_airfield"]
+[ext_resource type="PackedScene" path="res://scenes/world/Terminal.tscn" id="3_terminal"]
+[ext_resource type="PackedScene" path="res://scenes/world/Landside.tscn" id="4_landside"]
+[ext_resource type="PackedScene" path="res://scenes/world/LandParcels.tscn" id="5_land_parcels"]
+[ext_resource type="PackedScene" path="res://scenes/world/Traffic.tscn" id="6_traffic"]
+[ext_resource type="PackedScene" path="res://scenes/simulation/Simulation.tscn" id="7_simulation"]
+[ext_resource type="PackedScene" path="res://scenes/camera/CameraRig.tscn" id="8_camera_rig"]
+[ext_resource type="PackedScene" path="res://scenes/ui/UI.tscn" id="9_ui"]
+
+[node name="World" type="Node3D"]
+
+[node name="Terrain" parent="." instance=ExtResource("1_terrain")]
+
+[node name="Airfield" parent="." instance=ExtResource("2_airfield")]
+
+[node name="Terminal" parent="." instance=ExtResource("3_terminal")]
+
+[node name="Landside" parent="." instance=ExtResource("4_landside")]
+
+[node name="LandParcels" parent="." instance=ExtResource("5_land_parcels")]
+
+[node name="Traffic" parent="." instance=ExtResource("6_traffic")]
+
+[node name="Simulation" parent="." instance=ExtResource("7_simulation")]
+
+[node name="CameraRig" parent="." instance=ExtResource("8_camera_rig")]
+
+[node name="UI" parent="." instance=ExtResource("9_ui")]

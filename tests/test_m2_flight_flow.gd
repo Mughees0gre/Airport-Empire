@@ -30,7 +30,7 @@ func _bump(counter: Dictionary, key: String) -> void:
 func _make_scene(spawn_on_start: bool) -> Node3D:
 	var packed: PackedScene = load(SCENE_PATH) as PackedScene
 	var scene: Node3D = packed.instantiate() as Node3D
-	var fm: AirportFlightManager = scene.get_node("FlightManager") as AirportFlightManager
+	var fm: AirportFlightManager = scene.find_child("FlightManager", true, false) as AirportFlightManager
 	fm.spawn_on_start = spawn_on_start
 	root.add_child(scene)
 	return scene
@@ -56,7 +56,7 @@ func _run() -> void:
 
 func _test_full_flow() -> void:
 	var scene := _make_scene(false)
-	var fm: AirportFlightManager = scene.get_node("FlightManager") as AirportFlightManager
+	var fm: AirportFlightManager = scene.find_child("FlightManager", true, false) as AirportFlightManager
 	var mgr: ReservationManager = fm.manager
 
 	# Connect counters before spawning so every signal is counted.
@@ -244,7 +244,7 @@ func _test_full_flow() -> void:
 
 func _test_runway_fcfs() -> void:
 	var scene := _make_scene(false)
-	var fm: AirportFlightManager = scene.get_node("FlightManager") as AirportFlightManager
+	var fm: AirportFlightManager = scene.find_child("FlightManager", true, false) as AirportFlightManager
 	var mgr: ReservationManager = fm.manager
 	_check(mgr.reserve_runway(&"BLOCK") == ReservationManager.Result.OK, "fcfs: test blocks the runway")
 	fm.spawn_flight(&"FL002")
@@ -278,7 +278,7 @@ func _test_runway_fcfs() -> void:
 
 func _test_gate_failure_and_retry() -> void:
 	var scene := _make_scene(false)
-	var fm: AirportFlightManager = scene.get_node("FlightManager") as AirportFlightManager
+	var fm: AirportFlightManager = scene.find_child("FlightManager", true, false) as AirportFlightManager
 	var mgr: ReservationManager = fm.manager
 	_check(mgr.reserve_gate(&"BLOCK1") == ReservationManager.Result.OK, "retry: block gate 0")
 	_check(mgr.reserve_gate(&"BLOCK2") == ReservationManager.Result.OK, "retry: block gate 1")
@@ -305,7 +305,7 @@ func _test_gate_failure_and_retry() -> void:
 
 func _test_departure_timing() -> void:
 	var scene := _make_scene(false)
-	var fm: AirportFlightManager = scene.get_node("FlightManager") as AirportFlightManager
+	var fm: AirportFlightManager = scene.find_child("FlightManager", true, false) as AirportFlightManager
 	var mgr: ReservationManager = fm.manager
 	fm.spawn_flight(&"FL001")
 	var saw_taxi_out_with_gate: bool = false

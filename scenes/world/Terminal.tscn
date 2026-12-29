@@ -1,0 +1,101 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/kit/meshes/terminal_body.res" id="1_terminal_body"]
+[ext_resource type="ArrayMesh" path="res://assets/kit/meshes/terminal_roof.res" id="2_terminal_roof"]
+[ext_resource type="ArrayMesh" path="res://assets/kit/meshes/terminal_glass.res" id="3_terminal_glass"]
+[ext_resource type="ArrayMesh" path="res://assets/kit/meshes/tower_base.res" id="4_tower_base"]
+[ext_resource type="ArrayMesh" path="res://assets/kit/meshes/tower_shaft.res" id="5_tower_shaft"]
+[ext_resource type="ArrayMesh" path="res://assets/kit/meshes/tower_cabin.res" id="6_tower_cabin"]
+[ext_resource type="ArrayMesh" path="res://assets/kit/meshes/tower_roof.res" id="7_tower_roof"]
+[ext_resource type="ArrayMesh" path="res://assets/kit/meshes/sign_board.res" id="8_sign_board"]
+[ext_resource type="Material" path="res://assets/kit/materials/terminal_wall.tres" id="9_terminal_wall"]
+[ext_resource type="Material" path="res://assets/kit/materials/terminal_roof.tres" id="10_terminal_roof_mat"]
+[ext_resource type="Material" path="res://assets/kit/materials/terminal_glass.tres" id="11_terminal_glass_mat"]
+[ext_resource type="Material" path="res://assets/kit/materials/metal_painted.tres" id="12_metal_painted"]
+[ext_resource type="Material" path="res://assets/kit/materials/metal_dark.tres" id="13_metal_dark"]
+[ext_resource type="Material" path="res://assets/kit/materials/sign_blue.tres" id="14_sign_blue"]
+[ext_resource type="Material" path="res://assets/kit/materials/sign_orange.tres" id="15_sign_orange"]
+
+[node name="Terminal" type="Node3D"]
+
+[node name="Terminal1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 5)
+
+[node name="Body" type="MeshInstance3D" parent="Terminal1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+mesh = ExtResource("1_terminal_body")
+material_override = ExtResource("9_terminal_wall")
+
+[node name="Roof" type="MeshInstance3D" parent="Terminal1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.625, 0)
+mesh = ExtResource("2_terminal_roof")
+material_override = ExtResource("10_terminal_roof_mat")
+
+[node name="Glass" type="MeshInstance3D" parent="Terminal1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 2.86)
+mesh = ExtResource("3_terminal_glass")
+material_override = ExtResource("11_terminal_glass_mat")
+
+[node name="Gate1Sign" type="MeshInstance3D" parent="Terminal1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.85, 2.93)
+mesh = ExtResource("8_sign_board")
+material_override = ExtResource("14_sign_blue")
+
+[node name="Gate1Label" type="Label3D" parent="Terminal1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.85, 3.05)
+text = "GATE 1"
+font_size = 64
+outline_size = 8
+outline_modulate = Color(0.04, 0.1, 0.22, 1)
+pixel_size = 0.01
+
+[node name="Terminal2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, 5)
+
+[node name="Body" type="MeshInstance3D" parent="Terminal2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+mesh = ExtResource("1_terminal_body")
+material_override = ExtResource("9_terminal_wall")
+
+[node name="Roof" type="MeshInstance3D" parent="Terminal2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.625, 0)
+mesh = ExtResource("2_terminal_roof")
+material_override = ExtResource("10_terminal_roof_mat")
+
+[node name="Glass" type="MeshInstance3D" parent="Terminal2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 2.86)
+mesh = ExtResource("3_terminal_glass")
+material_override = ExtResource("11_terminal_glass_mat")
+
+[node name="Gate2Sign" type="MeshInstance3D" parent="Terminal2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.85, 2.93)
+mesh = ExtResource("8_sign_board")
+material_override = ExtResource("15_sign_orange")
+
+[node name="Gate2Label" type="Label3D" parent="Terminal2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.85, 3.05)
+text = "GATE 2"
+font_size = 64
+outline_size = 8
+outline_modulate = Color(0.22, 0.08, 0.02, 1)
+pixel_size = 0.01
+
+[node name="TowerBase" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 1, -16)
+mesh = ExtResource("4_tower_base")
+material_override = ExtResource("12_metal_painted")
+
+[node name="TowerShaft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 5.6, -16)
+mesh = ExtResource("5_tower_shaft")
+material_override = ExtResource("12_metal_painted")
+
+[node name="TowerCabin" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 10, -16)
+mesh = ExtResource("6_tower_cabin")
+material_override = ExtResource("11_terminal_glass_mat")
+
+[node name="TowerRoof" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 11, -16)
+mesh = ExtResource("7_tower_roof")
+material_override = ExtResource("13_metal_dark")
