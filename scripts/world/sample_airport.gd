@@ -43,13 +43,23 @@ static func build_state() -> Variant:
 ## Only the land registry, filled with the sample parcels.
 static func build_registry() -> Variant:
 	var registry = LandRegistryScript.new()
-	registry.add_parcels(_make_parcels([]))
+	registry.add_parcels(_make_parcels(LayoutScript.parcels(), []))
 	return registry
 
 
 ## Every parcel described by the data file, as [LandParcel] objects.
 static func build_parcels() -> Array:
-	return _make_parcels([])
+	return _make_parcels(LayoutScript.parcels(), [])
+
+
+## Turns raw parcel dictionaries into [LandParcel] objects.
+##
+## Anything that cannot be parsed (missing id, duplicate id, unknown ownership or
+## development name, negative price) is reported into [param problems] instead of
+## being guessed. Exposed so tests and tools can load a layout other than the
+## shipped one; [method build_parcels] uses it on the shipped data.
+static func parse_parcels(specs: Array, problems: Array) -> Array:
+	return _make_parcels(specs, problems)
 
 
 ## Every gate described by the data file, as [GateState] objects.
@@ -67,7 +77,7 @@ static func build_runways() -> Array:
 static func parse_problems() -> Array[String]:
 	var problems: Array[String] = []
 	_make_state(problems)
-	_make_parcels(problems)
+	_make_parcels(LayoutScript.parcels(), problems)
 	return problems
 
 
@@ -145,9 +155,8 @@ static func _make_runways(problems: Array) -> Array:
 	return runways
 
 
-static func _make_parcels(problems: Array) -> Array:
+static func _make_parcels(specs: Array, problems: Array) -> Array:
 	var parcels: Array = []
-	var specs: Array[Dictionary] = LayoutScript.parcels()
 	var seen: Dictionary = {}
 	for index in specs.size():
 		var spec: Dictionary = specs[index]

@@ -383,14 +383,24 @@ Add a parcel by adding an entry, listing the id in its neighbours' lists as well
 
 ## 9. Testing
 
-`tests/test_world_data.gd` — 20 cases, 190+ checks: sample data parses, airport
-placeholder values, snapshot keys, refused bad values, gate and runway updates,
-parcel identification, parcel fields, initial ownership, locked vs available,
-selection view fields, successful purchase, duplicate purchase, insufficient
-funds, missing economy service, invalid purchase requests (empty id, unknown id,
-locked, requirements, non-dictionary verdict, custom refusal), requirements
-gating, ownership changes, data consistency (symmetric neighbours, connectivity,
-no overlaps) and expansion-level tracking.
+`tests/test_world_data.gd` — 22 cases: sample data parses, airport placeholder
+values, snapshot keys, refused bad values, gate and runway updates, parcel
+identification, parcel fields, initial ownership, locked vs available, selection
+view fields, parcel layout (landmarks inside the core parcel, runway near
+z = +92, no overlaps), bad input, successful purchase, duplicate purchase,
+insufficient funds, missing economy service, invalid purchase requests (empty
+id, unknown id, locked, requirements, non-dictionary verdict, custom refusal),
+requirements gating, ownership changes, data consistency (symmetric neighbours,
+connectivity, no overlaps) and expansion-level tracking.
+
+The **bad input** case covers, explicitly: an unknown parcel id
+(`UNKNOWN_PARCEL`, no owner, empty view), buying the same parcel twice
+(`ALREADY_OWNED`, no second charge, one purchase signal), not enough money
+(`INSUFFICIENT_FUNDS`, balance and ownership untouched, a rejection signal),
+an unmet requirement (`REQUIREMENTS_UNMET` from both `blocked_code()` and
+`request_purchase()`), and duplicate IDs (a second parcel with an existing id is
+refused, a null or non-parcel object is refused, a parcel with no id is refused,
+and the data loader reports `duplicate id` instead of silently dropping one).
 
 ```bash
 godot --headless --path . --script tests/test_world_data.gd   # exit 0 / 1

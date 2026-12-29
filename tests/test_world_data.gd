@@ -28,7 +28,7 @@ const RunwayStateScript = preload("res://scripts/world/runway_state.gd")
 const SampleAirportScript = preload("res://scripts/world/sample_airport.gd")
 
 ## Number of cases [_init] registers. A short run is a failure.
-const EXPECTED_CASES: int = 21
+const EXPECTED_CASES: int = 22
 
 var _checks: int = 0
 var _failures: int = 0
@@ -53,6 +53,7 @@ func _init() -> void:
 	)
 
 	_run_case("parcel layout", _case_parcel_layout)
+	_run_case("bad input", _case_bad_input)
 	_run_case("sample data parses", _case_sample_data_parses)
 	_run_case("airport placeholder values", _case_airport_placeholder_values)
 	_run_case("state snapshot", _case_state_snapshot)
@@ -123,6 +124,83 @@ func _case_parcel_layout() -> void:
 		if parcel.is_core:
 			continue
 		_check(not _overlaps(parcel, core), "%s stays outside the core" % String(parcel.id))
+
+
+func _case_bad_input() -> void:
+	var world = _make_world()
+	var registry = world.registry
+
+	# 1. Unknown parcel.
+	_check(registry.get_parcel(&"parcel_moon") == null, "unknown parcel is not found")
+	_check_equal(registry.ownership_of(&"parcel_moon"), -1, "unknown parcel has no owner")
+	_check(registry.parcel_view(&"parcel_moon").is_empty(), "unknown parcel has no view")
+	_check_equal(
+		registry.request_purchase(&"parcel_moon"),
+		LandRegistryScript.PurchaseResult.UNKNOWN_PARCEL,
+		"unknown parcel cannot be bought"
+	)
+
+	# 2. Buying the same parcel twice.
+	_check_equal(
+		registry.request_purchase(&"west_fuel"), LandRegistryScript.PurchaseResult.OK, "fuel bought"
+	)
+	var balance_after: int = world.state.balance
+	_check_equal(
+		registry.request_purchase(&"west_fuel"),
+		LandRegistryScript.PurchaseResult.ALREADY_OWNED,
+		"a second purchase of the same parcel is refused"
+	)
+	_check_equal(world.state.balance, balance_after, "the duplicate charged nothing")
+	_check_equal(_purchase_events.size(), 1, "only one purchase signal")
+	_check_equal(
+		registry.ownership_of(&"west_fuel"), LandParcelScript.Ownership.OWNED, "it is still owned"
+	)
+
+	# 3. Not enough money.
+	world.state.set_financials(10, world.state.total_income, world.state.total_expenses)
+	var rejections_before: int = _rejection_events.size()
+	_check_equal(
+		registry.request_purchase(&"ne_cargo"),
+		LandRegistryScript.PurchaseResult.INSUFFICIENT_FUNDS,
+		"an unaffordable parcel is refused"
+	)
+	_check_equal(world.state.balance, 10, "the refused purchase charged nothing")
+	_check(registry.is_available(&"ne_cargo"), "the parcel is still on offer")
+	_check_equal(_rejection_events.size(), rejections_before + 1, "the refusal was reported")
+
+	# 4. Unmet requirement.
+	_check(not registry.requirements_met(&"north_strip"), "the strip has unmet requirements")
+	_check_equal(
+		registry.blocked_code(&"north_strip"),
+		LandRegistryScript.PurchaseResult.REQUIREMENTS_UNMET,
+		"blocked for unmet requirements"
+	)
+	_check_equal(
+		registry.request_purchase(&"north_strip"),
+		LandRegistryScript.PurchaseResult.REQUIREMENTS_UNMET,
+		"an unmet requirement refuses the purchase"
+	)
+
+	# 5. Duplicate id when adding data.
+	var count: int = registry.parcel_count()
+	var used = registry.get_parcel(&"ne_cargo")
+	_check(not registry.add_parcel(used), "a second parcel with an existing id is refused")
+	_check_equal(registry.parcel_count(), count, "the registry did not grow")
+	_check(not registry.add_parcel(null), "a null parcel is refused")
+	_check(not registry.add_parcel({"id": "made_up"}), "a dictionary is not a parcel")
+
+	var blank = LandParcelScript.new()
+	blank.id = &""
+	_check(not registry.add_parcel(blank), "a parcel without an id is refused")
+	_check_equal(registry.parcel_count(), count, "the registry is still the same size")
+
+	# The data loader reports duplicate ids instead of silently dropping one.
+	var specs: Array = LayoutScript.parcels().duplicate(true)
+	specs.append(specs[0])
+	var problems: Array[String] = []
+	var parsed: Array = SampleAirportScript.parse_parcels(specs, problems)
+	_check_equal(parsed.size(), LayoutScript.parcels().size(), "the duplicate parcel was dropped")
+	_check(_mentions(problems, "duplicate id"), "the duplicate id was reported")
 
 
 func _case_sample_data_parses() -> void:
@@ -714,6 +792,14 @@ func _overlaps(a: Variant, b: Variant) -> bool:
 		absf(a_centre.x - b_centre.x) < a_half.x + b_half.x
 		and absf(a_centre.y - b_centre.y) < a_half.y + b_half.y
 	)
+
+
+## True when any of the problem strings contains [param text].
+func _mentions(problems: Array, text: String) -> bool:
+	for problem in problems:
+		if String(problem).find(text) >= 0:
+			return true
+	return false
 
 
 func _run_case(case_name: String, test: Callable) -> void:
