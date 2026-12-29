@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-labelledby="title desc">
 <title id="title">Airport Empire — revised M2 screen for approval</title>
-<desc id="desc">Premium dark management interface over a top-down airport screenshot. Slim top bar, small flight list on the left, and gate assignment details on the right for the selected new request. One flight is taking off and using the runway. Another flight at Gate 1 is waiting for the runway. Gate 2 is available. Manual assignment and rejection are marked as M3 proposals.</desc>
+<desc id="desc">Premium dark management interface over a top-down airport screenshot. Slim top bar, small flight list on the left, and details for the selected flight on the right. Gates are assigned automatically in this M2 screen. One flight is taking off and using the runway. Another flight at Gate 1 is ready for departure and waiting for the runway. Gate 2 is assigned to the selected flight, which is also waiting for the runway. Manual gate assignment and rejection appear only as future M3 proposals, not as controls.</desc>
 <style>
   .sans { font-family: Arial, Helvetica, "Noto Sans", sans-serif; }
 </style>
@@ -112,9 +112,9 @@
 
 <!-- plain gate tags over the stands -->
 <g class="sans">
-  <rect x="214" y="452" width="152" height="24" rx="4" fill="#202428" opacity="0.88"/>
-  <circle cx="230" cy="464" r="4" fill="#7FB069"/>
-  <text x="241" y="468" font-size="11" fill="#E8ECEE">Gate 2 · Available</text>
+  <rect x="198" y="452" width="182" height="24" rx="4" fill="#202428" opacity="0.88"/>
+  <circle cx="214" cy="464" r="4" fill="#6E9BB8"/>
+  <text x="225" y="468" font-size="11" fill="#E8ECEE">Gate 2 · NV042 assigned</text>
   <rect x="848" y="452" width="156" height="24" rx="4" fill="#202428" opacity="0.88"/>
   <circle cx="864" cy="464" r="4" fill="#C9973F"/>
   <text x="875" y="468" font-size="11" fill="#E8ECEE">Gate 1 · Occupied</text>
@@ -139,7 +139,7 @@
 <g class="sans">
   <rect x="16" y="60" width="276" height="232" rx="6" fill="#202428" opacity="0.97" stroke="#363D44"/>
   <text x="32" y="84" font-size="11" font-weight="bold" letter-spacing="1" fill="#AEB8C0">FLIGHTS</text>
-  <text x="276" y="84" text-anchor="end" font-size="11" fill="#C9973F">2 new</text>
+  <text x="276" y="84" text-anchor="end" font-size="11" fill="#C9973F">1 new</text>
   <line x1="32" y1="94" x2="276" y2="94" stroke="#2E343A"/>
   <!-- NV042 selected -->
   <rect x="24" y="102" width="260" height="44" rx="4" fill="#262C32"/>
@@ -147,19 +147,19 @@
   <circle cx="44" cy="124" r="4.5" fill="#C9973F"/>
   <text x="58" y="122" font-size="13" font-weight="bold" fill="#E8ECEE">NV042</text>
   <text x="112" y="122" font-size="12" fill="#8A949D">Kestrel</text>
-  <text x="58" y="140" font-size="11" fill="#AEB8C0">New request</text>
+  <text x="58" y="140" font-size="11" fill="#AEB8C0">Gate 2 assigned · waiting for runway</text>
   <line x1="32" y1="146" x2="276" y2="146" stroke="#2E343A"/>
   <!-- TL204 -->
   <circle cx="44" cy="168" r="4.5" fill="#C9973F"/>
   <text x="58" y="166" font-size="13" font-weight="bold" fill="#E8ECEE">TL204</text>
   <text x="112" y="166" font-size="12" fill="#8A949D">Lark</text>
-  <text x="58" y="184" font-size="11" fill="#AEB8C0">New request</text>
+  <text x="58" y="184" font-size="11" fill="#AEB8C0">Waiting for a gate</text>
   <line x1="32" y1="190" x2="276" y2="190" stroke="#2E343A"/>
   <!-- SK318 -->
   <circle cx="44" cy="212" r="4.5" fill="#C9973F"/>
   <text x="58" y="210" font-size="13" font-weight="bold" fill="#E8ECEE">SK318</text>
   <text x="112" y="210" font-size="12" fill="#8A949D">Lark</text>
-  <text x="58" y="228" font-size="11" fill="#AEB8C0">Waiting for runway</text>
+  <text x="58" y="228" font-size="11" fill="#AEB8C0">Ready for departure</text>
   <line x1="32" y1="234" x2="276" y2="234" stroke="#2E343A"/>
   <!-- OR771 -->
   <circle cx="44" cy="256" r="4.5" fill="#6E9BB8"/>
@@ -168,37 +168,36 @@
   <text x="58" y="272" font-size="11" fill="#AEB8C0">Taking off</text>
 </g>
 
-<!-- ============ GATE DETAILS (selected flight only) ============ -->
+<!-- ============ FLIGHT DETAILS (selected flight; automatic assignment) ============ -->
 <g class="sans">
   <rect x="964" y="60" width="300" height="304" rx="6" fill="#202428" opacity="0.97" stroke="#363D44"/>
-  <text x="980" y="84" font-size="11" font-weight="bold" letter-spacing="1" fill="#AEB8C0">ASSIGN GATE</text>
-  <text x="1248" y="84" text-anchor="end" font-size="10" fill="#6E9BB8">M3 proposal</text>
+  <text x="980" y="84" font-size="11" font-weight="bold" letter-spacing="1" fill="#AEB8C0">FLIGHT DETAILS</text>
   <text x="980" y="106" font-size="14" font-weight="bold" fill="#E8ECEE">NV042 · Kestrel</text>
-  <text x="980" y="124" font-size="11" fill="#8A949D">New request · NOR → SKP</text>
+  <text x="980" y="124" font-size="11" fill="#8A949D">Gate 2 assigned · NOR → SKP</text>
   <line x1="980" y1="136" x2="1248" y2="136" stroke="#2E343A"/>
-  <!-- Gate 1 occupied -->
-  <rect x="980" y="144" width="268" height="48" rx="6" fill="#23282D" stroke="#343B42"/>
-  <text x="994" y="166" font-size="13" font-weight="bold" fill="#C7CED4">Gate 1</text>
-  <text x="1232" y="166" text-anchor="end" font-size="11" fill="#C26A5E">Occupied</text>
-  <text x="994" y="184" font-size="11" fill="#8A949D">SK318 at gate</text>
-  <!-- Gate 2 available, selected -->
-  <rect x="980" y="200" width="268" height="48" rx="6" fill="#262E35" stroke="#6E9BB8" stroke-width="1.5"/>
-  <text x="994" y="222" font-size="13" font-weight="bold" fill="#E8ECEE">Gate 2</text>
-  <text x="1232" y="222" text-anchor="end" font-size="11" fill="#7FB069">Available</text>
-  <text x="994" y="240" font-size="11" fill="#8A949D">Available for assignment</text>
-  <!-- actions (M3 proposals) -->
-  <rect x="980" y="260" width="268" height="38" rx="6" fill="#6E9BB8"/>
-  <text x="1114" y="284" text-anchor="middle" font-size="13" font-weight="bold" fill="#FFFFFF">Assign to Gate 2</text>
-  <rect x="980" y="306" width="268" height="32" rx="6" fill="none" stroke="#4A3436"/>
-  <text x="1114" y="327" text-anchor="middle" font-size="12" fill="#D08A80">Reject flight</text>
-  <text x="1114" y="356" text-anchor="middle" font-size="10" fill="#8A949D">Manual assign &amp; reject · M3 proposals</text>
+  <!-- Gate 2: automatically assigned to the selected flight -->
+  <rect x="980" y="144" width="268" height="48" rx="6" fill="#262E35" stroke="#6E9BB8" stroke-width="1.5"/>
+  <text x="994" y="166" font-size="13" font-weight="bold" fill="#E8ECEE">Gate 2</text>
+  <text x="1232" y="166" text-anchor="end" font-size="11" fill="#6E9BB8">Assigned</text>
+  <text x="994" y="184" font-size="11" fill="#8A949D">Waiting for runway</text>
+  <!-- Gate 1: occupied -->
+  <rect x="980" y="200" width="268" height="48" rx="6" fill="#23282D" stroke="#343B42"/>
+  <text x="994" y="222" font-size="13" font-weight="bold" fill="#C7CED4">Gate 1</text>
+  <text x="1232" y="222" text-anchor="end" font-size="11" fill="#C9973F">Occupied</text>
+  <text x="994" y="240" font-size="11" fill="#8A949D">SK318 at gate · Ready for departure</text>
+  <line x1="980" y1="264" x2="1248" y2="264" stroke="#2E343A"/>
+  <!-- future features only: text list, not controls -->
+  <text x="980" y="284" font-size="10" font-weight="bold" letter-spacing="1" fill="#8A949D">FUTURE FEATURES · M3 PROPOSALS</text>
+  <text x="980" y="304" font-size="11" fill="#8A949D">Manual gate assignment — not in M2</text>
+  <text x="980" y="324" font-size="11" fill="#8A949D">Reject flight — not in M2</text>
+  <text x="980" y="352" font-size="10" fill="#6E777F">M2 gates are assigned automatically.</text>
 </g>
 
 <!-- ============ SLIM BOTTOM STATUS ============ -->
 <g class="sans">
   <rect x="400" y="672" width="480" height="36" rx="6" fill="#202428" opacity="0.97" stroke="#363D44"/>
   <circle cx="424" cy="690" r="4" fill="#C9973F"/>
-  <text x="436" y="694" font-size="12" fill="#C7CED4">Next: SK318 waiting for runway</text>
-  <text x="864" y="694" text-anchor="end" font-size="12" fill="#8A949D">Gate 2 available</text>
+  <text x="436" y="694" font-size="12" fill="#C7CED4">Waiting for runway: SK318, then NV042</text>
+  <text x="864" y="694" text-anchor="end" font-size="12" fill="#8A949D">Gate 2 assigned to NV042</text>
 </g>
 </svg>
