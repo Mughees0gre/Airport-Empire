@@ -40,6 +40,8 @@ func _run() -> void:
 	print("M2 flight flow tests")
 	await _test_full_flow()
 	await _test_hidden_until_runway()
+	await _test_fleet_flow(4)
+	await _test_fleet_flow(8)
 	await _test_runway_fcfs()
 	await _test_gate_failure_and_retry()
 	await _test_departure_timing()
@@ -320,6 +322,98 @@ func _test_hidden_until_runway() -> void:
 	_check(fm.all_departed(), "hidden: all 4 flights departed (no flight stuck, %d frames)" % frames)
 	_check(fm.runway_requests == fm.runway_grants, "hidden: runway granted in first-come order")
 	_check(mgr.free_gate_count() == 2 and mgr.is_runway_free(), "hidden: gates and runway free at the end")
+	scene.queue_free()
+	await process_frame
+
+
+# --- Test 1c: four and eight flights, no stuck flights, shared gates, runway overlap
+
+func _test_fleet_flow(count: int) -> void:
+	var tag: String = "fleet%d" % count
+	var scene := _make_scene(false)
+	var fm: AirportFlightManager = scene.get_node("FlightManager") as AirportFlightManager
+	var mgr: ReservationManager = fm.manager
+	for i in count:
+		_check(fm.spawn_flight(StringName("FL%03d" % (i + 1))), "%s: flight %d spawned" % [tag, i + 1])
+	var ids: Array[StringName] = fm.flight_ids()
+	var frames: int = 0
+	var problem: String = ""
+	var max_on_strip: int = 0
+	var max_holders: int = 0
+	var max_gate_users: int = 0
+	var max_per_gate: int = 0
+	var min_visible_pair: float = INF
+	var saw_wait_for_gate: bool = false
+	var saw_wait_for_runway: bool = false
+	while frames < MAX_FRAMES and not fm.all_departed():
+		await process_frame
+		frames += 1
+		var on_strip: int = 0
+		var holders: int = 0
+		var gate_users: Dictionary = {}
+		for flight_id in ids:
+			var aircraft: Aircraft = fm.get_aircraft(flight_id)
+			var pos: Vector3 = aircraft.global_position
+			var state: int = fm.get_state(flight_id)
+			var step: int = fm.get_step(flight_id)
+			if state == AirportFlightManager.State.REQUESTED:
+				saw_wait_for_gate = true
+			if state == AirportFlightManager.State.GATE_ASSIGNED and step == AirportFlightManager.Step.NONE:
+				saw_wait_for_runway = true
+			if aircraft.visible and pos.y < 1.5 and absf(pos.x) < 6.5 and pos.z > -36.0 and pos.z < 36.0:
+				on_strip += 1
+			if mgr.holds_runway(flight_id):
+				holders += 1
+			var gate: int = mgr.gate_of(flight_id)
+			if gate != ReservationManager.NO_GATE:
+				gate_users[gate] = int(gate_users.get(gate, 0)) + 1
+			if state == AirportFlightManager.State.AT_GATE or state == AirportFlightManager.State.TURNAROUND or (state == AirportFlightManager.State.READY_TO_DEPART and step == AirportFlightManager.Step.NONE):
+				# Parked flights must sit at their own stand.
+				if gate != ReservationManager.NO_GATE and pos.distance_to(AirportFlightManager.GATE_POSITIONS[gate]) > 0.05 and problem == "":
+					problem = "parked flight %s is not at its gate %d at frame %d" % [flight_id, gate, frames]
+			if aircraft.visible and (state == AirportFlightManager.State.REQUESTED or state == AirportFlightManager.State.GATE_ASSIGNED) and problem == "":
+				problem = "flight %s is visible while waiting at frame %d" % [flight_id, frames]
+		for gate in gate_users:
+			max_gate_users = maxi(max_gate_users, int(gate_users[gate]))
+			max_per_gate = maxi(max_per_gate, int(gate_users[gate]))
+			if int(gate_users[gate]) > 1 and problem == "":
+				problem = "gate %d is held by %d flights at frame %d" % [gate, int(gate_users[gate]), frames]
+		if holders > 1 and problem == "":
+			problem = "%d flights hold the runway at frame %d" % [holders, frames]
+		if on_strip > 1 and problem == "":
+			problem = "%d aircraft on the runway strip at frame %d" % [on_strip, frames]
+		max_on_strip = maxi(max_on_strip, on_strip)
+		max_holders = maxi(max_holders, holders)
+		for i in ids.size():
+			for j in range(i + 1, ids.size()):
+				var first: Aircraft = fm.get_aircraft(ids[i])
+				var second: Aircraft = fm.get_aircraft(ids[j])
+				if not first.visible or not second.visible:
+					continue
+				var d: float = first.global_position.distance_to(second.global_position)
+				min_visible_pair = minf(min_visible_pair, d)
+				if d < 6.0 and problem == "":
+					problem = "visible aircraft stacked at frame %d: %s and %s %.2f m apart" % [frames, ids[i], ids[j], d]
+	_check(frames < MAX_FRAMES, "%s: no flight stuck (finished in %d frames)" % [tag, frames])
+	_check(problem == "", "%s: invariants: %s" % [tag, problem])
+	_check(fm.all_departed(), "%s: all %d flights DEPARTED" % [tag, count])
+	_check(max_per_gate <= 1, "%s: no shared gate (max %d holders on one gate)" % [tag, max_per_gate])
+	_check(max_holders <= 1, "%s: at most one runway holder (max %d)" % [tag, max_holders])
+	_check(max_on_strip <= 1, "%s: no two aircraft on the runway (max %d)" % [tag, max_on_strip])
+	_check(min_visible_pair >= 6.0 or count == 1, "%s: no stacked visible aircraft (closest pair %.2f m)" % [tag, min_visible_pair])
+	_check(fm.runway_requests == fm.runway_grants, "%s: every runway grant follows request order" % tag)
+	_check(fm.runway_requests.size() == count * 2, "%s: %d runway requests total (got %d)" % [tag, count * 2, fm.runway_requests.size()])
+	_check(saw_wait_for_gate, "%s: at least one flight waited in REQUESTED for a gate" % tag)
+	_check(saw_wait_for_runway, "%s: at least one flight waited in GATE_ASSIGNED for the runway" % tag)
+	_check(mgr.free_gate_count() == 2 and mgr.is_runway_free(), "%s: gates and runway free at the end" % tag)
+	var nobody_holds: bool = true
+	for flight_id in ids:
+		if mgr.holds_gate(flight_id) or mgr.holds_runway(flight_id) or mgr.gate_of(flight_id) != ReservationManager.NO_GATE:
+			nobody_holds = false
+		if fm.get_aircraft(flight_id).visible:
+			nobody_holds = false
+	_check(nobody_holds, "%s: no flight holds a gate or the runway at the end, all hidden" % tag)
+	print("%s finished in %d frames (%.1f s sim)." % [tag, frames, frames * FIXED_DELTA])
 	scene.queue_free()
 	await process_frame
 
