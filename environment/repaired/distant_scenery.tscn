@@ -1,0 +1,80 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://environment/world/distant_hills_segment.tscn" id="scene_1_distant_hills_segment"]
+[ext_resource type="PackedScene" path="res://environment/world/tree_belt_segment.tscn" id="scene_2_tree_belt_segment"]
+[ext_resource type="PackedScene" path="res://environment/world/background_buildings_cluster.tscn" id="scene_3_background_buildings_cluster"]
+[ext_resource type="PackedScene" path="res://environment/world/perimeter_service_road.tscn" id="scene_4_perimeter_service_road"]
+[ext_resource type="PackedScene" path="res://environment/world/formal_garden.tscn" id="scene_5_formal_garden"]
+[ext_resource type="PackedScene" path="res://environment/world/parking_canopy.tscn" id="scene_6_parking_canopy"]
+[ext_resource type="PackedScene" path="res://environment/world/service_yard.tscn" id="scene_7_service_yard"]
+
+[node name="DistantSurroundings" type="Node3D"]
+
+[node name="HillsNorth" parent="." instance=ExtResource("scene_1_distant_hills_segment")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -134)
+
+[node name="HillsSouth" parent="." instance=ExtResource("scene_1_distant_hills_segment")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 134)
+
+[node name="HillsEast" parent="." instance=ExtResource("scene_1_distant_hills_segment")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 134, 0, 0)
+
+[node name="HillsWest" parent="." instance=ExtResource("scene_1_distant_hills_segment")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -134, 0, 0)
+
+[node name="TreeBeltNorth" parent="." instance=ExtResource("scene_2_tree_belt_segment")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -96)
+
+[node name="TreeBeltSouthWest" parent="." instance=ExtResource("scene_2_tree_belt_segment")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -38, 0, 96)
+
+[node name="TreeBeltSouthEast" parent="." instance=ExtResource("scene_2_tree_belt_segment")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 38, 0, 96)
+
+[node name="TreeBeltEast" parent="." instance=ExtResource("scene_2_tree_belt_segment")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 96, 0, 0)
+
+[node name="TreeBeltWest" parent="." instance=ExtResource("scene_2_tree_belt_segment")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -96, 0, 0)
+
+[node name="BackgroundNorthWest" parent="." instance=ExtResource("scene_3_background_buildings_cluster")]
+transform = Transform3D(0.951057, 0, -0.309017, 0, 1, 0, 0.309017, 0, 0.951057, -112, 0, -112)
+
+[node name="BackgroundNorthEast" parent="." instance=ExtResource("scene_3_background_buildings_cluster")]
+transform = Transform3D(0.978148, 0, 0.207912, 0, 1, 0, -0.207912, 0, 0.978148, 112, 0, -112)
+
+[node name="BackgroundSouthEast" parent="." instance=ExtResource("scene_3_background_buildings_cluster")]
+transform = Transform3D(-0.978148, 0, -0.207912, 0, 1, 0, 0.207912, 0, -0.978148, 112, 0, 112)
+
+[node name="BackgroundSouthWest" parent="." instance=ExtResource("scene_3_background_buildings_cluster")]
+transform = Transform3D(-0.978148, 0, 0.207912, 0, 1, 0, -0.207912, 0, -0.978148, -112, 0, 112)
+
+[node name="PerimeterRoadNorth" parent="." instance=ExtResource("scene_4_perimeter_service_road")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -67)
+
+[node name="PerimeterRoadSouthWest" parent="." instance=ExtResource("scene_4_perimeter_service_road")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39, 0.05, 67)
+
+[node name="PerimeterRoadSouthEast" parent="." instance=ExtResource("scene_4_perimeter_service_road")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, 0.05, 67)
+
+[node name="PerimeterRoadEast" parent="." instance=ExtResource("scene_4_perimeter_service_road")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 79, 0.05, 0)
+
+[node name="PerimeterRoadWest" parent="." instance=ExtResource("scene_4_perimeter_service_road")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -79, 0.05, 0)
+
+[node name="FormalGardenWest" parent="." instance=ExtResource("scene_5_formal_garden")]
+transform = Transform3D(0.997564, 0, -0.069756, 0, 1, 0, 0.069756, 0, 0.997564, -28, 0, 32)
+
+[node name="FormalGardenEast" parent="." instance=ExtResource("scene_5_formal_garden")]
+transform = Transform3D(0.996195, 0, 0.087156, 0, 1, 0, -0.087156, 0, 0.996195, 28, 0, 32)
+
+[node name="ParkingCanopyWest" parent="." instance=ExtResource("scene_6_parking_canopy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.18, 50)
+
+[node name="ParkingCanopyEast" parent="." instance=ExtResource("scene_6_parking_canopy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.18, 50)
+
+[node name="ServiceYard" parent="." instance=ExtResource("scene_7_service_yard")]
+transform = Transform3D(0.984808, 0, -0.173648, 0, 1, 0, 0.173648, 0, 0.984808, -58, 0, 8)

@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Hero Dark Glass"
+albedo_color = Color(0.04, 0.08, 0.13, 0.94)
+transparency = 1
+roughness = 0.12
+metallic = 0.35

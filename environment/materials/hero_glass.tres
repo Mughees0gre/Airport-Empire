@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Hero Terminal Glass"
+albedo_color = Color(0.08, 0.2, 0.34, 0.52)
+transparency = 1
+roughness = 0.08
+metallic = 0.18

@@ -1,0 +1,143 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Material" path="res://environment/materials/accent_blue.tres" id="mat_accent_blue"]
+[ext_resource type="Material" path="res://environment/materials/dark_roof.tres" id="mat_dark_roof"]
+[ext_resource type="Material" path="res://environment/materials/hero_glass_dark.tres" id="mat_hero_glass_dark"]
+[ext_resource type="Material" path="res://environment/materials/lamp_lens.tres" id="mat_lamp_lens"]
+[ext_resource type="Material" path="res://environment/materials/beacon_red.tres" id="mat_beacon_red"]
+[ext_resource type="Material" path="res://environment/materials/hero_tyre.tres" id="mat_hero_tyre"]
+[ext_resource type="Material" path="res://environment/materials/grey_metal.tres" id="mat_grey_metal"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_car_body"]
+material = ExtResource("mat_accent_blue")
+size = Vector3(4.45, 0.62, 1.82)
+
+[sub_resource type="BoxMesh" id="BoxMesh_car_trim"]
+material = ExtResource("mat_dark_roof")
+size = Vector3(4.5, 0.22, 1.86)
+
+[sub_resource type="BoxMesh" id="BoxMesh_car_cabin"]
+material = ExtResource("mat_hero_glass_dark")
+size = Vector3(2.25, 0.58, 1.62)
+
+[sub_resource type="BoxMesh" id="BoxMesh_car_glass"]
+material = ExtResource("mat_hero_glass_dark")
+size = Vector3(0.16, 0.5, 1.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_car_glass_2"]
+material = ExtResource("mat_hero_glass_dark")
+size = Vector3(0.16, 0.48, 1.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_car_roof_panel"]
+material = ExtResource("mat_accent_blue")
+size = Vector3(2.05, 0.09, 1.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_car_side_glass"]
+material = ExtResource("mat_hero_glass_dark")
+size = Vector3(1.85, 0.38, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_car_headlight"]
+material = ExtResource("mat_lamp_lens")
+size = Vector3(0.08, 0.16, 0.42)
+
+[sub_resource type="BoxMesh" id="BoxMesh_car_taillight"]
+material = ExtResource("mat_beacon_red")
+size = Vector3(0.08, 0.15, 0.4)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_car_wheel"]
+material = ExtResource("mat_hero_tyre")
+top_radius = 0.36
+bottom_radius = 0.36
+height = 0.22
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_car_hub"]
+material = ExtResource("mat_grey_metal")
+top_radius = 0.16
+bottom_radius = 0.16
+height = 0.24
+radial_segments = 12
+rings = 1
+
+[node name="HeroRoadCarBlue" type="Node3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0)
+mesh = SubResource("BoxMesh_car_body")
+
+[node name="LowerTrim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+mesh = SubResource("BoxMesh_car_trim")
+
+[node name="Cabin" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 1.22, 0)
+mesh = SubResource("BoxMesh_car_cabin")
+
+[node name="Windshield" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.913545, -0.406737, 0, 0.406737, 0.913545, 0, 0, 0, 1, 0.98, 1.18, 0)
+mesh = SubResource("BoxMesh_car_glass")
+
+[node name="RearGlass" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.913545, 0.406737, 0, -0.406737, 0.913545, 0, 0, 0, 1, -1.34, 1.18, 0)
+mesh = SubResource("BoxMesh_car_glass_2")
+
+[node name="RoofPanel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 1.54, 0)
+mesh = SubResource("BoxMesh_car_roof_panel")
+
+[node name="SideGlassL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 1.24, -0.83)
+mesh = SubResource("BoxMesh_car_side_glass")
+
+[node name="HeadlightL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 0.72, -0.5976)
+mesh = SubResource("BoxMesh_car_headlight")
+
+[node name="TaillightL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.74, -0.5976)
+mesh = SubResource("BoxMesh_car_taillight")
+
+[node name="SideGlassR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 1.24, 0.83)
+mesh = SubResource("BoxMesh_car_side_glass")
+
+[node name="HeadlightR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 0.72, 0.5976)
+mesh = SubResource("BoxMesh_car_headlight")
+
+[node name="TaillightR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.74, 0.5976)
+mesh = SubResource("BoxMesh_car_taillight")
+
+[node name="Wheel0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 1.45, 0.36, -0.86)
+mesh = SubResource("CylinderMesh_car_wheel")
+
+[node name="Hub0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 1.45, 0.36, -0.86)
+mesh = SubResource("CylinderMesh_car_hub")
+
+[node name="Wheel1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 1.45, 0.36, 0.86)
+mesh = SubResource("CylinderMesh_car_wheel")
+
+[node name="Hub1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 1.45, 0.36, 0.86)
+mesh = SubResource("CylinderMesh_car_hub")
+
+[node name="Wheel2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -1.45, 0.36, -0.86)
+mesh = SubResource("CylinderMesh_car_wheel")
+
+[node name="Hub2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -1.45, 0.36, -0.86)
+mesh = SubResource("CylinderMesh_car_hub")
+
+[node name="Wheel3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -1.45, 0.36, 0.86)
+mesh = SubResource("CylinderMesh_car_wheel")
+
+[node name="Hub3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -1.45, 0.36, 0.86)
+mesh = SubResource("CylinderMesh_car_hub")

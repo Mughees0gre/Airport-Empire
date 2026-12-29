@@ -297,3 +297,16 @@ and capture:
   StaticBody3D on layer 2 in the host scene where blocking is wanted;
   NPC bodies use layer 4/mask 2). Demo placement is illustrative;
   production layout integration is a separate task.
+
+## Hero terminal section (new)
+
+`environment/hero/scenes/hero_terminal_demo.tscn` is a self-contained
+hero demo (curved-roof glass terminal, two occupied angled stands with
+airliner + jet bridges, apron, landside roads/parking/sign/landscaping,
+runway environment, three validated cameras) built from the modular
+hero scenes in `environment/hero/scenes/`. Start with
+`environment/hero/HERO_NOTES.md` for the asset inventory, placement
+Y-offsets, verification evidence and limitations (engine run/screenshots
+still pending — see `environment/repaired/AUDIT.md`, including the
+isolated repairs of the five stray-line-defective original scenes and
+the MultiMesh buffer-layout finding).
