@@ -39,6 +39,7 @@ func _make_scene(spawn_on_start: bool) -> Node3D:
 func _run() -> void:
 	print("M2 flight flow tests")
 	await _test_full_flow()
+	await _test_hidden_until_runway()
 	await _test_runway_fcfs()
 	await _test_gate_failure_and_retry()
 	await _test_departure_timing()
@@ -115,6 +116,17 @@ func _test_full_flow() -> void:
 				if pair_distance < 6.0 and frame_problem == "":
 					frame_problem = "visible aircraft stacked at frame %d: %s and %s %.2f m apart" % [
 						frames, ids[i], ids[j], pair_distance]
+
+		# Waiting flights stay hidden until the runway is granted.
+		for flight_id in ids:
+			var wait_state: int = fm.get_state(flight_id)
+			if (wait_state == AirportFlightManager.State.REQUESTED or wait_state == AirportFlightManager.State.GATE_ASSIGNED) and fm.get_aircraft(flight_id).visible:
+				if frame_problem == "":
+					frame_problem = "waiting flight is visible at frame %d: %s" % [frames, flight_id]
+			var must_show: bool = wait_state == AirportFlightManager.State.LANDING or wait_state == AirportFlightManager.State.TAXIING or wait_state == AirportFlightManager.State.AT_GATE or wait_state == AirportFlightManager.State.TURNAROUND or wait_state == AirportFlightManager.State.READY_TO_DEPART
+			if must_show and not fm.get_aircraft(flight_id).visible:
+				if frame_problem == "":
+					frame_problem = "granted flight is hidden at frame %d: %s" % [frames, flight_id]
 
 		var any_holding_runway: bool = not mgr.is_runway_free()
 		var any_parked: bool = false
@@ -240,6 +252,78 @@ func _test_full_flow() -> void:
 	await process_frame
 
 
+# --- Test 1b: planes stay hidden until runway grant; no visible overlap -----
+
+func _test_hidden_until_runway() -> void:
+	var scene := _make_scene(false)
+	var fm: AirportFlightManager = scene.get_node("FlightManager") as AirportFlightManager
+	var mgr: ReservationManager = fm.manager
+	# Block the runway so all 4 flights must wait with a gate but no runway.
+	_check(mgr.reserve_runway(&"BLOCK") == ReservationManager.Result.OK, "hidden: test blocks the runway")
+	for i in 4:
+		fm.spawn_flight(StringName("FL%03d" % (i + 1)))
+	var ids: Array[StringName] = fm.flight_ids()
+	var all_hidden: bool = true
+	var all_at_spawn: bool = true
+	for flight_id in ids:
+		var aircraft: Aircraft = fm.get_aircraft(flight_id)
+		if aircraft.visible:
+			all_hidden = false
+		if aircraft.global_position.distance_to(AirportFlightManager.SPAWN_POSITION) > 0.001:
+			all_at_spawn = false
+	_check(all_hidden, "hidden: all 4 new flights are hidden while the runway is blocked")
+	_check(all_at_spawn, "hidden: all 4 new flights start at the spawn point")
+	for i in 10:
+		await process_frame
+		for flight_id in ids:
+			if fm.get_aircraft(flight_id).visible:
+				all_hidden = false
+	_check(all_hidden, "hidden: all 4 flights stay hidden while they wait for the runway")
+	_check(mgr.runway_owner() == &"BLOCK", "hidden: no flight took the blocked runway")
+	mgr.release_runway(&"BLOCK")
+	var visible_after_grant: int = 0
+	var hidden_after_grant: int = 0
+	for flight_id in ids:
+		if fm.get_aircraft(flight_id).visible:
+			visible_after_grant += 1
+		else:
+			hidden_after_grant += 1
+	_check(visible_after_grant == 1 and hidden_after_grant == 3, "hidden: only the first flight becomes visible on the runway grant (%d visible, %d hidden)" % [visible_after_grant, hidden_after_grant])
+
+	var overlap_found: bool = false
+	var min_visible_pair: float = INF
+	var hidden_while_waiting_broken: bool = false
+	var first_visible_on_grant: bool = true
+	var frames: int = 0
+	while frames < MAX_FRAMES and not fm.all_departed():
+		await process_frame
+		frames += 1
+		for i in ids.size():
+			var state: int = fm.get_state(ids[i])
+			var aircraft: Aircraft = fm.get_aircraft(ids[i])
+			if (state == AirportFlightManager.State.REQUESTED or state == AirportFlightManager.State.GATE_ASSIGNED) and aircraft.visible:
+				hidden_while_waiting_broken = true
+			if state == AirportFlightManager.State.LANDING and not aircraft.visible:
+				first_visible_on_grant = false
+			for j in range(i + 1, ids.size()):
+				var other: Aircraft = fm.get_aircraft(ids[j])
+				if not aircraft.visible or not other.visible:
+					continue
+				var pair_distance: float = aircraft.global_position.distance_to(other.global_position)
+				min_visible_pair = minf(min_visible_pair, pair_distance)
+				if pair_distance < 6.0:
+					overlap_found = true
+	_check(not hidden_while_waiting_broken, "hidden: no waiting flight is visible in REQUESTED or GATE_ASSIGNED")
+	_check(first_visible_on_grant, "hidden: a flight is visible as soon as it starts LANDING")
+	_check(not overlap_found, "hidden: no two visible aircraft share a position (closest pair %.2f m)" % min_visible_pair)
+	_check(min_visible_pair >= 6.0, "hidden: closest visible pair is at least 6 m apart (%.2f m)" % min_visible_pair)
+	_check(fm.all_departed(), "hidden: all 4 flights departed (no flight stuck, %d frames)" % frames)
+	_check(fm.runway_requests == fm.runway_grants, "hidden: runway granted in first-come order")
+	_check(mgr.free_gate_count() == 2 and mgr.is_runway_free(), "hidden: gates and runway free at the end")
+	scene.queue_free()
+	await process_frame
+
+
 # --- Test 2: first-come runway order -----------------------------------------
 
 func _test_runway_fcfs() -> void:
@@ -251,6 +335,7 @@ func _test_runway_fcfs() -> void:
 	fm.spawn_flight(&"FL001")
 	_check(fm.get_state(&"FL002") == AirportFlightManager.State.GATE_ASSIGNED, "fcfs: first flight waits in GATE_ASSIGNED")
 	_check(fm.get_state(&"FL001") == AirportFlightManager.State.GATE_ASSIGNED, "fcfs: second flight waits in GATE_ASSIGNED")
+	_check(not fm.get_aircraft(&"FL002").visible and not fm.get_aircraft(&"FL001").visible, "fcfs: waiting flights are hidden")
 	_check(fm.get_step(&"FL002") == AirportFlightManager.Step.NONE and fm.get_step(&"FL001") == AirportFlightManager.Step.NONE, "fcfs: no flight moves while the runway is blocked")
 	for i in 30:
 		await process_frame
@@ -260,7 +345,9 @@ func _test_runway_fcfs() -> void:
 
 	mgr.release_runway(&"BLOCK")
 	_check(fm.get_state(&"FL002") == AirportFlightManager.State.LANDING, "fcfs: first request gets the runway first")
+	_check(fm.get_aircraft(&"FL002").visible, "fcfs: granted flight is now visible")
 	_check(fm.get_state(&"FL001") == AirportFlightManager.State.GATE_ASSIGNED, "fcfs: second request keeps waiting")
+	_check(not fm.get_aircraft(&"FL001").visible, "fcfs: waiting flight stays hidden")
 	_check(mgr.holds_runway(&"FL002"), "fcfs: runway owner is the first request")
 
 	var frames: int = 0
@@ -292,9 +379,11 @@ func _test_gate_failure_and_retry() -> void:
 	_check(fm.get_step(&"FL001") == AirportFlightManager.Step.NONE, "retry: flight does not move without a gate")
 	_check(not fm.get_aircraft(&"FL001").is_moving(), "retry: aircraft is not moving")
 	_check(fm.get_aircraft(&"FL001").global_position.distance_to(AirportFlightManager.SPAWN_POSITION) < 0.01, "retry: aircraft stays at the spawn point")
+	_check(not fm.get_aircraft(&"FL001").visible, "retry: aircraft stays hidden while it waits for a gate")
 
 	_check(mgr.release_gate(&"BLOCK1") == ReservationManager.Result.OK, "retry: free gate 0")
 	_check(fm.get_state(&"FL001") == AirportFlightManager.State.LANDING, "retry: flight gets the free gate and starts landing")
+	_check(fm.get_aircraft(&"FL001").visible, "retry: granted aircraft becomes visible")
 	_check(fm.get_gate(&"FL001") == 0, "retry: flight took gate 0")
 	_check(mgr.holds_runway(&"FL001"), "retry: flight got the runway")
 	scene.queue_free()

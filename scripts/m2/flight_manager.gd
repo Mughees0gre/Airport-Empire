@@ -42,11 +42,6 @@ const SPEED: float = 10.0
 const DEFAULT_TURNAROUND_SECONDS: float = 5.0
 const SPAWN_POSITION: Vector3 = Vector3(0, 8, -45)
 const GATE_POSITIONS: Array[Vector3] = [Vector3(18, 0.7, 12), Vector3(-18, 0.7, 12)]
-## Distance between waiting aircraft in the arrival queue.
-## The front slot is SPAWN_POSITION, where the Landing path starts.
-const HOLD_SPACING: float = 7.0
-## Speed at which waiting aircraft move forward in the queue.
-const HOLD_SPEED: float = 14.0
 
 @export var spawn_on_start: bool = true
 @export var spawn_count: int = 4
@@ -122,9 +117,12 @@ func spawn_flight(flight_id: StringName) -> bool:
 	flight.step = Step.NONE
 	var aircraft: Aircraft = aircraft_scene.instantiate() as Aircraft
 	aircraft.name = String(flight_id)
-	# Wait behind every aircraft that is already in the arrival queue.
-	aircraft.position = _hold_position(_approach_queue_count())
+	# Every flight starts at the same point, so it stays hidden until the
+	# runway is granted and it starts to land. Two visible aircraft never
+	# share a position.
+	aircraft.position = SPAWN_POSITION
 	aircraft.rotation = Vector3(0.0, PI, 0.0)
+	aircraft.visible = false
 	aircraft.path_finished.connect(_on_path_finished.bind(flight_id))
 	_aircraft_root.add_child(aircraft)
 	flight.aircraft = aircraft
@@ -183,60 +181,6 @@ func _process(delta: float) -> void:
 				flight.state = State.READY_TO_DEPART
 				flight.step = Step.NONE
 				_request_runway(flight.id)
-	_update_waiting_positions(delta)
-
-
-## True for flights that hold a place in the arrival queue: flights waiting for
-## a gate, flights waiting for the runway, and a flight on the Landing path.
-## A flight on the runway-exit step no longer holds a queue place, so the next
-## aircraft can move to the front slot before the runway is released.
-func _is_in_approach_queue(flight: Flight) -> bool:
-	if flight.state == State.REQUESTED or flight.state == State.GATE_ASSIGNED:
-		return true
-	return flight.state == State.LANDING and flight.step == Step.LANDING
-
-
-func _approach_queue_count() -> int:
-	var count: int = 0
-	for flight_id in _order:
-		if _is_in_approach_queue(_flights[flight_id] as Flight):
-			count += 1
-	return count
-
-
-func _approach_queue_index(target: Flight) -> int:
-	var index: int = 0
-	for flight_id in _order:
-		var flight: Flight = _flights[flight_id]
-		if flight == target:
-			return index
-		if _is_in_approach_queue(flight):
-			index += 1
-	return index
-
-
-## Queue slot 0 is the Landing path start. Each later slot is HOLD_SPACING
-## further back, so no two waiting aircraft share a position.
-func _hold_position(slot: int) -> Vector3:
-	return Vector3(SPAWN_POSITION.x, SPAWN_POSITION.y, SPAWN_POSITION.z - HOLD_SPACING * float(slot))
-
-
-## Waiting aircraft move toward their own queue slot and face the runway.
-## They do not call follow_path until they get a runway slot, so is_moving()
-## stays false and no simulation state changes here.
-func _update_waiting_positions(delta: float) -> void:
-	for flight_id in _order:
-		var flight: Flight = _flights[flight_id]
-		if flight.state != State.REQUESTED and flight.state != State.GATE_ASSIGNED:
-			continue
-		var aircraft: Aircraft = flight.aircraft
-		if aircraft == null:
-			continue
-		var target: Vector3 = _hold_position(_approach_queue_index(flight))
-		var position_now: Vector3 = aircraft.global_position
-		if position_now.distance_to(target) > 0.001:
-			aircraft.global_position = position_now.move_toward(target, HOLD_SPEED * delta)
-		aircraft.look_at(Vector3(target.x, aircraft.global_position.y, target.z + 10.0), Vector3.UP)
 
 
 func _try_assign_gate(flight: Flight) -> bool:
@@ -277,6 +221,8 @@ func _start_after_runway_granted(flight: Flight) -> void:
 	if flight.state == State.GATE_ASSIGNED and flight.step == Step.NONE:
 		flight.state = State.LANDING
 		flight.step = Step.LANDING
+		# The plane becomes visible only now, at the landing path start.
+		flight.aircraft.visible = true
 		flight.aircraft.follow_path(_paths["landing"] as Path3D, speed)
 	elif flight.state == State.READY_TO_DEPART and flight.step == Step.NONE:
 		flight.step = Step.TAXI_OUT
