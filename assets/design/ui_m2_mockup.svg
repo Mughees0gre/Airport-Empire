@@ -21,20 +21,45 @@
   <filter id="elev2" x="-20%" y="-40%" width="140%" height="200%">
     <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#000000" flood-opacity="0.38"/>
   </filter>
+  <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#77875F"/><stop offset="1" stop-color="#57684E"/>
+  </linearGradient>
+  <linearGradient id="asphaltGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3B3F45"/><stop offset="1" stop-color="#2A2D32"/>
+  </linearGradient>
+  <linearGradient id="panelGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#272F36"/><stop offset="1" stop-color="#1D2228"/>
+  </linearGradient>
+  <linearGradient id="topGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#20262D"/><stop offset="1" stop-color="#171B1F"/>
+  </linearGradient>
+  <linearGradient id="sepGrad" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#3A424B" stop-opacity="0"/>
+    <stop offset="0.5" stop-color="#3A424B"/>
+    <stop offset="1" stop-color="#3A424B" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="vignette" cx="0.5" cy="0.42" r="0.75">
+    <stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
+    <stop offset="1" stop-color="#0A0E0A" stop-opacity="0.38"/>
+  </radialGradient>
 </defs>
 
 <!-- ============ PLAIN DIMMED BACKDROP (no aircraft/building art) ============ -->
-<rect x="0" y="0" width="1280" height="720" fill="#5E7057"/>
+<rect x="0" y="0" width="1280" height="720" fill="url(#groundGrad)"/>
 <polygon points="0,0 520,0 432,296 0,352" fill="#687B61"/>
 <polygon points="760,0 1280,0 1280,264 824,176" fill="#687B61"/>
 <polygon points="0,472 1280,432 1280,720 0,720" fill="#56684F"/>
 <!-- concrete aprons -->
 <polygon points="208,448 464,448 448,600 192,600" fill="#8E9494"/>
 <polygon points="816,448 1072,448 1088,600 832,600" fill="#8E9494"/>
+<polygon points="196,600 448,600 444,584 200,584" fill="#000000" opacity="0.12"/>
+<polygon points="832,600 1084,600 1080,584 836,584" fill="#000000" opacity="0.12"/>
+<line x1="220" y1="552" x2="452" y2="552" stroke="#7E8585" stroke-width="1" opacity="0.6"/>
+<line x1="828" y1="552" x2="1060" y2="552" stroke="#7E8585" stroke-width="1" opacity="0.6"/>
 <!-- runway -->
-<polygon points="600,0 680,0 736,720 544,720" fill="#31343A"/>
-<line x1="604" y1="0" x2="552" y2="720" stroke="#CBD0D2" stroke-width="2" opacity="0.65"/>
-<line x1="676" y1="0" x2="728" y2="720" stroke="#CBD0D2" stroke-width="2" opacity="0.65"/>
+<polygon points="600,0 680,0 736,720 544,720" fill="url(#asphaltGrad)"/>
+<line x1="604" y1="0" x2="552" y2="720" stroke="#CBD0D2" stroke-width="2" opacity="0.45"/>
+<line x1="676" y1="0" x2="728" y2="720" stroke="#CBD0D2" stroke-width="2" opacity="0.9"/>
 <rect x="608" y="64" width="64" height="8" fill="#DDE2E4" opacity="0.8"/>
 <rect x="612" y="80" width="56" height="8" fill="#DDE2E4" opacity="0.8"/>
 <polygon points="632,104 648,104 650,136 630,136" fill="#DDE2E4" opacity="0.85"/>
@@ -48,8 +73,8 @@
 <polygon points="632,552 648,552 654,584 626,584" fill="#DDE2E4" opacity="0.85"/>
 <polygon points="632,608 648,608 655,640 625,640" fill="#DDE2E4" opacity="0.85"/>
 <!-- taxiways -->
-<polygon points="192,464 536,464 528,520 192,520" fill="#383C41"/>
-<polygon points="744,464 1088,464 1088,520 752,520" fill="#383C41"/>
+<polygon points="192,464 536,464 528,520 192,520" fill="url(#asphaltGrad)"/>
+<polygon points="744,464 1088,464 1088,520 752,520" fill="url(#asphaltGrad)"/>
 <line x1="208" y1="492" x2="520" y2="492" stroke="#D8C877" stroke-width="4" stroke-dasharray="16 16" opacity="0.85"/>
 <line x1="760" y1="492" x2="1072" y2="492" stroke="#D8C877" stroke-width="4" stroke-dasharray="16 16" opacity="0.85"/>
 <line x1="336" y1="520" x2="336" y2="568" stroke="#BFAF5E" stroke-width="2" opacity="0.8"/>
@@ -63,12 +88,13 @@
 <line x1="0" y1="640" x2="1280" y2="640" stroke="#D8DCDD" stroke-width="2" stroke-dasharray="24 16" opacity="0.45"/>
 <!-- dim the whole backdrop so translucent panels stay readable -->
 <rect x="0" y="0" width="1280" height="720" fill="#0F1418" opacity="0.20"/>
+<rect x="0" y="0" width="1280" height="720" fill="url(#vignette)"/>
 
 <!-- ============ SLIM TOP BAR (56, buttons 48) ============ -->
 <g class="sans">
-  <rect x="0" y="0" width="1280" height="56" fill="#1B1F24" fill-opacity="0.94"/>
+  <rect x="0" y="0" width="1280" height="56" fill="url(#topGrad)" fill-opacity="0.96"/>
   <line x1="0" y1="56" x2="1280" y2="56" stroke="#343A40" stroke-width="1"/>
-  <text x="16" y="36" class="t16" letter-spacing="1" fill="#E8ECEE">AIRPORT EMPIRE</text>
+  <text x="16" y="36" class="t16" fill="#E8ECEE">Airport Empire</text>
   <circle cx="512" cy="28" r="9" fill="#000000" fill-opacity="0" stroke="#C7CED4" stroke-width="2"/>
   <polyline points="512,23 512,28 516,30" fill="#000000" fill-opacity="0" stroke="#C7CED4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="640" y="36" text-anchor="middle" class="t13" fill="#C7CED4">Runway in use · OR771 taking off</text>
@@ -82,12 +108,13 @@
 
 <!-- ============ FLIGHT LIST (secondary elevation) ============ -->
 <g class="sans" filter="url(#elev1)">
-  <rect x="16" y="64" width="256" height="240" rx="6" fill="#1E2328" fill-opacity="0.92" stroke="#363D44"/>
+  <rect x="16" y="64" width="256" height="240" rx="8" fill="url(#panelGrad)" fill-opacity="0.92" stroke="#363D44"/>
 </g>
 <g class="sans">
-  <text x="32" y="88" class="t11b" letter-spacing="1" fill="#9AA3AB">FLIGHTS</text>
+  <line x1="24" y1="65" x2="264" y2="65" stroke="#FFFFFF" stroke-width="1" opacity="0.07"/>
+  <text x="32" y="88" class="t11b" fill="#9AA3AB">Flights</text>
   <text x="256" y="88" text-anchor="end" class="t11 tnum" fill="#D9A441">1 new</text>
-  <line x1="32" y1="96" x2="256" y2="96" stroke="#2E343A"/>
+  <line x1="32" y1="96" x2="256" y2="96" stroke="url(#sepGrad)"/>
   <!-- NV042 selected -->
   <rect x="24" y="104" width="240" height="48" rx="6" fill="#262E35"/>
   <rect x="24" y="104" width="4" height="48" fill="#6E9BB8"/>
@@ -95,19 +122,19 @@
   <text x="64" y="124" class="t13b tnum" fill="#E8ECEE">NV042</text>
   <text x="128" y="124" class="t13" fill="#9AA3AB">Kestrel</text>
   <text x="64" y="144" class="t11" fill="#AEB8C0">Gate 2 assigned · waiting for runway</text>
-  <line x1="32" y1="152" x2="256" y2="152" stroke="#2E343A"/>
+  <line x1="32" y1="152" x2="256" y2="152" stroke="url(#sepGrad)"/>
   <!-- TL204 -->
   <circle cx="48" cy="176" r="5" fill="#D9A441"/>
   <text x="64" y="172" class="t13b tnum" fill="#E8ECEE">TL204</text>
   <text x="128" y="172" class="t13" fill="#9AA3AB">Lark</text>
   <text x="64" y="192" class="t11" fill="#AEB8C0">Waiting for a gate</text>
-  <line x1="32" y1="200" x2="256" y2="200" stroke="#2E343A"/>
+  <line x1="32" y1="200" x2="256" y2="200" stroke="url(#sepGrad)"/>
   <!-- SK318 -->
   <circle cx="48" cy="224" r="5" fill="#D9A441"/>
   <text x="64" y="220" class="t13b tnum" fill="#E8ECEE">SK318</text>
   <text x="128" y="220" class="t13" fill="#9AA3AB">Lark</text>
   <text x="64" y="240" class="t11" fill="#AEB8C0">Ready for departure</text>
-  <line x1="32" y1="248" x2="256" y2="248" stroke="#2E343A"/>
+  <line x1="32" y1="248" x2="256" y2="248" stroke="url(#sepGrad)"/>
   <!-- OR771 -->
   <circle cx="48" cy="272" r="5" fill="#6E9BB8"/>
   <text x="64" y="268" class="t13b tnum" fill="#E8ECEE">OR771</text>
@@ -117,18 +144,19 @@
 
 <!-- ============ SELECTED FLIGHT DETAILS (primary, highest hierarchy) ============ -->
 <g class="sans" filter="url(#elev2)">
-  <rect x="976" y="64" width="288" height="344" rx="6" fill="#20262C" fill-opacity="0.95" stroke="#394049"/>
+  <rect x="976" y="64" width="288" height="344" rx="8" fill="url(#panelGrad)" fill-opacity="0.95" stroke="#394049"/>
 </g>
 <g class="sans">
   <rect x="976" y="80" width="4" height="312" fill="#6E9BB8" opacity="0.9"/>
-  <text x="1000" y="96" class="t11b" letter-spacing="1" fill="#9AA3AB">SELECTED FLIGHT</text>
+  <line x1="984" y1="65" x2="1256" y2="65" stroke="#FFFFFF" stroke-width="1" opacity="0.07"/>
+  <text x="1000" y="96" class="t11b" fill="#9AA3AB">Selected flight</text>
   <text x="1000" y="128" class="t24 tnum" fill="#F2F5F7">NV042</text>
   <text x="1096" y="128" class="t16" fill="#9AA3AB">Kestrel</text>
   <circle cx="1012" cy="148" r="9" fill="#000000" fill-opacity="0" stroke="#D9A441" stroke-width="2"/>
   <polyline points="1012,143 1012,148 1016,150" fill="#000000" fill-opacity="0" stroke="#D9A441" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="1032" y="156" class="t16" fill="#D9A441">Waiting for runway</text>
   <text x="1000" y="184" class="t13" fill="#9AA3AB">Gate 2 assigned · NOR → SKP</text>
-  <line x1="1000" y1="200" x2="1248" y2="200" stroke="#2E343A"/>
+  <line x1="1000" y1="200" x2="1248" y2="200" stroke="url(#sepGrad)"/>
   <!-- Gate 2 assigned to selected flight -->
   <rect x="1000" y="216" width="248" height="48" rx="6" fill="#262E35" stroke="#6E9BB8" stroke-width="2"/>
   <path d="M1021 248 L1021 239 L1028 233 L1035 239 L1035 248 M1019 248 L1037 248" fill="#000000" fill-opacity="0" stroke="#8FB3CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -141,15 +169,15 @@
   <text x="1056" y="296" class="t16" fill="#C7CED4">Gate 1</text>
   <text x="1232" y="296" text-anchor="end" class="t13b" fill="#D9A441">Occupied</text>
   <text x="1056" y="312" class="t11" fill="#9AA3AB">SK318 · Ready for departure</text>
-  <line x1="1000" y1="336" x2="1248" y2="336" stroke="#2E343A"/>
-  <text x="1000" y="360" class="t11b" letter-spacing="1" fill="#9AA3AB">FUTURE · M3 PROPOSALS</text>
+  <line x1="1000" y1="336" x2="1248" y2="336" stroke="url(#sepGrad)"/>
+  <text x="1000" y="360" class="t11b" fill="#9AA3AB">Future features · M3 proposals</text>
   <text x="1000" y="384" class="t13" fill="#8A949D">Manual gate assignment — not in M2</text>
   <text x="1000" y="402" class="t13" fill="#8A949D">Reject flight — not in M2</text>
 </g>
 
 <!-- ============ BOTTOM STATUS STRIP ============ -->
 <g class="sans" filter="url(#elev1)">
-  <rect x="384" y="664" width="512" height="40" rx="6" fill="#1E2328" fill-opacity="0.92" stroke="#363D44"/>
+  <rect x="384" y="664" width="512" height="40" rx="8" fill="url(#panelGrad)" fill-opacity="0.92" stroke="#363D44"/>
   <path d="M407 675 L417 675 L419 693 L405 693 Z" fill="#000000" fill-opacity="0" stroke="#C7CED4" stroke-width="2" stroke-linejoin="round"/>
   <path d="M412 679 L412 682 M412 685 L412 688" fill="#000000" fill-opacity="0" stroke="#C7CED4" stroke-width="2" stroke-linecap="round"/>
   <text x="440" y="690" class="t13" fill="#C7CED4">Waiting for runway: SK318, then NV042</text>

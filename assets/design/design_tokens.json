@@ -1,0 +1,66 @@
+{
+  "name": "Airport Empire UI tokens — premium refinement",
+  "branch": "arena/ui-visual-refinement",
+  "font": {
+    "family": "Barlow",
+    "licence": "SIL Open Font License 1.1 (free)",
+    "weights": [400, 600],
+    "sizesPx": [24, 16, 13, 11],
+    "tabularNumerals": true,
+    "headingCase": "sentence",
+    "trackingPx": { "label11": 1 }
+  },
+  "gridPx": 8,
+  "radiiPx": { "panel": 8, "control": 6 },
+  "colour": {
+    "accent": "#6E9BB8",
+    "ink": "#1E2328",
+    "panelGradient": ["#272F36", "#1D2228"],
+    "topBarGradient": ["#20262D", "#171B1F"],
+    "raised": "#262E35",
+    "divider": "#394049",
+    "text": "#E8ECEE",
+    "textMuted": "#9AA3AB",
+    "status": { "green": "#7FB069", "amber": "#D9A441", "red": "#C26A5E" },
+    "field": {
+      "groundGradient": ["#77875F", "#57684E"],
+      "asphaltGradient": ["#3B3F45", "#2A2D32"],
+      "concrete": "#8E9494",
+      "concreteJoint": "#7E8585",
+      "contactShadowBlackOpacity": 0.12,
+      "vignetteEdgeBlackOpacity": 0.38,
+      "dimOverlayOpacity": 0.2
+    }
+  },
+  "opacity": { "elevation1": 0.92, "standard": 0.94, "elevation2": 0.95, "topBar": 0.96 },
+  "elevation": {
+    "e1": { "shadowOffsetY": 2, "shadowBlur": 4, "shadowOpacity": 0.25 },
+    "e2": { "shadowOffsetY": 6, "shadowBlur": 10, "shadowOpacity": 0.38 },
+    "topHighlightWhiteOpacity": 0.07
+  },
+  "materials": {
+    "concrete": { "roughness": 0.95, "metallic": 0.0 },
+    "asphalt": { "roughness": 0.9, "metallic": 0.0 },
+    "paintedMarking": { "roughness": 0.6, "metallic": 0.0 },
+    "glass": { "roughness": 0.15, "metallic": 0.0, "alpha": 0.85, "note": "sky-ambient reflection only; no SSR/planar reflections" },
+    "metalTrim": { "roughness": 0.35, "metallic": 0.85 },
+    "normalMaps": "none by default; optional <=512px tiling on runway/apron only if on-device testing justifies it"
+  },
+  "lighting": {
+    "directionalLights": 1,
+    "addedLights": 0,
+    "ambient": "existing sky ambient",
+    "postProcessing": "none (no glow/HDR pipeline assumed; Compatibility renderer)",
+    "authoredShading": ["gradient falloff", "baked vignette in ground texture", "contact shadow bands", "single light direction in edge values"]
+  },
+  "motion": {
+    "panelInMs": 180,
+    "detailsRevealMs": 160,
+    "easing": "cubic-bezier(.2,.7,.2,1)",
+    "waitingDotPulseMs": 1600,
+    "pressedMs": 80,
+    "rewardFloatMs": 900,
+    "rewardScope": "M3 only"
+  },
+  "touch": { "minTargetDp": 48, "safeInsetPx": 16 }
+}

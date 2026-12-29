@@ -21,6 +21,9 @@
   <filter id="elev2" x="-20%" y="-40%" width="140%" height="200%">
     <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#000000" flood-opacity="0.38"/>
   </filter>
+  <linearGradient id="panelGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#272F36"/><stop offset="1" stop-color="#1D2228"/>
+  </linearGradient>
 </defs>
 
 <rect x="0" y="0" width="1280" height="720" fill="#14171A"/>
@@ -73,9 +76,9 @@
   <rect x="816" y="80" width="448" height="168" rx="6" fill="#1E2328" stroke="#363D44"/>
   <text x="832" y="104" class="t11b" letter-spacing="1" fill="#9AA3AB">ELEVATION &amp; TRANSLUCENCY</text>
   <rect x="832" y="112" width="208" height="104" rx="4" fill="#687B61"/>
-  <rect x="848" y="120" width="168" height="40" rx="6" fill="#1E2328" fill-opacity="0.88" stroke="#394049" filter="url(#elev1)"/>
-  <rect x="864" y="144" width="168" height="40" rx="6" fill="#1E2328" fill-opacity="0.94" stroke="#394049"/>
-  <rect x="880" y="168" width="168" height="40" rx="6" fill="#20262C" fill-opacity="0.97" stroke="#394049" filter="url(#elev2)"/>
+  <rect x="848" y="120" width="168" height="40" rx="8" fill="url(#panelGrad)" fill-opacity="0.88" stroke="#394049" filter="url(#elev1)"/>
+  <rect x="864" y="144" width="168" height="40" rx="8" fill="url(#panelGrad)" fill-opacity="0.94" stroke="#394049"/>
+  <rect x="880" y="168" width="168" height="40" rx="8" fill="url(#panelGrad)" fill-opacity="0.97" stroke="#394049" filter="url(#elev2)"/>
   <text x="1064" y="144" class="t11 tnum" fill="#9AA3AB">88% · E1 list</text>
   <text x="1064" y="168" class="t11 tnum" fill="#9AA3AB">94% · standard</text>
   <text x="1064" y="192" class="t11 tnum" fill="#9AA3AB">97% · E2 selected flight</text>
