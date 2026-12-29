@@ -1,0 +1,672 @@
+extends SceneTree
+
+## Headless tests for the world data layer: airport state, land parcels, the
+## purchase contract and the sample data.
+##
+## Run from the project root:
+## [codeblock]
+## godot --headless --path . --script tests/test_world_data.gd
+## [/codeblock]
+## Exit code 0 means every check passed; 1 means at least one failed.
+##
+## The suite uses the public API only and takes its expected values from the
+## sample layout, never from magic numbers where the data can answer.
+
+const AirportStateScript = preload("res://scripts/world/airport_state.gd")
+const GateStateScript = preload("res://scripts/world/gate_state.gd")
+const LandParcelScript = preload("res://scripts/world/land_parcel.gd")
+const LandRegistryScript = preload("res://scripts/world/land_registry.gd")
+const LayoutScript = preload("res://data/world/airport_layout.gd")
+const RunwayStateScript = preload("res://scripts/world/runway_state.gd")
+const SampleAirportScript = preload("res://scripts/world/sample_airport.gd")
+
+var _checks: int = 0
+var _failures: int = 0
+var _cases: int = 0
+var _current_case: String = ""
+
+var _purchase_events: Array = []
+var _rejection_events: Array = []
+var _ownership_events: Array = []
+var _expansion_events: Array = []
+
+
+func _init() -> void:
+	print("World data headless tests")
+	print("Engine: Godot %s" % Engine.get_version_info()["string"])
+	print("")
+
+	_run_case("sample data parses", _case_sample_data_parses)
+	_run_case("airport placeholder values", _case_airport_placeholder_values)
+	_run_case("state snapshot", _case_state_snapshot)
+	_run_case("state rejects bad values", _case_state_rejects_bad_values)
+	_run_case("gate and runway updates", _case_gate_and_runway_updates)
+	_run_case("parcel identification", _case_parcel_identification)
+	_run_case("parcel fields", _case_parcel_fields)
+	_run_case("initial ownership", _case_initial_ownership)
+	_run_case("locked and available", _case_locked_and_available)
+	_run_case("selection view", _case_selection_view)
+	_run_case("purchase success", _case_purchase_success)
+	_run_case("duplicate purchase", _case_duplicate_purchase)
+	_run_case("insufficient funds", _case_insufficient_funds)
+	_run_case("no economy service", _case_no_economy_service)
+	_run_case("invalid purchase requests", _case_invalid_purchase_requests)
+	_run_case("requirements gate a purchase", _case_requirements_gate_purchase)
+	_run_case("ownership changes", _case_ownership_changes)
+	_run_case("data consistency", _case_data_consistency)
+	_run_case("expansion level tracks ownership", _case_expansion_level_tracking)
+	_run_case("summary counters", _case_summary_counters)
+
+	_report()
+	quit(0 if _failures == 0 else 1)
+
+
+# --- Cases -------------------------------------------------------------------
+
+
+func _case_sample_data_parses() -> void:
+	var problems: Array[String] = SampleAirportScript.parse_problems()
+	_check_equal(problems.size(), 0, "every status and enum name in the data parses")
+	for problem in problems:
+		_check(false, "parse problem: %s" % problem)
+
+	_check_equal(SampleAirportScript.build_gates().size(), LayoutScript.gates().size(), "gates")
+	_check_equal(
+		SampleAirportScript.build_runways().size(), LayoutScript.runways().size(), "runways"
+	)
+	_check_equal(
+		SampleAirportScript.build_parcels().size(),
+		LayoutScript.parcels().size(),
+		"parcels"
+	)
+
+	var registry = SampleAirportScript.build_registry()
+	_check_equal(registry.parcel_count(), LayoutScript.parcels().size(), "registry size")
+	var data_problems: Array[String] = registry.validate_data()
+	for problem in data_problems:
+		_check(false, "data problem: %s" % problem)
+	_check_equal(data_problems.size(), 0, "sample data is consistent")
+
+
+func _case_airport_placeholder_values() -> void:
+	var world = _make_world()
+	var state = world.state
+
+	_check_equal(state.airport_name, "International Airport", "airport name")
+	_check_equal(String(state.airport_id), "apt_main", "airport id")
+	_check(state.balance > 0, "balance is a positive placeholder")
+	_check(state.total_income > 0, "income is a positive placeholder")
+	_check(state.total_expenses > 0, "expenses are a positive placeholder")
+	_check_equal(
+		state.net_income(),
+		state.total_income - state.total_expenses,
+		"net income is income minus expenses"
+	)
+	_check_equal(state.net_income(), state.balance, "sample balance matches its own books")
+	_check(state.active_flights > 0, "active flights placeholder")
+	_check(state.passenger_count > 0, "passenger placeholder")
+	_check(state.expansion_level >= 1, "expansion level starts at 1 or more")
+	_check_equal(
+		state.expansion_level, world.registry.expansion_level(), "state level follows the registry"
+	)
+
+	_check_equal(state.gate_count(), LayoutScript.gates().size(), "gate count")
+	_check_equal(state.runway_count(), LayoutScript.runways().size(), "runway count")
+	_check(bool(state.gate(0).is_occupied()), "gate 0 is occupied")
+	_check(bool(state.gate(2).is_free()), "gate 2 is free")
+	_check(bool(state.gate(4).is_locked()), "gate 4 is locked")
+	_check_equal(String(state.gate(0).flight_id), "FL001", "gate 0 shows its flight")
+	_check(state.gate(99) == null, "unknown gate is null")
+	_check(state.runway(99) == null, "unknown runway is null")
+	_check(bool(state.runway(0).is_operational()), "runway 0 is operational")
+	_check(not bool(state.runway(1).is_operational()), "runway 1 is not operational")
+	_check(state.is_valid(), "state is valid")
+	_check_equal(state.free_gate_count(), 1, "one free gate")
+	_check_equal(state.occupied_gate_count(), 2, "two occupied gates")
+	_check_equal(state.operational_runway_count(), 1, "one operational runway")
+
+
+func _case_state_snapshot() -> void:
+	var world = _make_world()
+	var snapshot: Dictionary = world.state.to_dictionary()
+
+	for key in [
+		"airport_id",
+		"airport_name",
+		"balance",
+		"total_income",
+		"total_expenses",
+		"net_income",
+		"active_flights",
+		"passenger_count",
+		"expansion_level",
+		"owned_land",
+		"locked_land",
+		"gate_summary",
+		"runway_summary",
+		"land_summary",
+		"gates",
+		"runways",
+	]:
+		_check(snapshot.has(key), "snapshot has %s" % key)
+
+	_check_equal(int(snapshot["balance"]), world.state.balance, "snapshot balance")
+	_check_equal(int(snapshot["net_income"]), world.state.net_income(), "snapshot net income")
+	var gates: Array = snapshot["gates"]
+	_check_equal(gates.size(), world.state.gate_count(), "snapshot gates")
+	var runways: Array = snapshot["runways"]
+	_check_equal(runways.size(), world.state.runway_count(), "snapshot runways")
+	var land: Dictionary = snapshot["land_summary"]
+	_check_equal(
+		int(land["owned"]) + int(land["locked"]),
+		world.registry.parcel_count(),
+		"owned plus locked covers every parcel"
+	)
+
+
+func _case_state_rejects_bad_values() -> void:
+	var state = SampleAirportScript.build_state()
+	var balance: int = state.balance
+	var income: int = state.total_income
+	var expenses: int = state.total_expenses
+
+	_check(not state.set_financials(-1, income, expenses), "negative balance refused")
+	_check(not state.set_financials(balance, -1, expenses), "negative income refused")
+	_check(not state.set_financials(balance, income, -1), "negative expenses refused")
+	_check_equal(state.balance, balance, "balance untouched")
+	_check_equal(state.total_income, income, "income untouched")
+	_check_equal(state.total_expenses, expenses, "expenses untouched")
+
+	_check(not state.set_flight_activity(-1), "negative flight count refused")
+	_check(not state.set_flight_activity(1, -2), "negative passenger count refused")
+	_check(not state.set_expansion_level(0), "expansion level 0 refused")
+	_check(not state.set_land([], [], 0), "land level 0 refused")
+	_check(not state.set_gates([{"status": 0}]), "plain dictionaries are not gates")
+	_check(not state.set_runways(["runway"]), "strings are not runways")
+	_check(not state.set_gate_status(99, GateStateScript.Status.FREE), "unknown gate refused")
+	_check(not state.set_gate_status(0, 99), "unknown gate status refused")
+	_check(not state.set_runway_status(0, 99), "unknown runway status refused")
+	_check_equal(state.gate_count(), LayoutScript.gates().size(), "gates unchanged")
+
+
+func _case_gate_and_runway_updates() -> void:
+	var world = _make_world()
+	var state = world.state
+	var free_before: int = state.free_gate_count()
+
+	_check(
+		state.set_gate_status(2, GateStateScript.Status.OCCUPIED, &"FL009", &"small"),
+		"gate 2 can be occupied"
+	)
+	_check(bool(state.gate(2).is_occupied()), "gate 2 is occupied")
+	_check_equal(String(state.gate(2).flight_id), "FL009", "gate 2 keeps the flight id")
+	_check_equal(state.free_gate_count(), free_before - 1, "free gate count dropped")
+
+	_check(state.set_runway_status(1, RunwayStateScript.Status.OPEN), "runway 1 can open")
+	_check(bool(state.runway(1).is_operational()), "runway 1 is operational again")
+	_check_equal(state.operational_runway_count(), 2, "both runways operational")
+
+
+func _case_parcel_identification() -> void:
+	var registry = SampleAirportScript.build_registry()
+	var ids: Array[StringName] = registry.parcel_ids()
+
+	_check_equal(ids.size(), LayoutScript.parcels().size(), "every parcel is registered")
+	var unique: Dictionary = {}
+	for parcel_id in ids:
+		unique[String(parcel_id)] = true
+		_check(registry.has_parcel(parcel_id), "%s is registered" % String(parcel_id))
+	_check_equal(unique.size(), ids.size(), "ids are unique")
+
+	var cargo = registry.get_parcel(&"ne_cargo")
+	_check(cargo != null, "parcel found by StringName id")
+	_check_equal(cargo.display_name, "Northeast Cargo Yard", "parcel name")
+	_check(registry.get_parcel("ne_cargo") != null, "parcel found by plain String id")
+	_check(registry.get_parcel(&"parcel_moon") == null, "unknown id returns null")
+	_check(not registry.has_parcel(&"parcel_moon"), "unknown id is not registered")
+	_check_equal(registry.ownership_of(&"parcel_moon"), -1, "unknown ownership is -1")
+
+
+func _case_parcel_fields() -> void:
+	var registry = SampleAirportScript.build_registry()
+	var core_count: int = 0
+	for parcel_id in registry.parcel_ids():
+		var parcel = registry.get_parcel(parcel_id)
+		_check(not String(parcel.id).is_empty(), "parcel id is set")
+		_check(not parcel.display_name.strip_edges().is_empty(), "parcel name is set")
+		_check(parcel.size.x > 0.0 and parcel.size.y > 0.0, "parcel has a footprint")
+		_check(parcel.purchase_price >= 0, "parcel price is zero or more")
+		_check(parcel.footprint_area() > 0.0, "parcel area is positive")
+		_check_equal(parcel.position.y, 0.0, "parcel sits on the ground plane")
+		_check(
+			parcel.development_label() != "Unknown",
+			"%s has a known development type" % String(parcel.id)
+		)
+		_check(
+			parcel.ownership_label() != "Unknown",
+			"%s has a known ownership" % String(parcel.id)
+		)
+		_check(not parcel.neighbours.is_empty(), "parcel has neighbours")
+		if parcel.is_core:
+			core_count += 1
+			_check_equal(parcel.purchase_price, 0, "core land is free")
+			_check(parcel.is_owned(), "core land is owned from the start")
+		else:
+			_check(parcel.purchase_price > 0, "expansion land has a price")
+	_check_equal(core_count, 1, "exactly one core parcel")
+
+
+func _case_initial_ownership() -> void:
+	var registry = SampleAirportScript.build_registry()
+	var owned: Array[StringName] = registry.owned_ids()
+
+	_check_equal(owned.size(), 2, "two parcels owned at the start")
+	_check(owned.has(&"core_terminal"), "core terminal is owned")
+	_check(owned.has(&"nw_apron"), "northwest apron is owned")
+	_check_equal(registry.owned_count(), 2, "owned count")
+	_check_equal(registry.locked_count(), 5, "five parcels not owned")
+	_check_equal(registry.expansion_level(), 2, "one owned expansion parcel gives level 2")
+	_check(not registry.is_owned(&"ne_cargo"), "cargo yard is not owned")
+	_check_equal(registry.ownership_of(&"core_terminal"), LandParcelScript.Ownership.OWNED, "enum")
+
+
+func _case_locked_and_available() -> void:
+	var registry = SampleAirportScript.build_registry()
+
+	_check(registry.is_locked(&"se_parking"), "parking is locked")
+	_check(not registry.is_available(&"se_parking"), "locked land is not on offer")
+	_check(registry.is_available(&"ne_cargo"), "cargo yard is available")
+	_check(not registry.is_locked(&"ne_cargo"), "available land is not locked")
+	_check(registry.is_owned(&"core_terminal"), "core land is owned")
+	_check(not registry.is_available(&"core_terminal"), "owned land is not on offer")
+	_check(not registry.is_owned(&"se_parking"), "locked land is not owned")
+
+	var available: Array[StringName] = registry.available_ids()
+	_check_equal(available.size(), 3, "three parcels on offer")
+	_check(available.has(&"ne_cargo"), "cargo on offer")
+	_check(available.has(&"west_fuel"), "fuel depot on offer")
+	_check(available.has(&"north_strip"), "runway strip on offer")
+	_check_equal(registry.locked_ids().size(), 5, "locked list holds every unowned parcel")
+
+
+func _case_selection_view() -> void:
+	var world = _make_world()
+	var registry = world.registry
+	var balance: int = world.state.balance
+
+	var owned: Dictionary = registry.parcel_view(&"core_terminal", balance)
+	_check(not owned.is_empty(), "owned parcel has a view")
+	_check(bool(owned["is_owned"]), "view reports owned")
+	_check_equal(int(owned["blocked_code"]), LandRegistryScript.PurchaseResult.ALREADY_OWNED, "code")
+	_check(not bool(owned["can_request_purchase"]), "owned parcel cannot be bought")
+	_check_equal(int(owned["purchase_price"]), 0, "core price")
+
+	var locked: Dictionary = registry.parcel_view(&"se_parking", balance)
+	_check_equal(
+		int(locked["blocked_code"]), LandRegistryScript.PurchaseResult.NOT_AVAILABLE, "locked code"
+	)
+	_check(String(locked["blocked_label"]) == "NOT_AVAILABLE", "blocked label")
+	_check_equal(int(locked["purchase_price"]), 10000, "locked price is still shown")
+
+	var available: Dictionary = registry.parcel_view(&"ne_cargo", balance)
+	_check_equal(int(available["blocked_code"]), LandRegistryScript.PurchaseResult.OK, "buyable")
+	_check(bool(available["can_request_purchase"]), "cargo can be bought")
+	_check(bool(available["can_afford"]), "cargo is affordable at the sample balance")
+	_check(bool(available["balance_known"]), "balance is known when passed in")
+	_check(String(available["requirements_summary"]).is_empty(), "no requirements summary")
+	_check_equal(int(available["expansion_level"]), 2, "view carries the current level")
+
+	var too_poor: Dictionary = registry.parcel_view(&"ne_cargo", 100)
+	_check(not bool(too_poor["can_afford"]), "cargo is not affordable with 100 credits")
+	_check_equal(int(too_poor["available_funds"]), 100, "view echoes the funds it was given")
+
+	var unknown_balance: Dictionary = registry.parcel_view(&"ne_cargo")
+	_check(not bool(unknown_balance["balance_known"]), "balance unknown by default")
+	_check(bool(unknown_balance["can_afford"]), "affordability is assumed when balance is unknown")
+
+	var missing: Dictionary = registry.parcel_view(&"parcel_moon", balance)
+	_check(missing.is_empty(), "unknown parcel gives an empty view")
+
+
+func _case_purchase_success() -> void:
+	var world = _make_world()
+	var registry = world.registry
+	var balance_before: int = world.state.balance
+	var level_before: int = registry.expansion_level()
+	var price: int = int(registry.get_parcel(&"ne_cargo").purchase_price)
+
+	var code: int = registry.request_purchase(&"ne_cargo")
+	_check_equal(code, LandRegistryScript.PurchaseResult.OK, "purchase accepted")
+	_check(registry.is_owned(&"ne_cargo"), "parcel is owned after the purchase")
+	_check_equal(_purchase_events.size(), 1, "one purchase signal")
+	_check_equal(String(_purchase_events[0]["parcel_id"]), "ne_cargo", "signal parcel id")
+	_check_equal(int(_purchase_events[0]["price"]), price, "signal price")
+	_check_equal(_ownership_events.size(), 1, "one ownership signal")
+	_check_equal(registry.expansion_level(), level_before + 1, "expansion level rose")
+	_check_equal(world.state.balance, balance_before - price, "state balance was updated")
+	_check_equal(registry.owned_count(), 3, "three parcels owned")
+	_check_equal(_expansion_events.size(), 1, "one expansion signal")
+	_check_equal(int(_expansion_events[0]), level_before + 1, "expansion signal value")
+
+
+func _case_duplicate_purchase() -> void:
+	var world = _make_world()
+	var registry = world.registry
+	var economy = world.economy
+
+	_check_equal(registry.request_purchase(&"ne_cargo"), LandRegistryScript.PurchaseResult.OK, "first")
+	var balance_after: int = world.state.balance
+	var second: int = registry.request_purchase(&"ne_cargo")
+
+	_check_equal(second, LandRegistryScript.PurchaseResult.ALREADY_OWNED, "second purchase refused")
+	_check_equal(world.state.balance, balance_after, "no money left on the duplicate")
+	_check_equal(_purchase_events.size(), 1, "only one purchase signal")
+	_check_equal(_rejection_events.size(), 1, "one rejection signal")
+	_check_equal(
+		int(_rejection_events[0]["code"]), LandRegistryScript.PurchaseResult.ALREADY_OWNED, "code"
+	)
+	_check(not economy.purchase_log.is_empty(), "the economy only saw the real purchase")
+	_check_equal(economy.purchase_log.size(), 1, "one charge in the economy log")
+
+
+func _case_insufficient_funds() -> void:
+	var world = _make_world()
+	var registry = world.registry
+	# The economy service reports a much smaller balance than the sample start.
+	world.state.set_financials(100, world.state.total_income, world.state.total_expenses)
+
+	var code: int = registry.request_purchase(&"west_fuel")
+	_check_equal(code, LandRegistryScript.PurchaseResult.INSUFFICIENT_FUNDS, "refused")
+	_check(registry.is_available(&"west_fuel"), "parcel is still on offer")
+	_check(not registry.is_owned(&"west_fuel"), "parcel was not handed over")
+	_check_equal(world.state.balance, 100, "balance untouched")
+	_check_equal(_purchase_events.size(), 0, "no purchase signal")
+	_check_equal(_rejection_events.size(), 1, "one rejection signal")
+	_check(
+		not String(_rejection_events[0]["message"]).is_empty(), "rejection carries a message"
+	)
+
+
+func _case_no_economy_service() -> void:
+	var world = SampleAirportScript.build_world(false)
+	var registry = world.registry
+	var balance_before: int = world.state.balance
+
+	_check(not registry.has_economy_service(), "no economy connected")
+	var code: int = registry.request_purchase(&"west_fuel")
+	_check_equal(code, LandRegistryScript.PurchaseResult.NO_ECONOMY_SERVICE, "purchase blocked")
+	_check(registry.is_available(&"west_fuel"), "ownership unchanged")
+	_check_equal(world.state.balance, balance_before, "balance unchanged")
+
+	world.attach_placeholder_economy()
+	_check(registry.has_economy_service(), "economy connected")
+	_check_equal(
+		registry.request_purchase(&"west_fuel"), LandRegistryScript.PurchaseResult.OK, "now works"
+	)
+
+
+func _case_invalid_purchase_requests() -> void:
+	var world = _make_world()
+	var registry = world.registry
+
+	_check_equal(
+		registry.request_purchase(&""), LandRegistryScript.PurchaseResult.INVALID_REQUEST, "empty id"
+	)
+	_check_equal(
+		registry.request_purchase(&"parcel_moon"),
+		LandRegistryScript.PurchaseResult.UNKNOWN_PARCEL,
+		"unknown id"
+	)
+	_check_equal(
+		registry.request_purchase(&"se_parking"),
+		LandRegistryScript.PurchaseResult.NOT_AVAILABLE,
+		"locked parcel"
+	)
+	_check_equal(
+		registry.request_purchase(&"north_strip"),
+		LandRegistryScript.PurchaseResult.REQUIREMENTS_UNMET,
+		"requirements unmet"
+	)
+	_check(
+		not registry.requirements_summary(&"north_strip").is_empty(),
+		"the summary explains what is missing"
+	)
+	_check_equal(registry.owned_count(), 2, "no parcel changed hands")
+
+	# A broken economy service must be refused, not trusted.
+	registry.set_economy_validator(func(_parcel_id: StringName, _price: int) -> Variant: return 42)
+	_check_equal(
+		registry.request_purchase(&"ne_cargo"),
+		LandRegistryScript.PurchaseResult.INVALID_REQUEST,
+		"non-dictionary verdict refused"
+	)
+
+	# A refusing economy service gets its own code and message through.
+	registry.set_economy_validator(
+		func(_parcel_id: StringName, _price: int) -> Dictionary:
+			return {
+				"approved": false,
+				"code": LandRegistryScript.PurchaseResult.REJECTED,
+				"message": "The bank says no.",
+			}
+	)
+	_check_equal(
+		registry.request_purchase(&"ne_cargo"),
+		LandRegistryScript.PurchaseResult.REJECTED,
+		"custom refusal passed through"
+	)
+	_check_equal(String(_rejection_events[-1]["message"]), "The bank says no.", "custom message")
+	_check(not registry.is_owned(&"ne_cargo"), "still not owned")
+
+
+func _case_requirements_gate_purchase() -> void:
+	var world = _make_world()
+	var registry = world.registry
+
+	_check(not registry.requirements_met(&"north_strip"), "runway strip needs more first")
+	_check(
+		registry.blocked_code(&"north_strip") == LandRegistryScript.PurchaseResult.REQUIREMENTS_UNMET,
+		"blocked by requirements"
+	)
+
+	_check_equal(registry.request_purchase(&"ne_cargo"), LandRegistryScript.PurchaseResult.OK, "cargo")
+	_check(registry.requirements_met(&"north_strip"), "cargo yard satisfies the requirement")
+	_check(
+		String(registry.requirements_summary(&"north_strip")).is_empty(), "nothing left to explain"
+	)
+	_check_equal(
+		registry.request_purchase(&"north_strip"), LandRegistryScript.PurchaseResult.OK, "strip"
+	)
+	_check_equal(registry.expansion_level(), 4, "level 4 after two expansion parcels")
+
+
+func _case_ownership_changes() -> void:
+	var registry = SampleAirportScript.build_registry()
+
+	_check_equal(
+		registry.set_ownership(&"se_parking", LandParcelScript.Ownership.AVAILABLE),
+		LandRegistryScript.PurchaseResult.OK,
+		"locked land can be put on offer"
+	)
+	_check(registry.is_available(&"se_parking"), "parking is now available")
+	_check_equal(
+		registry.blocked_code(&"se_parking"),
+		LandRegistryScript.PurchaseResult.REQUIREMENTS_UNMET,
+		"but still blocked by the expansion level"
+	)
+	_check_equal(
+		registry.set_ownership(&"parcel_moon", LandParcelScript.Ownership.OWNED),
+		LandRegistryScript.PurchaseResult.UNKNOWN_PARCEL,
+		"unknown parcel"
+	)
+	_check_equal(
+		registry.set_ownership(&"ne_cargo", 99),
+		LandRegistryScript.PurchaseResult.INVALID_REQUEST,
+		"invalid ownership value"
+	)
+	_check_equal(
+		registry.set_ownership(&"", LandParcelScript.Ownership.OWNED),
+		LandRegistryScript.PurchaseResult.INVALID_REQUEST,
+		"empty id"
+	)
+	_check_equal(registry.ownership_of(&"ne_cargo"), LandParcelScript.Ownership.AVAILABLE, "unchanged")
+
+
+func _case_data_consistency() -> void:
+	var registry = SampleAirportScript.build_registry()
+	var problems: Array[String] = registry.validate_data()
+	for problem in problems:
+		_check(false, "problem: %s" % problem)
+	_check_equal(problems.size(), 0, "no data problems")
+
+	# Neighbours must be symmetric.
+	for parcel_id in registry.parcel_ids():
+		var parcel = registry.get_parcel(parcel_id)
+		for neighbour in parcel.neighbours:
+			var other = registry.get_parcel(neighbour)
+			_check(other != null, "%s knows %s" % [String(parcel_id), String(neighbour)])
+			if other != null:
+				_check(other.neighbours.has(parcel.id), "%s links back" % String(neighbour))
+
+	# The parcel graph must be reachable from the core.
+	var core = _core_parcel_id(registry)
+	var reached: Dictionary = {String(core): true}
+	var queue: Array[StringName] = [core]
+	while not queue.is_empty():
+		var current: StringName = queue.pop_front()
+		var parcel = registry.get_parcel(current)
+		for neighbour in parcel.neighbours:
+			if not reached.has(String(neighbour)):
+				reached[String(neighbour)] = true
+				queue.append(neighbour)
+	_check_equal(reached.size(), registry.parcel_count(), "every parcel is reachable from the core")
+
+	# Footprints must not overlap.
+	var ids: Array[StringName] = registry.parcel_ids()
+	for first in ids.size():
+		for second in range(first + 1, ids.size()):
+			var a = registry.get_parcel(ids[first])
+			var b = registry.get_parcel(ids[second])
+			_check(not _overlaps(a, b), "%s and %s do not overlap" % [String(a.id), String(b.id)])
+
+
+func _case_expansion_level_tracking() -> void:
+	var world = _make_world()
+	var registry = world.registry
+
+	_check_equal(registry.expansion_level(), 2, "level starts at 2")
+	_check_equal(
+		registry.request_purchase(&"ne_cargo"), LandRegistryScript.PurchaseResult.OK, "cargo"
+	)
+	_check_equal(registry.expansion_level(), 3, "level 3 after one more parcel")
+	_check_equal(world.state.expansion_level, 3, "state follows")
+
+	_check_equal(
+		registry.set_ownership(&"sw_commercial", LandParcelScript.Ownership.OWNED),
+		LandRegistryScript.PurchaseResult.OK,
+		"direct ownership change"
+	)
+	_check_equal(registry.expansion_level(), 4, "level 4")
+	_check_equal(world.state.expansion_level, 4, "state follows again")
+	_check_equal(world.state.owned_land_count(), 4, "state land list grew")
+	_check_equal(world.state.locked_land_count(), 3, "state locked list shrank")
+	_check(_expansion_events.size() >= 2, "expansion changes were signalled")
+
+
+func _case_summary_counters() -> void:
+	var world = _make_world()
+	var registry = world.registry
+	var summary: Dictionary = registry.summary()
+
+	_check_equal(int(summary["parcels"]), 7, "seven parcels")
+	_check_equal(int(summary["owned"]), 2, "two owned")
+	_check_equal(int(summary["locked"]), 5, "five not owned")
+	_check_equal(int(summary["available"]), 3, "three on offer")
+	_check_equal(int(summary["expansion_level"]), 2, "level 2")
+	_check_equal(int(summary["available_price_total"]), 25700, "price of everything on offer")
+
+	var land: Dictionary = world.state.land_summary()
+	_check_equal(int(land["owned"]), 2, "state owned count")
+	_check_equal(int(land["locked"]), 5, "state locked count")
+	_check_equal(int(land["total"]), 7, "state total")
+	_check_equal(int(land["expansion_level"]), 2, "state level")
+
+	var purchases: Array = world.economy.purchase_log
+	_check_equal(purchases.size(), 0, "nothing bought yet")
+
+
+# --- Harness -----------------------------------------------------------------
+
+
+func _make_world() -> Variant:
+	var world = SampleAirportScript.build_world(true)
+	_purchase_events.clear()
+	_rejection_events.clear()
+	_ownership_events.clear()
+	_expansion_events.clear()
+
+	world.registry.parcel_purchased.connect(
+		func(parcel_id: StringName, price: int) -> void:
+			_purchase_events.append({"parcel_id": parcel_id, "price": price})
+	)
+	world.registry.purchase_rejected.connect(
+		func(parcel_id: StringName, code: int, message: String) -> void:
+			_rejection_events.append({"parcel_id": parcel_id, "code": code, "message": message})
+	)
+	world.registry.ownership_changed.connect(
+		func(parcel_id: StringName, ownership: int) -> void:
+			_ownership_events.append({"parcel_id": parcel_id, "ownership": ownership})
+	)
+	world.registry.expansion_level_changed.connect(
+		func(level: int) -> void:
+			_expansion_events.append(level)
+	)
+	return world
+
+
+func _core_parcel_id(registry: Variant) -> StringName:
+	for parcel_id in registry.parcel_ids():
+		if registry.get_parcel(parcel_id).is_core:
+			return parcel_id
+	return &""
+
+
+func _overlaps(a: Variant, b: Variant) -> bool:
+	var a_half: Vector2 = Vector2(a.size.x, a.size.y) * 0.5
+	var b_half: Vector2 = Vector2(b.size.x, b.size.y) * 0.5
+	var a_centre: Vector2 = Vector2(a.position.x, a.position.z)
+	var b_centre: Vector2 = Vector2(b.position.x, b.position.z)
+	return (
+		absf(a_centre.x - b_centre.x) < a_half.x + b_half.x
+		and absf(a_centre.y - b_centre.y) < a_half.y + b_half.y
+	)
+
+
+func _run_case(case_name: String, test: Callable) -> void:
+	_current_case = case_name
+	_cases += 1
+	test.call()
+
+
+func _check(condition: bool, message: String) -> void:
+	_checks += 1
+	if not condition:
+		_failures += 1
+		printerr("FAIL [%s] %s" % [_current_case, message])
+
+
+func _check_equal(actual: Variant, expected: Variant, message: String) -> void:
+	_check(actual == expected, "%s (expected %s, got %s)" % [message, str(expected), str(actual)])
+
+
+func _report() -> void:
+	print("")
+	print("----------------------------------------")
+	if _failures == 0:
+		print("PASS: %d checks across %d cases." % [_checks, _cases])
+	else:
+		var summary: String = "FAIL: %d of %d checks failed across %d cases." % [
+			_failures, _checks, _cases
+		]
+		print(summary)
+		printerr(summary)

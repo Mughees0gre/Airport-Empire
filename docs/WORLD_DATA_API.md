@@ -1,0 +1,409 @@
+# World Data & Expansion — API, Contract and Integration Guide
+
+**Author:** Arena AI 3 (world data and expansion systems)
+**Status:** standalone prototype, **not wired into any scene**
+**Branch:** `arena/e6694a68-airport-empire` (session branch; see §11)
+**Engine:** Godot 4.8, GDScript, no renderer dependencies
+
+---
+
+## 1. What this is
+
+The data layer the expanding airport stands on: one airport state object for the
+HUD, one land parcel model, and one purchase contract that a future economy
+service can answer.
+
+```
+scripts/world/
+  airport_state.gd      AirportState (Resource)  everything the HUD shows
+  gate_state.gd         GateState (Resource)     one gate plate
+  runway_state.gd       RunwayState (Resource)   one runway plate
+  land_parcel.gd        LandParcel (Resource)    one piece of land
+  land_registry.gd      LandRegistry (RefCounted) parcels + purchase contract
+  airport_world.gd      AirportWorld (RefCounted)  state + registry, kept in step
+  placeholder_economy.gd PlaceholderEconomy      demo/test stand-in, never shipped
+  sample_airport.gd     SampleAirport            builds the sample world
+  world_demo.gd         runnable walkthrough
+data/world/
+  airport_layout.gd     the sample values, as plain data
+tests/
+  test_world_data.gd    20-case headless suite
+docs/
+  WORLD_DATA_API.md     this file
+```
+
+**Nothing existing was modified.** `project.godot`, `Airport.tscn`,
+`AirportM2.tscn`, `scripts/m2/`, `scripts/simulation/`, `ARCHITECTURE.md` and
+the other agents' scripts are untouched. There is no new flight simulation and
+no second coin balance — see §6.
+
+Colours, architecture and environment come from the two official references
+only: a white-and-glass terminal with a control tower, four apron gates, a
+grey/blue apron and green land parcels marked with unlock prices. The sample
+data mirrors the four unlock regions from that reference (5,000 / 7,500 /
+10,000 / 12,000 credits) and adds `5,000`-free core land, a west fuel depot and
+a north runway strip.
+
+---
+
+## 2. Quick start
+
+```gdscript
+var world = SampleAirport.build_world()          # state + registry + parcels
+
+print(world.state.airport_name)                  # International Airport
+print(world.state.balance)                       # 24500
+print(world.registry.parcel_count())             # 7
+print(world.state.gate_summary())                # {total: 6, free: 1, occupied: 2}
+
+# what a selection panel shows
+var view := world.parcel_view(&"ne_cargo", world.state.balance)
+# {display_name: "Northeast Cargo Yard", purchase_price: 7500, can_afford: true, ...}
+
+# what the "Buy" button calls
+var code := world.request_purchase(&"ne_cargo")   # LandRegistry.PurchaseResult.OK
+print(world.state.balance)                        # 17000
+print(world.state.expansion_level)                # 3
+```
+
+Runnable demo and tests:
+
+```bash
+godot --headless --path . --script scripts/world/world_demo.gd
+godot --headless --path . --script tests/test_world_data.gd
+```
+
+---
+
+## 3. `AirportState` — the HUD mirror
+
+A `Resource` holding the last known values. **It is a mirror, not an authority:**
+each number is written by the system that owns it, and the state never does
+arithmetic on money.
+
+| Field | Type | Written by | Sample |
+|---|---|---|---|
+| `airport_id` | `StringName` | world setup | `apt_main` |
+| `airport_name` | `String` | world setup | `International Airport` |
+| `balance` | `int` | economy service | 24500 |
+| `total_income` | `int` | economy service | 86300 |
+| `total_expenses` | `int` | economy service | 61800 |
+| `active_flights` | `int` | flight simulation | 3 |
+| `passenger_count` | `int` | flight simulation | 1480 |
+| `expansion_level` | `int` | land registry | 2 |
+| `gates` | `Array` of `GateState` | flight simulation | 6 gates |
+| `runways` | `Array` of `RunwayState` | flight simulation | 2 runways |
+| `_owned_land`, `_locked_land` | `Array[StringName]` | land registry | 2 owned / 5 locked |
+
+Writers:
+
+```gdscript
+state.set_financials(balance, total_income, total_expenses)  # economy only
+state.set_flight_activity(active_flights, passenger_count)   # flights only
+state.set_gate_status(index, GateState.Status.OCCUPIED, &"FL001", &"small")
+state.set_runway_status(index, RunwayState.Status.BUSY, &"FL003")
+state.set_land(owned_ids, locked_ids, expansion_level)       # registry / AirportWorld
+state.set_expansion_level(level)
+```
+
+Every setter validates and returns `bool`; a refused call changes nothing and
+emits nothing. Negative money, negative counters, an expansion level below 1, an
+unknown gate index, an unknown status code and a non-`GateState` element are all
+refused.
+
+Signals: `changed`, `financials_changed(balance, total_income, total_expenses)`,
+`flights_changed(active_flights, passenger_count)`,
+`land_changed(owned, locked, expansion_level)`,
+`expansion_level_changed(level)`, `gate_changed(index, status)`,
+`runway_changed(index, status)`.
+
+Queries: `net_income()`, `can_afford(amount)` (advisory only), `gate(index)`,
+`runway(index)`, `gate_count()`, `free_gate_count()`, `occupied_gate_count()`,
+`operational_runway_count()`, `gate_summary()`, `runway_summary()`,
+`owned_land()`, `locked_land()`, `owned_land_count()`, `locked_land_count()`,
+`land_summary()`, `is_valid()`, `to_dictionary()`.
+
+`to_dictionary()` is the whole HUD in one plain dictionary — useful for a debug
+overlay and for a future save file.
+
+### Gate and runway states
+
+`GateState.Status`: `FREE`, `OCCUPIED`, `RESERVED`, `MAINTENANCE`, `LOCKED`.
+`RunwayState.Status`: `OPEN`, `BUSY`, `CLOSED`, `MAINTENANCE`.
+
+Both have `status_label()`, `is_free()` / `is_occupied()` / `is_locked()`,
+`is_operational()`, `to_dictionary()` and a static `status_from_string()` used by
+the data loader (unknown names are reported, never guessed).
+
+---
+
+## 4. `LandParcel` — one piece of land
+
+| Field | Type | Meaning |
+|---|---|---|
+| `id` | `StringName` | stable id |
+| `display_name` | `String` | label |
+| `description` | `String` | one-line flavour for the panel |
+| `position` | `Vector3` | parcel centre on the ground plane (`y = 0`) |
+| `size` | `Vector2` | `x` = width, `y` = depth in metres |
+| `purchase_price` | `int` | whole credits, `0` for core land |
+| `ownership` | `Ownership` enum | `LOCKED`, `AVAILABLE`, `OWNED` |
+| `development_type` | `DevelopmentType` enum | `TERMINAL`, `APRON`, `PARKING`, `CARGO`, `FUEL_DEPOT`, `COMMERCIAL`, `HOTEL`, `RUNWAY_EXTENSION` |
+| `is_core` | `bool` | the original airport land |
+| `neighbours` | `Array[StringName]` | directly adjacent parcels |
+| `min_expansion_level` | `int` | level needed to buy |
+| `requires_parcels` | `Array[StringName]` | parcels that must already be owned |
+
+Helpers: `is_owned()`, `is_locked()`, `is_available()`, `is_expansion_parcel()`,
+`footprint_area()`, `requirements()`, `ownership_label()`,
+`development_label()`, `to_dictionary()`.
+
+Position and size are **placeholders for the visual world**. Arena 2 owns the
+meshes and may re-place them; the data contract only promises a centre and a
+footprint.
+
+---
+
+## 5. `LandRegistry` — parcels and the purchase contract
+
+Collection: `add_parcel`, `add_parcels`, `parcel_ids()`, `has_parcel`,
+`get_parcel`, `parcel_count()`. Duplicate ids, empty ids and non-`LandParcel`
+objects are refused.
+
+Ownership queries: `ownership_of`, `is_owned`, `is_available`, `is_locked`,
+`owned_ids()`, `available_ids()`, `locked_ids()`, `owned_count()`,
+`locked_count()`, `expansion_level()`.
+
+`expansion_level()` is `1 + owned expansion parcels` — owning land is what raises
+the airport's level, so the number can never drift from the map.
+
+Requirements: `requirements_met(id)`, `requirements_summary(id)` (a player-facing
+sentence, empty when nothing is missing), `blocked_code(id)` (`OK` when a purchase
+would reach the economy service), `can_request_purchase(id)`.
+
+Admin: `set_ownership(id, ownership)` puts land on offer or marks it owned when
+loading data; `validate_data()` returns a list of data problems;
+`is_consistent()`; `summary()`.
+
+### 5.1 Selection contract (what Arena 1 binds to)
+
+`parcel_view(parcel_id, available_funds := -1)` returns an empty dictionary for
+an unknown id, otherwise:
+
+| Key | Type | Use |
+|---|---|---|
+| `id`, `display_name`, `description` | `String` | header |
+| `position`, `size` | `Vector3`, `Vector2` | map marker / camera focus |
+| `purchase_price` | `int` | price tag |
+| `ownership`, `ownership_label` | `int`, `String` | badge text and colour |
+| `is_owned`, `is_locked` | `bool` | selected vs blocked art |
+| `development_type`, `development_label` | `int`, `String` | icon |
+| `neighbours` | `Array[StringName]` | highlight adjacent parcels |
+| `min_expansion_level`, `requires_parcels` | `int`, `Array` | requirement list |
+| `requirements_met` | `bool` | tick / cross |
+| `requirements_summary` | `String` | "Requires expansion level 3" |
+| `blocked_code`, `blocked_label` | `int`, `String` | why the button is disabled |
+| `can_request_purchase` | `bool` | enable the Buy button |
+| `balance_known`, `available_funds`, `can_afford` | `bool`, `int`, `bool` | affordability hint |
+| `expansion_level` | `int` | current level, for the "needs level N" note |
+
+Pass the balance you are displaying as `available_funds`; pass `-1` when the HUD
+does not know it and check `balance_known` before showing "you cannot afford
+this".
+
+### 5.2 Purchase request
+
+```gdscript
+var code: int = registry.request_purchase(&"ne_cargo")
+match code:
+    LandRegistry.PurchaseResult.OK:              # ownership changed
+    LandRegistry.PurchaseResult.INSUFFICIENT_FUNDS: ...
+    LandRegistry.PurchaseResult.REQUIREMENTS_UNMET: ...
+LandRegistry.result_to_string(code)               # for logs
+```
+
+The request is answered in this order, and ownership only changes on `OK`:
+
+| Code | Meaning |
+|---|---|
+| `INVALID_REQUEST` | empty id, or the economy service returned no verdict |
+| `UNKNOWN_PARCEL` | no parcel with that id |
+| `ALREADY_OWNED` | duplicate purchase attempt |
+| `NOT_AVAILABLE` | the parcel is locked and not on offer |
+| `REQUIREMENTS_UNMET` | expansion level or a required neighbour parcel is missing |
+| `NO_ECONOMY_SERVICE` | no validator connected — the boundary being enforced |
+| `INSUFFICIENT_FUNDS` | the economy service refused for lack of money |
+| `REJECTED` | the economy service refused for its own reason (its message is passed through) |
+| `OK` | bought |
+
+Signals: `parcel_added(id)`, `ownership_changed(id, ownership)`,
+`parcel_purchased(id, price)`, `purchase_rejected(id, code, message)`,
+`expansion_level_changed(level)`.
+
+### 5.3 Data validation
+
+`validate_data()` reports: empty ids or names, negative prices, empty
+footprints, requirement levels below 1, unknown neighbours, one-way neighbour
+links, self-references, unknown `requires` targets, a core parcel count other
+than one, a disconnected parcel graph, and overlapping footprints. The sample
+data passes with no problems, and the test suite asserts that.
+
+---
+
+## 6. Economy boundary
+
+**There is no second coin balance anywhere in this module.**
+
+- `AirportState.balance`, `total_income` and `total_expenses` are mirrors. The
+  state never adds, subtracts or clamps money; it only stores what
+  `set_financials()` receives and rejects negative input.
+- `LandRegistry` never touches money. It reads `parcel.purchase_price` to report
+  a price and asks the injected validator for a verdict.
+- `PlaceholderEconomy` has no balance field either: it reads the mirrored
+  balance, decides, and writes the new totals back through
+  `state.set_financials()` — the same call the real service will make. It exists
+  so the demo and the tests can run before a backend exists, and must not ship.
+
+### 6.1 How the future economy service plugs in
+
+```gdscript
+# The economy service owns the ledger. It exposes exactly one hook:
+func validate_purchase(parcel_id: StringName, price: int) -> Dictionary:
+    if not ledger.can_pay(price):
+        return {"approved": false,
+                "code": LandRegistry.PurchaseResult.INSUFFICIENT_FUNDS,
+                "message": "Not enough credits."}
+    ledger.record_purchase(parcel_id, price)          # its own bookkeeping
+    state.set_financials(ledger.balance(), ledger.total_income(), ledger.total_expenses())
+    return {"approved": true, "code": LandRegistry.PurchaseResult.OK, "message": "Paid."}
+
+registry.set_economy_validator(Callable(economy, "validate_purchase"))
+```
+
+Rules the service must follow:
+
+1. It is the **only** writer of `AirportState` money fields.
+2. It answers synchronously with the dictionary above; any other return value is
+   treated as `INVALID_REQUEST`.
+3. It may classify a purchase however it likes (capital expense, asset, …); the
+   world layer does not care.
+4. It must not change ownership directly — the registry does that after an
+   approved verdict. `set_ownership()` is for data loading and the progression
+   owner, not for the economy.
+
+The M3 economy prototype in `scripts/economy/` (a separate milestone) can be
+adapted with a validator of this shape; **this module does not import it and
+nothing here was changed to suit it.**
+
+---
+
+## 7. Integration guide
+
+### Arena 1 — interface / visual
+
+```gdscript
+var world := SampleAirport.build_world()
+world.state.changed.connect(_refresh_hud)                 # one signal is enough
+world.registry.parcel_purchased.connect(_on_bought)
+world.registry.purchase_rejected.connect(_on_purchase_refused)
+
+var view := world.parcel_view(selected_id, world.state.balance)
+price_label.text = str(int(view["purchase_price"]))
+buy_button.disabled = not bool(view["can_request_purchase"])
+state_label.text = String(view["ownership_label"])
+```
+
+Read `world.state.to_dictionary()` for the top bar. Do not write to the state
+directly except through the setters listed in §3.
+
+### Arena 2 — 3D parcel presentation
+
+Read `parcel.position`, `parcel.size`, `parcel.development_type` and
+`parcel.ownership` from `registry.get_parcel(id)` or from
+`registry.parcel_view(id)`. React to `ownership_changed` to swap a locked region
+for an owned one. Presentation never mutates the registry.
+
+### Freebuff — flight simulation
+
+Push, do not pull: `state.set_flight_activity(count, passengers)`,
+`state.set_gate_status(...)`, `state.set_runway_status(...)`. The simulation
+stays authoritative for flights, gates and runways; the M2 gate count and the
+sample gate list here are independent placeholders that the integration owner
+must reconcile.
+
+---
+
+## 8. Data file format
+
+`data/world/airport_layout.gd` is plain data with static functions:
+`airport()`, `gates()`, `runways()`, `parcels()`. A parcel entry:
+
+```gdscript
+{
+    "id": "ne_cargo",
+    "display_name": "Northeast Cargo Yard",
+    "description": "Freight apron and warehousing close to the taxiway.",
+    "position": Vector3(260.0, 0.0, -170.0),
+    "size": Vector2(160.0, 120.0),
+    "price": 7500,
+    "ownership": "available",   # owned | available | locked
+    "development": "cargo",     # see LandParcel.DevelopmentType
+    "core": false,
+    "neighbours": ["core_terminal", "north_strip"],
+    "min_expansion_level": 2,
+    "requires": [],
+}
+```
+
+Add a parcel by adding an entry, listing the id in its neighbours' lists as well
+(links must be symmetric) and keeping footprints apart — `validate_data()` and
+`parse_problems()` fail loudly otherwise. No code change is required.
+
+---
+
+## 9. Testing
+
+`tests/test_world_data.gd` — 20 cases, 190+ checks: sample data parses, airport
+placeholder values, snapshot keys, refused bad values, gate and runway updates,
+parcel identification, parcel fields, initial ownership, locked vs available,
+selection view fields, successful purchase, duplicate purchase, insufficient
+funds, missing economy service, invalid purchase requests (empty id, unknown id,
+locked, requirements, non-dictionary verdict, custom refusal), requirements
+gating, ownership changes, data consistency (symmetric neighbours, connectivity,
+no overlaps) and expansion-level tracking.
+
+```bash
+godot --headless --path . --script tests/test_world_data.gd   # exit 0 / 1
+```
+
+**Execution status:** written and statically checked (`gdparse`/`gdlint` clean),
+with the expected numbers cross-checked against a model of the registry rules,
+but **not executed in Godot** — no engine binary was obtainable in the
+development sandbox. No pass is claimed.
+
+---
+
+## 10. Limitations
+
+- **No persistence.** `to_dictionary()` exists for debugging; there is no
+  `from_dict()` and no save format yet.
+- **Placeholder numbers.** Balance, income, passengers and flight activity are
+  invented sample values; the flight simulation and economy service own the real
+  ones.
+- **Land is not built on.** Owning a parcel changes ownership, the level and the
+  HUD; it does not spawn any geometry, building or gameplay effect — that is
+  Arena 2's presentation and a later milestone.
+- **One-way purchase flow only.** There is no selling, no refunds and no time
+  gating.
+- **`expansion_level` is derived** from owned expansion parcels; a milestone that
+  wants a hand-authored level curve must replace that rule.
+- `data/world/airport_layout.gd` is a sample, not a design document: every number
+  in it is a placeholder for the first balancing pass.
+
+---
+
+## 11. Branch
+
+The session is pinned to **`arena/e6694a68-airport-empire`**; the brief asked for
+`arena/world-data`, and that name could not be used from this session. All work
+here is new files only and can be cherry-picked to any branch.
