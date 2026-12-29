@@ -2,7 +2,7 @@
 
 **Author:** Arena AI 3 (world data and expansion systems)
 **Status:** standalone prototype, **not wired into any scene**
-**Branch:** `arena/e6694a68-airport-empire` (session branch; see §11)
+**Branch:** `arena/e6694a68-airport-empire` (session branch; see §12)
 **Engine:** Godot 4.8, GDScript, no renderer dependencies
 
 ---
@@ -35,7 +35,7 @@ docs/
 **Nothing existing was modified.** `project.godot`, `Airport.tscn`,
 `AirportM2.tscn`, `scripts/m2/`, `scripts/simulation/`, `ARCHITECTURE.md` and
 the other agents' scripts are untouched. There is no new flight simulation and
-no second coin balance — see §6.
+no second coin balance — see §7.
 
 Colours, architecture and environment come from the official reference only: a
 white-and-glass terminal with a control tower, apron gates, a grey/blue apron
@@ -270,7 +270,130 @@ data passes with no problems, and the test suite asserts that.
 
 ---
 
-## 6. Economy boundary
+## 6. HUD contract — the exact fields and signals
+
+Everything in this section is **read-only** for the interface layer. Names are
+the exact GDScript member names; enum values are the exact integers, so the HUD
+may compare them without importing the enum.
+
+### 6.1 Totals (top bar)
+
+Read from `world.state` (`AirportState`):
+
+| Member | Type | Notes |
+|---|---|---|
+| `airport_name` | `String` | e.g. `"International Airport"` |
+| `airport_id` | `StringName` | `apt_main` |
+| `balance` | `int` | whole credits, **placeholder** sample value |
+| `total_income` | `int` | lifetime, **placeholder** |
+| `total_expenses` | `int` | lifetime, **placeholder** |
+| `net_income()` | `int` | `total_income - total_expenses` |
+| `active_flights` | `int` | counted by the simulation, mirrored here |
+| `passenger_count` | `int` | **placeholder** for now |
+| `expansion_level` | `int` | `1 + owned expansion parcels` |
+
+| Signal | Arguments | Emitted when |
+|---|---|---|
+| `state_changed` | — | any field changed; connect this alone if one refresh is enough |
+| `financials_changed` | `balance: int, total_income: int, total_expenses: int` | the economy service pushed new money |
+| `flights_changed` | `active_flights: int, passenger_count: int` | the simulation pushed new activity |
+| `expansion_level_changed` | `expansion_level: int` | owning land changed the level |
+
+`state_changed` is **not** called `changed`: `Resource` already has a `changed`
+signal and hiding it is a compile error.
+
+### 6.2 Gates
+
+| Member | Type | Notes |
+|---|---|---|
+| `state.gates` | `Array` of `GateState` | one per gate, in gate-number order; may be empty |
+| `state.gate(index)` | `GateState` or `null` | out-of-range returns `null` |
+| `state.gate_count()` | `int` | `gates.size()` |
+| `state.free_gate_count()` | `int` | gates with status `FREE` |
+| `state.occupied_gate_count()` | `int` | gates with status `OCCUPIED` |
+| `state.gate_summary()` | `Dictionary` | `{"total": int, "free": int, "occupied": int}` |
+| `state.gate_changed` | signal | `gate_changed(gate_index: int, status: int)` |
+
+Per gate (`GateState`):
+
+| Member | Type | Notes |
+|---|---|---|
+| `gate_index` | `int` | 0-based, matches the array index |
+| `status` | `int` | `GateState.Status`, see below |
+| `status_label()` | `String` | `"Free"`, `"Occupied"`, `"Reserved"`, `"Maintenance"`, `"Locked"` |
+| `flight_id` | `StringName` | `&""` when no aircraft |
+| `aircraft_type` | `StringName` | `&""` when no aircraft |
+| `is_free()` / `is_occupied()` / `is_locked()` / `is_usable()` | `bool` | `is_usable()` is false for `MAINTENANCE` and `LOCKED` |
+| `to_dictionary()` | `Dictionary` | `{gate_index, status, status_label, flight_id, aircraft_type}` — the ids are **Strings** here |
+
+`GateState.Status` values: `FREE = 0`, `OCCUPIED = 1`, `RESERVED = 2`,
+`MAINTENANCE = 3`, `LOCKED = 4`.
+
+### 6.3 Runways
+
+| Member | Type | Notes |
+|---|---|---|
+| `state.runways` | `Array` of `RunwayState` | one per runway |
+| `state.runway(index)` | `RunwayState` or `null` | out-of-range returns `null` |
+| `state.runway_count()` | `int` | — |
+| `state.operational_runway_count()` | `int` | `OPEN` or `BUSY` |
+| `state.runway_summary()` | `Dictionary` | `{"total": int, "operational": int}` |
+| `state.runway_changed` | signal | `runway_changed(runway_index: int, status: int)` |
+
+Per runway: `runway_index: int`, `display_name: String`, `status: int`,
+`active_flight_id: StringName`, `status_label()`, `is_busy()`,
+`is_operational()`, `to_dictionary()`.
+`RunwayState.Status`: `OPEN = 0`, `BUSY = 1`, `CLOSED = 2`, `MAINTENANCE = 3`.
+
+### 6.4 Parcels
+
+Lists — read from `world.registry` (`LandRegistry`):
+
+| Member | Type | Notes |
+|---|---|---|
+| `parcel_ids()` | `Array[StringName]` | registration order |
+| `owned_ids()` / `locked_ids()` | `Array[StringName]` | `locked_ids()` is every parcel **not owned** |
+| `available_ids()` | `Array[StringName]` | on offer right now |
+| `owned_count()` / `locked_count()` / `parcel_count()` | `int` | — |
+| `expansion_level()` | `int` | `1 + owned expansion parcels` |
+| `summary()` | `Dictionary` | `{"parcels", "owned", "locked", "available", "expansion_level", "available_price_total"}` |
+
+The same land figures are mirrored on `world.state`: `owned_land()`,
+`locked_land()` (`Array[StringName]`), `owned_land_count()`,
+`locked_land_count()` and `land_summary()` →
+`{"owned": int, "locked": int, "total": int, "expansion_level": int}`.
+
+One parcel: `registry.parcel_view(parcel_id, available_funds := -1)` returns the
+dictionary in §5.1 (empty for an unknown id); `registry.get_parcel(id)` returns
+the `LandParcel` object for direct reads (`position`, `size`, `display_name`,
+`ownership`, …).
+
+| Signal | Arguments | Emitted when |
+|---|---|---|
+| `parcel_purchased` | `parcel_id: StringName, price: int` | a purchase was approved and ownership flipped |
+| `purchase_rejected` | `parcel_id: StringName, code: int, message: String` | any refused request; `code` is a `PurchaseResult` |
+| `ownership_changed` | `parcel_id: StringName, ownership: int` | any ownership change (`LandParcel.Ownership`, below) |
+| `expansion_level_changed` | `expansion_level: int` | the level changed |
+| `parcel_added` | `parcel_id: StringName` | a parcel was registered |
+| `state.land_changed` | `owned: Array, locked: Array, expansion_level: int` | the registry's summary reached the state |
+
+`LandParcel.Ownership` values: `LOCKED = 0`, `AVAILABLE = 1`, `OWNED = 2`.
+`LandRegistry.PurchaseResult` values: `OK = 0`, `UNKNOWN_PARCEL = 1`,
+`ALREADY_OWNED = 2`, `NOT_AVAILABLE = 3`, `REQUIREMENTS_UNMET = 4`,
+`INSUFFICIENT_FUNDS = 5`, `INVALID_REQUEST = 6`, `NO_ECONOMY_SERVICE = 7`,
+`REJECTED = 8`.
+
+### 6.5 Rules for the interface layer
+
+- Never write a field directly; use the setters in §3 and the registry calls.
+- Never keep a private copy of the balance — read `state.balance`.
+- Do not call `request_purchase()` every frame; only from an explicit tap.
+- Do not assume a gate or runway exists: both lists may be empty.
+- `parcel_view()` needs the balance for `can_afford`; pass the number the HUD is
+  showing, or `-1` and check `balance_known`.
+- Every price and every money figure in the sample data is a **placeholder**.
+
+## 7. Economy boundary
 
 **There is no second coin balance anywhere in this module.**
 
@@ -284,7 +407,7 @@ data passes with no problems, and the test suite asserts that.
   `state.set_financials()` — the same call the real service will make. It exists
   so the demo and the tests can run before a backend exists, and must not ship.
 
-### 6.1 How the future economy service plugs in
+### 7.1 How the future economy service plugs in
 
 ```gdscript
 # The economy service owns the ledger. It exposes exactly one hook:
@@ -317,7 +440,7 @@ nothing here was changed to suit it.**
 
 ---
 
-## 7. Integration guide
+## 8. Integration guide
 
 ### Arena 1 — interface / visual
 
@@ -353,7 +476,7 @@ must reconcile.
 
 ---
 
-## 8. Data file format
+## 9. Data file format
 
 `data/world/airport_layout.gd` is plain data with static functions:
 `airport()`, `gates()`, `runways()`, `parcels()`. A parcel entry:
@@ -381,7 +504,7 @@ Add a parcel by adding an entry, listing the id in its neighbours' lists as well
 
 ---
 
-## 9. Testing
+## 10. Testing
 
 `tests/test_world_data.gd` — 22 cases: sample data parses, airport placeholder
 values, snapshot keys, refused bad values, gate and runway updates, parcel
@@ -419,7 +542,7 @@ development sandbox. No pass is claimed.
 
 ---
 
-## 10. Limitations
+## 11. Limitations
 
 - **No persistence.** `to_dictionary()` exists for debugging; there is no
   `from_dict()` and no save format yet.
@@ -438,7 +561,7 @@ development sandbox. No pass is claimed.
 
 ---
 
-## 11. Branch
+## 12. Branch
 
 The session is pinned to **`arena/e6694a68-airport-empire`**; the brief asked for
 `arena/world-data`, and that name could not be used from this session. All work
