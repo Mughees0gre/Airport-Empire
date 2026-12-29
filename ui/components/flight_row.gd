@@ -18,12 +18,12 @@ const KIND_COLORS: Dictionary = {
 
 var flight_id: StringName = &""
 
-@onready var _dot: Panel = $HBox/Dot
-@onready var _code: Label = $HBox/Code
-@onready var _aircraft: Label = $HBox/Aircraft
-@onready var _route: Label = $HBox/Route
-@onready var _status: Label = $HBox/Status
-@onready var _gate: Label = $HBox/Gate
+@onready var _dot: Panel = $VBox/Top/Dot
+@onready var _code: Label = $VBox/Top/Code
+@onready var _aircraft: Label = $VBox/Top/Aircraft
+@onready var _route: Label = $VBox/Bottom/Route
+@onready var _status: Label = $VBox/Bottom/Status
+@onready var _gate: Label = $VBox/Top/Gate
 
 func setup(data: Dictionary) -> void:
 	flight_id = StringName(String(data.get("flight_id", "")))

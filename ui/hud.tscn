@@ -1,0 +1,194 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://ui/hud.gd" id="1"]
+[ext_resource type="Theme" path="res://ui/theme/ui_theme.tres" id="2"]
+[ext_resource type="PackedScene" path="res://ui/components/top_bar.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://ui/components/ui_button.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://ui/components/status_badge.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://ui/components/ui_progress_bar.tscn" id="6"]
+
+[node name="HUD" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2")
+script = ExtResource("1")
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TopBar" parent="Layout" instance=ExtResource("3")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Middle" type="HBoxContainer" parent="Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="FlightPanel" type="PanelContainer" parent="Layout/Middle"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+
+[node name="FlightVBox" type="VBoxContainer" parent="Layout/Middle/FlightPanel"]
+layout_mode = 2
+
+[node name="Header" type="HBoxContainer" parent="Layout/Middle/FlightPanel/FlightVBox"]
+layout_mode = 2
+
+[node name="FlightsTitle" type="Label" parent="Layout/Middle/FlightPanel/FlightVBox/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+text = "Flights"
+vertical_alignment = 1
+
+[node name="HideFlightsBtn" parent="Layout/Middle/FlightPanel/FlightVBox/Header" instance=ExtResource("4")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Hide"
+
+[node name="FlightBody" type="ScrollContainer" parent="Layout/Middle/FlightPanel/FlightVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="FlightList" type="VBoxContainer" parent="Layout/Middle/FlightPanel/FlightVBox/FlightBody"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Centre" type="Control" parent="Layout/Middle"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="CentreLabel" type="Label" parent="Layout/Middle/Centre"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -120.0
+offset_top = -14.0
+offset_right = 120.0
+offset_bottom = 14.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.624, 0.69, 0.8, 0.35)
+theme_override_font_sizes/font_size = 18
+text = "Airport"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="GatePanel" type="PanelContainer" parent="Layout/Middle"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+
+[node name="GateVBox" type="VBoxContainer" parent="Layout/Middle/GatePanel"]
+layout_mode = 2
+
+[node name="Header" type="HBoxContainer" parent="Layout/Middle/GatePanel/GateVBox"]
+layout_mode = 2
+
+[node name="GatesTitle" type="Label" parent="Layout/Middle/GatePanel/GateVBox/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+text = "Gates"
+vertical_alignment = 1
+
+[node name="HideGatesBtn" parent="Layout/Middle/GatePanel/GateVBox/Header" instance=ExtResource("4")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Hide"
+
+[node name="GateBody" type="VBoxContainer" parent="Layout/Middle/GatePanel/GateVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="GateSummary" type="Label" parent="Layout/Middle/GatePanel/GateVBox/GateBody"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+text = "Gates free: -"
+autowrap_mode = 2
+
+[node name="GateList" type="VBoxContainer" parent="Layout/Middle/GatePanel/GateVBox/GateBody"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Separator" type="HSeparator" parent="Layout/Middle/GatePanel/GateVBox/GateBody"]
+layout_mode = 2
+
+[node name="DetailTitle" type="Label" parent="Layout/Middle/GatePanel/GateVBox/GateBody"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "Selected flight"
+
+[node name="DetailCode" type="Label" parent="Layout/Middle/GatePanel/GateVBox/GateBody"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 22
+text = "-"
+
+[node name="DetailBadge" parent="Layout/Middle/GatePanel/GateVBox/GateBody" instance=ExtResource("5")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="DetailGate" type="Label" parent="Layout/Middle/GatePanel/GateVBox/GateBody"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+text = "Gate: -"
+
+[node name="DetailProgress" parent="Layout/Middle/GatePanel/GateVBox/GateBody" instance=ExtResource("6")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="BottomBar" type="PanelContainer" parent="Layout"]
+layout_mode = 2
+
+[node name="HBox" type="HBoxContainer" parent="Layout/BottomBar"]
+layout_mode = 2
+
+[node name="FlightsToggleBtn" parent="Layout/BottomBar/HBox" instance=ExtResource("4")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Flights"
+
+[node name="GatesToggleBtn" parent="Layout/BottomBar/HBox" instance=ExtResource("4")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Gates"
+
+[node name="LandBtn" parent="Layout/BottomBar/HBox" instance=ExtResource("4")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Land"
+
+[node name="Spacer" type="Control" parent="Layout/BottomBar/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2

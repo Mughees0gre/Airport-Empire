@@ -11,49 +11,65 @@ corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
 [node name="FlightRow" type="PanelContainer"]
-custom_minimum_size = Vector2(0, 56)
+custom_minimum_size = Vector2(0, 64)
 focus_mode = 2
 theme = ExtResource("2")
 script = ExtResource("1")
 
-[node name="HBox" type="HBoxContainer" parent="."]
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Top" type="HBoxContainer" parent="VBox"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Dot" type="Panel" parent="HBox"]
+[node name="Dot" type="Panel" parent="VBox/Top"]
 custom_minimum_size = Vector2(12, 12)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_dot")
 
-[node name="Code" type="Label" parent="HBox"]
+[node name="Code" type="Label" parent="VBox/Top"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 17
 text = "FL000"
 
-[node name="Aircraft" type="Label" parent="HBox"]
-custom_minimum_size = Vector2(72, 0)
+[node name="Aircraft" type="Label" parent="VBox/Top"]
+custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
 mouse_filter = 2
 text = "Aircraft"
 
-[node name="Route" type="Label" parent="HBox"]
-custom_minimum_size = Vector2(110, 0)
+[node name="Spacer" type="Control" parent="VBox/Top"]
 layout_mode = 2
-mouse_filter = 2
-text = "NOR - SKP"
-
-[node name="Status" type="Label" parent="HBox"]
-layout_mode = 2
-mouse_filter = 2
 size_flags_horizontal = 3
-text = "Status"
+mouse_filter = 2
 
-[node name="Gate" type="Label" parent="HBox"]
+[node name="Gate" type="Label" parent="VBox/Top"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 16
 text = "Gate -"
 horizontal_alignment = 2
+
+[node name="Bottom" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Route" type="Label" parent="VBox/Bottom"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+mouse_filter = 2
+text = "NOR - SKP"
+
+[node name="Status" type="Label" parent="VBox/Bottom"]
+layout_mode = 2
+mouse_filter = 2
+size_flags_horizontal = 3
+text = "Status"
+
