@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/kit/textures/decal_hold_short.png" id="1_bbrm0"]
+
+[resource]
+resource_name = "decal_hold_short"
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_texture = ExtResource("1_bbrm0")

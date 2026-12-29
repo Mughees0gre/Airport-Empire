@@ -1,0 +1,14 @@
+Airport Empire modular kit
+=========================
+
+All meshes and textures in this folder are original work made for Airport Empire
+and are dedicated to the public domain under CC0 1.0 Universal (CC0-1.0).
+
+You can copy, change, share and use these files, also commercially, without
+asking for permission.
+
+CC0 1.0 summary: https://creativecommons.org/publicdomain/zero/1.0/
+CC0 1.0 legal text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+Source of the files: tools/build_kit.gd (meshes and textures) and
+tools/build_materials.gd (materials). Run these scripts to make the kit again.

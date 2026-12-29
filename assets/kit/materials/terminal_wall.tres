@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/kit/textures/noise_albedo.png" id="1_oyo0v"]
+[ext_resource type="Texture2D" path="res://assets/kit/textures/noise_roughness.png" id="2_rbt3q"]
+
+[resource]
+resource_name = "terminal_wall"
+albedo_color = Color(0.86, 0.84, 0.8, 1)
+albedo_texture = ExtResource("1_oyo0v")
+metallic = 0.05
+roughness = 0.62
+roughness_texture = ExtResource("2_rbt3q")
+roughness_texture_channel = 4
+uv1_scale = Vector3(0.2, 0.2, 0.2)
+uv1_triplanar = true

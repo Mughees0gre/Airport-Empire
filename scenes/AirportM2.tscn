@@ -1,23 +1,37 @@
-[gd_scene load_steps=43 format=3]
+[gd_scene load_steps=52 format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/Aircraft.tscn" id="1_aircraft"]
-[ext_resource type="Script" path="res://scripts/m2/flight_manager.gd" id="2_flight_manager"]
-[ext_resource type="PackedScene" path="res://scenes/AircraftM2.tscn" id="3_aircraft_m2"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_taxiway"]
-albedo_color = Color(0.25, 0.25, 0.27, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_taxiway"]
-material = SubResource("StandardMaterial3D_taxiway")
-size = Vector3(15, 0.2, 4)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stand_marker"]
-shading_mode = 0
-albedo_color = Color(0.95, 0.82, 0.2, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_stand_marker"]
-material = SubResource("StandardMaterial3D_stand_marker")
-size = Vector3(4.5, 0.04, 5.5)
+[ext_resource type="Script" path="res://scripts/m2/flight_manager.gd" id="1_flight_manager"]
+[ext_resource type="PackedScene" path="res://scenes/AircraftM2.tscn" id="2_aircraft_m2"]
+[ext_resource type="Script" path="res://scripts/visual/airport_visuals.gd" id="3_visuals"]
+[ext_resource type="Script" path="res://scripts/visual/visual_quality.gd" id="4_quality"]
+[ext_resource type="ArrayMesh" path="res://assets/kit/meshes/slab_runway.res" id="5_slab_runway"]
+[ext_resource type="ArrayMesh" path="res://assets/kit/meshes/slab_taxiway.res" id="6_slab_taxiway"]
+[ext_resource type="ArrayMesh" path="res://assets/kit/meshes/slab_apron.res" id="7_slab_apron"]
+[ext_resource type="ArrayMesh" path="res://assets/kit/meshes/terminal_body.res" id="8_terminal_body"]
+[ext_resource type="ArrayMesh" path="res://assets/kit/meshes/terminal_roof.res" id="9_terminal_roof"]
+[ext_resource type="ArrayMesh" path="res://assets/kit/meshes/terminal_glass.res" id="10_terminal_glass"]
+[ext_resource type="ArrayMesh" path="res://assets/kit/meshes/tower_base.res" id="11_tower_base"]
+[ext_resource type="ArrayMesh" path="res://assets/kit/meshes/tower_shaft.res" id="12_tower_shaft"]
+[ext_resource type="ArrayMesh" path="res://assets/kit/meshes/tower_cabin.res" id="13_tower_cabin"]
+[ext_resource type="ArrayMesh" path="res://assets/kit/meshes/tower_roof.res" id="14_tower_roof"]
+[ext_resource type="ArrayMesh" path="res://assets/kit/meshes/sign_board.res" id="15_sign_board"]
+[ext_resource type="Material" path="res://assets/kit/materials/asphalt_runway.tres" id="16_asphalt_runway"]
+[ext_resource type="Material" path="res://assets/kit/materials/asphalt_taxiway.tres" id="17_asphalt_taxiway"]
+[ext_resource type="Material" path="res://assets/kit/materials/concrete_apron.tres" id="18_concrete_apron"]
+[ext_resource type="Material" path="res://assets/kit/materials/grass.tres" id="19_grass"]
+[ext_resource type="Material" path="res://assets/kit/materials/terminal_wall.tres" id="20_terminal_wall"]
+[ext_resource type="Material" path="res://assets/kit/materials/terminal_roof.tres" id="21_terminal_roof"]
+[ext_resource type="Material" path="res://assets/kit/materials/terminal_glass.tres" id="22_terminal_glass"]
+[ext_resource type="Material" path="res://assets/kit/materials/metal_painted.tres" id="23_metal_painted"]
+[ext_resource type="Material" path="res://assets/kit/materials/metal_dark.tres" id="24_metal_dark"]
+[ext_resource type="Material" path="res://assets/kit/materials/sign_blue.tres" id="25_sign_blue"]
+[ext_resource type="Material" path="res://assets/kit/materials/sign_orange.tres" id="26_sign_orange"]
+[ext_resource type="Material" path="res://assets/kit/materials/decal_runway_centerline.tres" id="27_decal_centerline"]
+[ext_resource type="Material" path="res://assets/kit/materials/decal_runway_threshold.tres" id="28_decal_threshold"]
+[ext_resource type="Material" path="res://assets/kit/materials/decal_taxi_centerline.tres" id="29_decal_taxi"]
+[ext_resource type="Material" path="res://assets/kit/materials/decal_hold_short.tres" id="30_decal_hold"]
+[ext_resource type="Material" path="res://assets/kit/materials/decal_stand_box.tres" id="31_decal_stand"]
+[ext_resource type="Material" path="res://assets/kit/materials/decal_tyre_wear.tres" id="32_decal_tyre"]
 
 [sub_resource type="Curve3D" id="Curve3D_landing"]
 _data = {
@@ -75,112 +89,65 @@ _data = {
 }
 point_count = 3
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_vvhn3"]
-size = Vector2(100, 100)
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+size = Vector2(400, 400)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
-albedo_color = Color(0.38, 0.6, 0.32, 1)
+[sub_resource type="PlaneMesh" id="PlaneMesh_decal_centerline"]
+size = Vector2(0.6, 68)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_runway"]
-albedo_color = Color(0.18940033, 0.1948902, 0.203125, 1)
+[sub_resource type="PlaneMesh" id="PlaneMesh_decal_threshold"]
+size = Vector2(11, 4)
 
-[sub_resource type="BoxMesh" id="BoxMesh_runway"]
-size = Vector3(12, 0.2, 70)
+[sub_resource type="PlaneMesh" id="PlaneMesh_decal_taxi"]
+size = Vector2(0.5, 7.5)
 
-[sub_resource type="Environment" id="Environment_vvhn3"]
-background_mode = 1
-background_color = Color(0.53, 0.75, 0.92, 1)
-ambient_light_source = 2
+[sub_resource type="PlaneMesh" id="PlaneMesh_decal_hold"]
+size = Vector2(1, 3.6)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_decal_stand"]
+size = Vector2(4.6, 5.6)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_decal_tyre_a"]
+size = Vector2(4.6, 14)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_decal_tyre_b"]
+size = Vector2(4.6, 10)
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
+sky_top_color = Color(0.24, 0.42, 0.74, 1)
+sky_horizon_color = Color(0.68, 0.78, 0.88, 1)
+sky_curve = 0.12
+ground_bottom_color = Color(0.28, 0.42, 0.30, 1)
+ground_horizon_color = Color(0.72, 0.82, 0.86, 1)
+sun_angle_max = 8.0
+sun_curve = 0.15
+
+[sub_resource type="Sky" id="Sky_airport"]
+sky_material = SubResource("ProceduralSkyMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_airport"]
+background_mode = 2
+sky = SubResource("Sky_airport")
+ambient_light_source = 3
 ambient_light_color = Color(1, 1, 1, 1)
-ambient_light_energy = 0.5
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_marking"]
-shading_mode = 0
-
-[sub_resource type="BoxMesh" id="BoxMesh_marking"]
-material = SubResource("StandardMaterial3D_marking")
-size = Vector3(0.3, 0.05, 5)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_terminal"]
-albedo_color = Color(0.94, 0.94, 0.92, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_terminal"]
-material = SubResource("StandardMaterial3D_terminal")
-size = Vector3(24, 5, 6)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_roof"]
-albedo_color = Color(0.22, 0.27, 0.33, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_roof"]
-material = SubResource("StandardMaterial3D_roof")
-size = Vector3(24.8, 0.4, 6.8)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_glass"]
-shading_mode = 0
-albedo_color = Color(0.35, 0.6, 0.85, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_glass"]
-material = SubResource("StandardMaterial3D_glass")
-size = Vector3(22, 1.4, 0.2)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sign_gate1"]
-shading_mode = 0
-albedo_color = Color(0.12, 0.42, 0.82, 1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sign_gate2"]
-shading_mode = 0
-albedo_color = Color(0.93, 0.52, 0.12, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_sign"]
-size = Vector3(3, 0.9, 0.2)
-
-[sub_resource type="BoxMesh" id="BoxMesh_taxi_line"]
-material = SubResource("StandardMaterial3D_stand_marker")
-size = Vector3(7.7, 0.03, 0.3)
-
-[sub_resource type="BoxMesh" id="BoxMesh_hold_line"]
-material = SubResource("StandardMaterial3D_stand_marker")
-size = Vector3(0.4, 0.03, 3.4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_threshold"]
-material = SubResource("StandardMaterial3D_marking")
-size = Vector3(1.2, 0.05, 3.2)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tower"]
-albedo_color = Color(0.93, 0.93, 0.9, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_tower_base"]
-material = SubResource("StandardMaterial3D_tower")
-size = Vector3(3, 1.6, 3)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_tower_shaft"]
-material = SubResource("StandardMaterial3D_tower")
-top_radius = 1.2
-bottom_radius = 1.7
-height = 8.0
-
-[sub_resource type="BoxMesh" id="BoxMesh_tower_cabin"]
-material = SubResource("StandardMaterial3D_glass")
-size = Vector3(3.6, 1.5, 3.6)
-
-[sub_resource type="BoxMesh" id="BoxMesh_tower_roof"]
-material = SubResource("StandardMaterial3D_roof")
-size = Vector3(4.2, 0.4, 4.2)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tree"]
-albedo_color = Color(0.22, 0.48, 0.22, 1)
-
-[sub_resource type="CylinderMesh" id="ConeMesh_tree"]
-material = SubResource("StandardMaterial3D_tree")
-top_radius = 0.0
-bottom_radius = 1.6
-height = 3.4
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_trunk"]
-material = SubResource("StandardMaterial3D_roof")
-top_radius = 0.22
-bottom_radius = 0.3
-height = 1.4
+ambient_light_sky_contribution = 1.0
+ambient_light_energy = 0.55
+reflected_light_source = 2
+tonemap_mode = 2
+tonemap_exposure = 1.0
+ssao_enabled = true
+ssao_radius = 2.4
+ssao_intensity = 2.2
+ssao_power = 1.5
+glow_enabled = true
+glow_intensity = 0.35
+glow_strength = 1.0
+glow_bloom = 0.03
+glow_hdr_threshold = 1.05
+adjustment_enabled = true
+adjustment_brightness = 1.0
+adjustment_contrast = 1.05
+adjustment_saturation = 1.04
 
 [node name="AirportM2" type="Node3D"]
 
@@ -188,221 +155,211 @@ height = 1.4
 transform = Transform3D(1, 0, 0, 0, 0.57357645, 0.81915206, 0, -0.81915206, 0.57357645, 0, 55, 40)
 
 [node name="Ground" type="MeshInstance3D" parent="."]
-mesh = SubResource("PlaneMesh_vvhn3")
-surface_material_override/0 = SubResource("StandardMaterial3D_ground")
+mesh = SubResource("PlaneMesh_ground")
+surface_material_override/0 = ExtResource("19_grass")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.8660254, 0.35355338, -0.35355338, 0, 0.70710677, 0.70710677, 0.5, -0.6123724, 0.6123724, 0, 0, 0)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 1.1
+light_angular_distance = 1.5
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_normal_bias = 1.2
+shadow_blur = 1.5
+directional_shadow_mode = 1
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 120.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_airport")
+
+[node name="VisualQuality" type="Node" parent="."]
+script = ExtResource("4_quality")
 
 [node name="Runway" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
-material_override = SubResource("StandardMaterial3D_runway")
-mesh = SubResource("BoxMesh_runway")
-
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_vvhn3")
-
-[node name="Markings" type="Node3D" parent="."]
-
-[node name="RunwayMarkings5" type="MeshInstance3D" parent="Markings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, 7)
-mesh = SubResource("BoxMesh_marking")
-
-[node name="RunwayMarkings" type="MeshInstance3D" parent="Markings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, -25)
-mesh = SubResource("BoxMesh_marking")
-
-[node name="RunwayMarkings2" type="MeshInstance3D" parent="Markings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, -17)
-mesh = SubResource("BoxMesh_marking")
-
-[node name="RunwayMarkings3" type="MeshInstance3D" parent="Markings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, -9)
-mesh = SubResource("BoxMesh_marking")
-
-[node name="RunwayMarkings4" type="MeshInstance3D" parent="Markings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, -1)
-mesh = SubResource("BoxMesh_marking")
-
-[node name="RunwayMarkings6" type="MeshInstance3D" parent="Markings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, 15)
-mesh = SubResource("BoxMesh_marking")
-
-[node name="RunwayMarkings7" type="MeshInstance3D" parent="Markings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, 23)
-mesh = SubResource("BoxMesh_marking")
+mesh = ExtResource("5_slab_runway")
+material_override = ExtResource("16_asphalt_runway")
 
 [node name="TaxiwayGate1" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0.1, 12)
-material_override = SubResource("StandardMaterial3D_taxiway")
-mesh = SubResource("BoxMesh_taxiway")
+mesh = ExtResource("6_slab_taxiway")
+material_override = ExtResource("17_asphalt_taxiway")
 
 [node name="TaxiwayGate2" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 0.1, 12)
-material_override = SubResource("StandardMaterial3D_taxiway")
-mesh = SubResource("BoxMesh_taxiway")
+mesh = ExtResource("6_slab_taxiway")
+material_override = ExtResource("17_asphalt_taxiway")
+
+[node name="Apron1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.14, 5)
+mesh = ExtResource("7_slab_apron")
+material_override = ExtResource("18_concrete_apron")
+
+[node name="Apron2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.14, 5)
+mesh = ExtResource("7_slab_apron")
+material_override = ExtResource("18_concrete_apron")
 
 [node name="Stand1" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.7, 12)
 
-[node name="StandMarker" type="MeshInstance3D" parent="Stand1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.48, 0)
-material_override = SubResource("StandardMaterial3D_stand_marker")
-mesh = SubResource("BoxMesh_stand_marker")
-
 [node name="Stand2" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.7, 12)
 
-[node name="StandMarker" type="MeshInstance3D" parent="Stand2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.48, 0)
-material_override = SubResource("StandardMaterial3D_stand_marker")
-mesh = SubResource("BoxMesh_stand_marker")
-
 [node name="Visuals" type="Node3D" parent="."]
+script = ExtResource("3_visuals")
 
-[node name="Terminal1" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 2.5, 5)
-mesh = SubResource("BoxMesh_terminal")
+[node name="Terminal1" type="Node3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 5)
 
-[node name="Terminal1Roof" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 5.2, 5)
-mesh = SubResource("BoxMesh_roof")
+[node name="Body" type="MeshInstance3D" parent="Visuals/Terminal1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+mesh = ExtResource("8_terminal_body")
+material_override = ExtResource("20_terminal_wall")
 
-[node name="Terminal1Glass" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 2.7, 8.05)
-mesh = SubResource("BoxMesh_glass")
+[node name="Roof" type="MeshInstance3D" parent="Visuals/Terminal1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.625, 0)
+mesh = ExtResource("9_terminal_roof")
+material_override = ExtResource("21_terminal_roof")
 
-[node name="Terminal2" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 2.5, 5)
-mesh = SubResource("BoxMesh_terminal")
+[node name="Glass" type="MeshInstance3D" parent="Visuals/Terminal1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 2.86)
+mesh = ExtResource("10_terminal_glass")
+material_override = ExtResource("22_terminal_glass")
 
-[node name="Terminal2Roof" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 5.2, 5)
-mesh = SubResource("BoxMesh_roof")
+[node name="Gate1Sign" type="MeshInstance3D" parent="Visuals/Terminal1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.85, 2.93)
+mesh = ExtResource("15_sign_board")
+material_override = ExtResource("25_sign_blue")
 
-[node name="Terminal2Glass" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 2.7, 8.05)
-mesh = SubResource("BoxMesh_glass")
-
-[node name="Gate1Sign" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 4.25, 8.1)
-material_override = SubResource("StandardMaterial3D_sign_gate1")
-mesh = SubResource("BoxMesh_sign")
-
-[node name="Gate2Sign" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 4.25, 8.1)
-material_override = SubResource("StandardMaterial3D_sign_gate2")
-mesh = SubResource("BoxMesh_sign")
-
-[node name="Gate1Label" type="Label3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 4.25, 8.23)
+[node name="Gate1Label" type="Label3D" parent="Visuals/Terminal1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.85, 3.05)
 text = "GATE 1"
 font_size = 64
-outline_size = 0
-pixel_size = 0.008
+outline_size = 8
+outline_modulate = Color(0.04, 0.1, 0.22, 1)
+pixel_size = 0.01
 
-[node name="Gate2Label" type="Label3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 4.25, 8.23)
+[node name="Terminal2" type="Node3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, 5)
+
+[node name="Body" type="MeshInstance3D" parent="Visuals/Terminal2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+mesh = ExtResource("8_terminal_body")
+material_override = ExtResource("20_terminal_wall")
+
+[node name="Roof" type="MeshInstance3D" parent="Visuals/Terminal2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.625, 0)
+mesh = ExtResource("9_terminal_roof")
+material_override = ExtResource("21_terminal_roof")
+
+[node name="Glass" type="MeshInstance3D" parent="Visuals/Terminal2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 2.86)
+mesh = ExtResource("10_terminal_glass")
+material_override = ExtResource("22_terminal_glass")
+
+[node name="Gate2Sign" type="MeshInstance3D" parent="Visuals/Terminal2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.85, 2.93)
+mesh = ExtResource("15_sign_board")
+material_override = ExtResource("26_sign_orange")
+
+[node name="Gate2Label" type="Label3D" parent="Visuals/Terminal2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.85, 3.05)
 text = "GATE 2"
 font_size = 64
-outline_size = 0
-pixel_size = 0.008
-
-[node name="TaxiLine1" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.85, 0.215, 12)
-mesh = SubResource("BoxMesh_taxi_line")
-
-[node name="TaxiLine2" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.85, 0.215, 12)
-mesh = SubResource("BoxMesh_taxi_line")
-
-[node name="HoldLine1" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 0.215, 12)
-mesh = SubResource("BoxMesh_hold_line")
-
-[node name="HoldLine2" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 0.215, 12)
-mesh = SubResource("BoxMesh_hold_line")
-
-[node name="ThresholdA1" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.23, -31.5)
-mesh = SubResource("BoxMesh_threshold")
-
-[node name="ThresholdA2" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.23, -31.5)
-mesh = SubResource("BoxMesh_threshold")
-
-[node name="ThresholdA3" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.23, -31.5)
-mesh = SubResource("BoxMesh_threshold")
-
-[node name="ThresholdA4" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.23, -31.5)
-mesh = SubResource("BoxMesh_threshold")
-
-[node name="ThresholdB1" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.23, 31.5)
-mesh = SubResource("BoxMesh_threshold")
-
-[node name="ThresholdB2" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.23, 31.5)
-mesh = SubResource("BoxMesh_threshold")
-
-[node name="ThresholdB3" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.23, 31.5)
-mesh = SubResource("BoxMesh_threshold")
-
-[node name="ThresholdB4" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.23, 31.5)
-mesh = SubResource("BoxMesh_threshold")
+outline_size = 8
+outline_modulate = Color(0.22, 0.08, 0.02, 1)
+pixel_size = 0.01
 
 [node name="TowerBase" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.8, -16)
-mesh = SubResource("BoxMesh_tower_base")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 1, -16)
+mesh = ExtResource("11_tower_base")
+material_override = ExtResource("23_metal_painted")
 
 [node name="TowerShaft" type="MeshInstance3D" parent="Visuals"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 5.6, -16)
-mesh = SubResource("CylinderMesh_tower_shaft")
+mesh = ExtResource("12_tower_shaft")
+material_override = ExtResource("23_metal_painted")
 
 [node name="TowerCabin" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 10.3, -16)
-mesh = SubResource("BoxMesh_tower_cabin")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 10, -16)
+mesh = ExtResource("13_tower_cabin")
+material_override = ExtResource("22_terminal_glass")
 
 [node name="TowerRoof" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 11.2, -16)
-mesh = SubResource("BoxMesh_tower_roof")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 11, -16)
+mesh = ExtResource("14_tower_roof")
+material_override = ExtResource("24_metal_dark")
 
-[node name="Tree1Trunk" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 0.7, -8)
-mesh = SubResource("CylinderMesh_trunk")
+[node name="Decals" type="Node3D" parent="Visuals"]
 
-[node name="Tree1Foliage" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 3, -8)
-mesh = SubResource("ConeMesh_tree")
+[node name="RunwayCenterline" type="MeshInstance3D" parent="Visuals/Decals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.206, 0)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_decal_centerline")
+material_override = ExtResource("27_decal_centerline")
 
-[node name="Tree2Trunk" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0.7, -10)
-mesh = SubResource("CylinderMesh_trunk")
+[node name="ThresholdA" type="MeshInstance3D" parent="Visuals/Decals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.207, -31.5)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_decal_threshold")
+material_override = ExtResource("28_decal_threshold")
 
-[node name="Tree2Foliage" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 3, -10)
-mesh = SubResource("ConeMesh_tree")
+[node name="ThresholdB" type="MeshInstance3D" parent="Visuals/Decals"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.207, 31.5)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_decal_threshold")
+material_override = ExtResource("28_decal_threshold")
 
-[node name="Tree3Trunk" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 0.7, 22)
-mesh = SubResource("CylinderMesh_trunk")
+[node name="TyreWearA" type="MeshInstance3D" parent="Visuals/Decals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.207, -25)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_decal_tyre_a")
+material_override = ExtResource("32_decal_tyre")
 
-[node name="Tree3Foliage" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 3, 22)
-mesh = SubResource("ConeMesh_tree")
+[node name="TyreWearB" type="MeshInstance3D" parent="Visuals/Decals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.207, -13)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_decal_tyre_b")
+material_override = ExtResource("32_decal_tyre")
 
-[node name="Tree4Trunk" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0.7, 24)
-mesh = SubResource("CylinderMesh_trunk")
+[node name="TaxiCenter1" type="MeshInstance3D" parent="Visuals/Decals"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.85, 0.207, 12)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_decal_taxi")
+material_override = ExtResource("29_decal_taxi")
 
-[node name="Tree4Foliage" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 3, 24)
-mesh = SubResource("ConeMesh_tree")
+[node name="TaxiCenter2" type="MeshInstance3D" parent="Visuals/Decals"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.85, 0.207, 12)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_decal_taxi")
+material_override = ExtResource("29_decal_taxi")
+
+[node name="HoldShort1" type="MeshInstance3D" parent="Visuals/Decals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 0.207, 12)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_decal_hold")
+material_override = ExtResource("30_decal_hold")
+
+[node name="HoldShort2" type="MeshInstance3D" parent="Visuals/Decals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 0.207, 12)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_decal_hold")
+material_override = ExtResource("30_decal_hold")
+
+[node name="StandBox1" type="MeshInstance3D" parent="Visuals/Decals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.207, 12)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_decal_stand")
+material_override = ExtResource("31_decal_stand")
+
+[node name="StandBox2" type="MeshInstance3D" parent="Visuals/Decals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.207, 12)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_decal_stand")
+material_override = ExtResource("31_decal_stand")
 
 [node name="Paths" type="Node3D" parent="."]
 
@@ -433,7 +390,7 @@ curve = SubResource("Curve3D_takeoff")
 [node name="Flights" type="Node3D" parent="."]
 
 [node name="FlightManager" type="Node3D" parent="."]
-script = ExtResource("2_flight_manager")
-aircraft_scene = ExtResource("3_aircraft_m2")
+script = ExtResource("1_flight_manager")
+aircraft_scene = ExtResource("2_aircraft_m2")
 paths_root = NodePath("../Paths")
 aircraft_root = NodePath("../Flights")
