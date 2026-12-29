@@ -1,203 +1,158 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-labelledby="title desc">
-<title id="title">Airport Empire — revised M2 screen for approval</title>
-<desc id="desc">Premium dark management interface over a top-down airport screenshot. Slim top bar, small flight list on the left, and details for the selected flight on the right. Gates are assigned automatically in this M2 screen. One flight is taking off and using the runway. Another flight at Gate 1 is ready for departure and waiting for the runway. Gate 2 is assigned to the selected flight, which is also waiting for the runway. Manual gate assignment and rejection appear only as future M3 proposals, not as controls.</desc>
+<title id="title">Airport Empire — premium M2 HUD, revised</title>
+<desc id="desc">Premium dark management HUD over a plain dimmed airport backdrop. Slim top bar, compact flight list, and details for the selected flight. Gates are assigned automatically in M2. One flight is taking off and using the runway. Another flight at Gate 1 is ready for departure. The selected flight has Gate 2 assigned and is waiting for the runway. Manual assignment and rejection are listed only as future M3 proposals.</desc>
 <style>
-  .sans { font-family: Arial, Helvetica, "Noto Sans", sans-serif; }
+  @import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&amp;display=swap');
+  .sans { font-family: 'Barlow', Arial, Helvetica, "Noto Sans", sans-serif; }
+  .t24 { font-size: 24px; font-weight: 600; }
+  .t16 { font-size: 16px; font-weight: 600; }
+  .t16r { font-size: 16px; font-weight: 400; }
+  .t13 { font-size: 13px; font-weight: 400; }
+  .t13b { font-size: 13px; font-weight: 600; }
+  .t11 { font-size: 11px; font-weight: 400; }
+  .t11b { font-size: 11px; font-weight: 600; }
+  .tnum { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; }
 </style>
+<defs>
+  <filter id="elev1" x="-20%" y="-60%" width="140%" height="220%">
+    <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#000000" flood-opacity="0.25"/>
+  </filter>
+  <filter id="elev2" x="-20%" y="-40%" width="140%" height="200%">
+    <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#000000" flood-opacity="0.38"/>
+  </filter>
+</defs>
 
-<!-- ============ AIRPORT BACKDROP (full-bleed screenshot style) ============ -->
-<rect x="0" y="0" width="1280" height="720" fill="#6E8F5E"/>
-<polygon points="0,0 520,0 430,300 0,360" fill="#7A9A68" opacity="0.55"/>
-<polygon points="760,0 1280,0 1280,280 820,180" fill="#7A9A68" opacity="0.45"/>
-<polygon points="0,470 1280,430 1280,720 0,720" fill="#67855A" opacity="0.5"/>
-<polygon points="180,600 560,590 520,720 140,720" fill="#5F7F52" opacity="0.45"/>
-<polygon points="760,610 1140,600 1180,720 800,720" fill="#5F7F52" opacity="0.4"/>
-
-<!-- concrete aprons under the gates -->
-<polygon points="205,460 475,460 460,605 190,605" fill="#969B9B"/>
-<polygon points="805,460 1075,460 1090,605 820,605" fill="#969B9B"/>
-<!-- service road along the bottom -->
-<polygon points="0,628 1280,628 1280,668 0,668" fill="#878B86"/>
-<line x1="0" y1="648" x2="1280" y2="648" stroke="#D8DCDD" stroke-width="2" stroke-dasharray="22 18" opacity="0.6"/>
-
-<!-- shared runway (centre) -->
-<polygon points="588,0 692,0 758,720 522,720" fill="#35383C"/>
-<line x1="592" y1="0" x2="528" y2="720" stroke="#D8DCDD" stroke-width="2" opacity="0.75"/>
-<line x1="688" y1="0" x2="752" y2="720" stroke="#D8DCDD" stroke-width="2" opacity="0.75"/>
-<polygon points="612,58 668,58 673,66 607,66" fill="#E8ECEE"/>
-<polygon points="615,84 665,84 669,92 611,92" fill="#E8ECEE"/>
-<polygon points="633,112 647,112 650,146 630,146" fill="#E8ECEE"/>
-<polygon points="631,176 649,176 652,218 628,218" fill="#E8ECEE"/>
-<polygon points="629,252 651,252 654,302 626,302" fill="#E8ECEE"/>
-<polygon points="627,338 653,338 657,398 623,398" fill="#E8ECEE"/>
-<polygon points="625,438 655,438 660,508 620,508" fill="#E8ECEE"/>
-<polygon points="622,552 658,552 664,632 616,632" fill="#E8ECEE"/>
-
-<!-- taxiways to both gates -->
-<polygon points="170,478 530,478 520,532 170,532" fill="#3B3F44"/>
-<polygon points="750,478 1110,478 1110,532 760,532" fill="#3B3F44"/>
-<line x1="185" y1="505" x2="505" y2="505" stroke="#C9B458" stroke-width="3" stroke-dasharray="16 12" opacity="0.85"/>
-<line x1="775" y1="505" x2="1095" y2="505" stroke="#C9B458" stroke-width="3" stroke-dasharray="16 12" opacity="0.85"/>
-
-<!-- terminal blocks behind the gates -->
-<g>
-  <rect x="225" y="410" width="210" height="44" rx="3" fill="#D5D9DB"/>
-  <rect x="225" y="410" width="210" height="16" rx="3" fill="#7FA3B0"/>
-  <rect x="255" y="410" width="12" height="16" fill="#C7D8DC"/><rect x="295" y="410" width="12" height="16" fill="#C7D8DC"/>
-  <rect x="335" y="410" width="12" height="16" fill="#C7D8DC"/><rect x="375" y="410" width="12" height="16" fill="#C7D8DC"/>
-  <rect x="225" y="434" width="210" height="10" fill="#3E4A52"/>
-  <rect x="845" y="410" width="210" height="44" rx="3" fill="#D5D9DB"/>
-  <rect x="845" y="410" width="210" height="16" rx="3" fill="#7FA3B0"/>
-  <rect x="875" y="410" width="12" height="16" fill="#C7D8DC"/><rect x="915" y="410" width="12" height="16" fill="#C7D8DC"/>
-  <rect x="955" y="410" width="12" height="16" fill="#C7D8DC"/><rect x="995" y="410" width="12" height="16" fill="#C7D8DC"/>
-  <rect x="845" y="434" width="210" height="10" fill="#3E4A52"/>
+<!-- ============ PLAIN DIMMED BACKDROP (no aircraft/building art) ============ -->
+<rect x="0" y="0" width="1280" height="720" fill="#5E7057"/>
+<polygon points="0,0 520,0 432,296 0,352" fill="#687B61"/>
+<polygon points="760,0 1280,0 1280,264 824,176" fill="#687B61"/>
+<polygon points="0,472 1280,432 1280,720 0,720" fill="#56684F"/>
+<!-- concrete aprons -->
+<polygon points="208,448 464,448 448,600 192,600" fill="#8E9494"/>
+<polygon points="816,448 1072,448 1088,600 832,600" fill="#8E9494"/>
+<!-- runway -->
+<polygon points="600,0 680,0 736,720 544,720" fill="#31343A"/>
+<line x1="604" y1="0" x2="552" y2="720" stroke="#CBD0D2" stroke-width="2" opacity="0.65"/>
+<line x1="676" y1="0" x2="728" y2="720" stroke="#CBD0D2" stroke-width="2" opacity="0.65"/>
+<rect x="608" y="64" width="64" height="8" fill="#DDE2E4" opacity="0.8"/>
+<rect x="612" y="80" width="56" height="8" fill="#DDE2E4" opacity="0.8"/>
+<polygon points="632,104 648,104 650,136 630,136" fill="#DDE2E4" opacity="0.85"/>
+<polygon points="632,160 648,160 650,192 630,192" fill="#DDE2E4" opacity="0.85"/>
+<polygon points="632,216 648,216 650,248 630,248" fill="#DDE2E4" opacity="0.85"/>
+<polygon points="632,272 648,272 651,304 629,304" fill="#DDE2E4" opacity="0.85"/>
+<polygon points="632,328 648,328 651,360 629,360" fill="#DDE2E4" opacity="0.85"/>
+<polygon points="632,384 648,384 652,416 628,416" fill="#DDE2E4" opacity="0.85"/>
+<polygon points="632,440 648,440 652,472 628,472" fill="#DDE2E4" opacity="0.85"/>
+<polygon points="632,496 648,496 653,528 627,528" fill="#DDE2E4" opacity="0.85"/>
+<polygon points="632,552 648,552 654,584 626,584" fill="#DDE2E4" opacity="0.85"/>
+<polygon points="632,608 648,608 655,640 625,640" fill="#DDE2E4" opacity="0.85"/>
+<!-- taxiways -->
+<polygon points="192,464 536,464 528,520 192,520" fill="#383C41"/>
+<polygon points="744,464 1088,464 1088,520 752,520" fill="#383C41"/>
+<line x1="208" y1="492" x2="520" y2="492" stroke="#D8C877" stroke-width="4" stroke-dasharray="16 16" opacity="0.85"/>
+<line x1="760" y1="492" x2="1072" y2="492" stroke="#D8C877" stroke-width="4" stroke-dasharray="16 16" opacity="0.85"/>
+<line x1="336" y1="520" x2="336" y2="568" stroke="#BFAF5E" stroke-width="2" opacity="0.8"/>
+<line x1="944" y1="520" x2="944" y2="568" stroke="#BFAF5E" stroke-width="2" opacity="0.8"/>
+<g class="sans t24" fill="#E8ECEE" opacity="0.35" text-anchor="middle">
+  <text x="336" y="592">2</text>
+  <text x="944" y="592">1</text>
 </g>
+<!-- service road -->
+<rect x="0" y="624" width="1280" height="32" fill="#7E8380" opacity="0.85"/>
+<line x1="0" y1="640" x2="1280" y2="640" stroke="#D8DCDD" stroke-width="2" stroke-dasharray="24 16" opacity="0.45"/>
+<!-- dim the whole backdrop so translucent panels stay readable -->
+<rect x="0" y="0" width="1280" height="720" fill="#0F1418" opacity="0.20"/>
 
-<!-- control tower, right of the runway -->
-<g>
-  <rect x="780" y="206" width="62" height="20" rx="2" fill="#B9C0C4"/>
-  <polygon points="796,120 826,120 834,208 788,208" fill="#C9CFD2"/>
-  <rect x="788" y="92" width="46" height="30" rx="3" fill="#33404A"/>
-  <rect x="788" y="104" width="46" height="8" fill="#7FA3B0"/>
-  <rect x="784" y="84" width="54" height="9" rx="2" fill="#54677A"/>
-  <line x1="811" y1="84" x2="811" y2="66" stroke="#D8DCDD" stroke-width="2"/>
-</g>
-
-<!-- gate stand markings -->
-<g>
-  <polygon points="230,485 440,485 428,598 218,598" fill="#969B9B" stroke="#E8ECEE" stroke-width="2" opacity="0.95"/>
-  <polygon points="840,485 1050,485 1062,598 852,598" fill="#969B9B" stroke="#E8ECEE" stroke-width="2" opacity="0.95"/>
-  <line x1="330" y1="532" x2="330" y2="575" stroke="#C9B458" stroke-width="3" opacity="0.85"/>
-  <line x1="950" y1="532" x2="920" y2="575" stroke="#C9B458" stroke-width="3" opacity="0.85"/>
-  <text x="248" y="512" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="bold" fill="#E8ECEE" opacity="0.55">2</text>
-  <text x="866" y="512" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="bold" fill="#E8ECEE" opacity="0.55">1</text>
-</g>
-
-<!-- service vehicles -->
-<g>
-  <rect x="240" y="638" width="28" height="11" rx="2" fill="#D8DCDD"/><rect x="246" y="640" width="12" height="4" fill="#3E4A52"/>
-  <rect x="1010" y="637" width="36" height="12" rx="2" fill="#B9C2C7"/><rect x="1018" y="639" width="18" height="4" fill="#3E4A52"/>
-</g>
-
-<!-- aircraft taking off on the runway (nose toward bottom of screen) -->
-<g>
-  <ellipse cx="656" cy="332" rx="74" ry="16" fill="#000000" opacity="0.18"/>
-  <polygon points="630,285 548,325 552,342 628,318" fill="#C3CAD0" stroke="#7C858D" stroke-width="1"/>
-  <polygon points="650,285 732,325 728,342 652,318" fill="#C3CAD0" stroke="#7C858D" stroke-width="1"/>
-  <polygon points="588,318 606,326 602,340 586,332" fill="#9AA3AB"/>
-  <polygon points="692,318 674,326 678,340 694,332" fill="#9AA3AB"/>
-  <path d="M640 392 C652 372 656 340 654 300 L650 238 C648 222 644 210 640 202 C636 210 632 222 630 238 L626 300 C624 340 628 372 640 392 Z" fill="#DDE2E6" stroke="#7C858D" stroke-width="1"/>
-  <path d="M640 350 L640 240" stroke="#46525C" stroke-width="4" stroke-dasharray="3 7" opacity="0.8"/>
-  <path d="M632 368 Q640 360 648 368 L646 380 Q640 386 634 380 Z" fill="#33404A"/>
-  <polygon points="632,218 600,204 602,218 630,230" fill="#C3CAD0" stroke="#7C858D" stroke-width="1"/>
-  <polygon points="648,218 680,204 678,218 650,230" fill="#C3CAD0" stroke="#7C858D" stroke-width="1"/>
-  <polygon points="640,196 646,224 640,238 634,224" fill="#54677A"/>
-</g>
-
-<!-- aircraft at Gate 1 (right stand, nose toward the taxiway) -->
-<g>
-  <ellipse cx="952" cy="560" rx="84" ry="14" fill="#000000" opacity="0.18"/>
-  <polygon points="945,542 930,486 944,480 958,540" fill="#C3CAD0" stroke="#7C858D" stroke-width="1"/>
-  <polygon points="945,554 930,610 944,616 958,556" fill="#C3CAD0" stroke="#7C858D" stroke-width="1"/>
-  <rect x="934" y="498" width="10" height="18" rx="3" fill="#9AA3AB"/>
-  <rect x="934" y="580" width="10" height="18" rx="3" fill="#9AA3AB"/>
-  <path d="M872 548 C890 536 920 532 960 533 L1010 536 C1020 538 1028 542 1032 548 C1028 554 1020 558 1010 560 L960 563 C920 564 890 560 872 548 Z" fill="#DDE2E6" stroke="#7C858D" stroke-width="1"/>
-  <path d="M912 548 L1000 548" stroke="#46525C" stroke-width="4" stroke-dasharray="3 7" opacity="0.8"/>
-  <path d="M882 548 Q890 538 902 542 L902 554 Q890 558 882 548 Z" fill="#33404A"/>
-  <polygon points="1012,540 1032,520 1042,526 1022,544" fill="#C3CAD0" stroke="#7C858D" stroke-width="1"/>
-  <polygon points="1012,556 1032,576 1042,570 1022,552" fill="#C3CAD0" stroke="#7C858D" stroke-width="1"/>
-  <polygon points="1032,548 1004,542 1004,554" fill="#54677A"/>
-</g>
-
-<!-- plain gate tags over the stands -->
+<!-- ============ SLIM TOP BAR (56, buttons 48) ============ -->
 <g class="sans">
-  <rect x="198" y="452" width="182" height="24" rx="4" fill="#202428" opacity="0.88"/>
-  <circle cx="214" cy="464" r="4" fill="#6E9BB8"/>
-  <text x="225" y="468" font-size="11" fill="#E8ECEE">Gate 2 · NV042 assigned</text>
-  <rect x="848" y="452" width="156" height="24" rx="4" fill="#202428" opacity="0.88"/>
-  <circle cx="864" cy="464" r="4" fill="#C9973F"/>
-  <text x="875" y="468" font-size="11" fill="#E8ECEE">Gate 1 · Occupied</text>
+  <rect x="0" y="0" width="1280" height="56" fill="#1B1F24" fill-opacity="0.94"/>
+  <line x1="0" y1="56" x2="1280" y2="56" stroke="#343A40" stroke-width="1"/>
+  <text x="16" y="36" class="t16" letter-spacing="1" fill="#E8ECEE">AIRPORT EMPIRE</text>
+  <circle cx="512" cy="28" r="9" fill="#000000" fill-opacity="0" stroke="#C7CED4" stroke-width="2"/>
+  <polyline points="512,23 512,28 516,30" fill="#000000" fill-opacity="0" stroke="#C7CED4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="640" y="36" text-anchor="middle" class="t13" fill="#C7CED4">Runway in use · OR771 taking off</text>
+  <text x="1144" y="36" text-anchor="end" class="t13 tnum" fill="#9AA3AB">09:41</text>
+  <rect x="1160" y="4" width="48" height="48" rx="6" fill="#262C32" stroke="#394049"/>
+  <rect x="1177" y="18" width="5" height="20" fill="#C7CED4"/><rect x="1188" y="18" width="5" height="20" fill="#C7CED4"/>
+  <rect x="1216" y="4" width="48" height="48" rx="6" fill="#262C32" stroke="#394049"/>
+  <path d="M1240 18 L1240 23 M1240 33 L1240 38 M1230 28 L1235 28 M1245 28 L1250 28" fill="#000000" fill-opacity="0" stroke="#C7CED4" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="1240" cy="28" r="5" fill="#000000" fill-opacity="0" stroke="#C7CED4" stroke-width="2"/>
 </g>
 
-<!-- ============ SLIM TOP BAR ============ -->
-<g class="sans">
-  <rect x="0" y="0" width="1280" height="44" fill="#1F2327"/>
-  <line x1="0" y1="44" x2="1280" y2="44" stroke="#343A40" stroke-width="1"/>
-  <text x="16" y="28" font-size="13" font-weight="bold" letter-spacing="2" fill="#E8ECEE">AIRPORT EMPIRE</text>
-  <circle cx="516" cy="22" r="4" fill="#C9973F"/>
-  <text x="640" y="27" text-anchor="middle" font-size="13" fill="#C7CED4">Runway in use · OR771 taking off</text>
-  <text x="1164" y="27" text-anchor="end" font-size="12" fill="#8A949D">09:41</text>
-  <rect x="1176" y="6" width="32" height="32" rx="5" fill="#2A3036" stroke="#3A4046"/>
-  <rect x="1186" y="14" width="4" height="16" fill="#C7CED4"/><rect x="1196" y="14" width="4" height="16" fill="#C7CED4"/>
-  <rect x="1216" y="6" width="32" height="32" rx="5" fill="#2A3036" stroke="#3A4046"/>
-  <path d="M1232 12 L1232 17 M1232 27 L1232 32 M1222 22 L1227 22 M1237 22 L1242 22" stroke="#C7CED4" stroke-width="2"/>
-  <circle cx="1232" cy="22" r="5" fill="none" stroke="#C7CED4" stroke-width="2"/>
+<!-- ============ FLIGHT LIST (secondary elevation) ============ -->
+<g class="sans" filter="url(#elev1)">
+  <rect x="16" y="64" width="256" height="240" rx="6" fill="#1E2328" fill-opacity="0.92" stroke="#363D44"/>
 </g>
-
-<!-- ============ SMALL FLIGHT LIST ============ -->
 <g class="sans">
-  <rect x="16" y="60" width="276" height="232" rx="6" fill="#202428" opacity="0.97" stroke="#363D44"/>
-  <text x="32" y="84" font-size="11" font-weight="bold" letter-spacing="1" fill="#AEB8C0">FLIGHTS</text>
-  <text x="276" y="84" text-anchor="end" font-size="11" fill="#C9973F">1 new</text>
-  <line x1="32" y1="94" x2="276" y2="94" stroke="#2E343A"/>
+  <text x="32" y="88" class="t11b" letter-spacing="1" fill="#9AA3AB">FLIGHTS</text>
+  <text x="256" y="88" text-anchor="end" class="t11 tnum" fill="#D9A441">1 new</text>
+  <line x1="32" y1="96" x2="256" y2="96" stroke="#2E343A"/>
   <!-- NV042 selected -->
-  <rect x="24" y="102" width="260" height="44" rx="4" fill="#262C32"/>
-  <rect x="24" y="102" width="3" height="44" fill="#6E9BB8"/>
-  <circle cx="44" cy="124" r="4.5" fill="#C9973F"/>
-  <text x="58" y="122" font-size="13" font-weight="bold" fill="#E8ECEE">NV042</text>
-  <text x="112" y="122" font-size="12" fill="#8A949D">Kestrel</text>
-  <text x="58" y="140" font-size="11" fill="#AEB8C0">Gate 2 assigned · waiting for runway</text>
-  <line x1="32" y1="146" x2="276" y2="146" stroke="#2E343A"/>
+  <rect x="24" y="104" width="240" height="48" rx="6" fill="#262E35"/>
+  <rect x="24" y="104" width="4" height="48" fill="#6E9BB8"/>
+  <circle cx="48" cy="128" r="5" fill="#D9A441"/>
+  <text x="64" y="124" class="t13b tnum" fill="#E8ECEE">NV042</text>
+  <text x="128" y="124" class="t13" fill="#9AA3AB">Kestrel</text>
+  <text x="64" y="144" class="t11" fill="#AEB8C0">Gate 2 assigned · waiting for runway</text>
+  <line x1="32" y1="152" x2="256" y2="152" stroke="#2E343A"/>
   <!-- TL204 -->
-  <circle cx="44" cy="168" r="4.5" fill="#C9973F"/>
-  <text x="58" y="166" font-size="13" font-weight="bold" fill="#E8ECEE">TL204</text>
-  <text x="112" y="166" font-size="12" fill="#8A949D">Lark</text>
-  <text x="58" y="184" font-size="11" fill="#AEB8C0">Waiting for a gate</text>
-  <line x1="32" y1="190" x2="276" y2="190" stroke="#2E343A"/>
+  <circle cx="48" cy="176" r="5" fill="#D9A441"/>
+  <text x="64" y="172" class="t13b tnum" fill="#E8ECEE">TL204</text>
+  <text x="128" y="172" class="t13" fill="#9AA3AB">Lark</text>
+  <text x="64" y="192" class="t11" fill="#AEB8C0">Waiting for a gate</text>
+  <line x1="32" y1="200" x2="256" y2="200" stroke="#2E343A"/>
   <!-- SK318 -->
-  <circle cx="44" cy="212" r="4.5" fill="#C9973F"/>
-  <text x="58" y="210" font-size="13" font-weight="bold" fill="#E8ECEE">SK318</text>
-  <text x="112" y="210" font-size="12" fill="#8A949D">Lark</text>
-  <text x="58" y="228" font-size="11" fill="#AEB8C0">Ready for departure</text>
-  <line x1="32" y1="234" x2="276" y2="234" stroke="#2E343A"/>
+  <circle cx="48" cy="224" r="5" fill="#D9A441"/>
+  <text x="64" y="220" class="t13b tnum" fill="#E8ECEE">SK318</text>
+  <text x="128" y="220" class="t13" fill="#9AA3AB">Lark</text>
+  <text x="64" y="240" class="t11" fill="#AEB8C0">Ready for departure</text>
+  <line x1="32" y1="248" x2="256" y2="248" stroke="#2E343A"/>
   <!-- OR771 -->
-  <circle cx="44" cy="256" r="4.5" fill="#6E9BB8"/>
-  <text x="58" y="254" font-size="13" font-weight="bold" fill="#E8ECEE">OR771</text>
-  <text x="112" y="254" font-size="12" fill="#8A949D">Merlin</text>
-  <text x="58" y="272" font-size="11" fill="#AEB8C0">Taking off</text>
+  <circle cx="48" cy="272" r="5" fill="#6E9BB8"/>
+  <text x="64" y="268" class="t13b tnum" fill="#E8ECEE">OR771</text>
+  <text x="128" y="268" class="t13" fill="#9AA3AB">Merlin</text>
+  <text x="64" y="288" class="t11" fill="#AEB8C0">Taking off</text>
 </g>
 
-<!-- ============ FLIGHT DETAILS (selected flight; automatic assignment) ============ -->
+<!-- ============ SELECTED FLIGHT DETAILS (primary, highest hierarchy) ============ -->
+<g class="sans" filter="url(#elev2)">
+  <rect x="976" y="64" width="288" height="344" rx="6" fill="#20262C" fill-opacity="0.95" stroke="#394049"/>
+</g>
 <g class="sans">
-  <rect x="964" y="60" width="300" height="304" rx="6" fill="#202428" opacity="0.97" stroke="#363D44"/>
-  <text x="980" y="84" font-size="11" font-weight="bold" letter-spacing="1" fill="#AEB8C0">FLIGHT DETAILS</text>
-  <text x="980" y="106" font-size="14" font-weight="bold" fill="#E8ECEE">NV042 · Kestrel</text>
-  <text x="980" y="124" font-size="11" fill="#8A949D">Gate 2 assigned · NOR → SKP</text>
-  <line x1="980" y1="136" x2="1248" y2="136" stroke="#2E343A"/>
-  <!-- Gate 2: automatically assigned to the selected flight -->
-  <rect x="980" y="144" width="268" height="48" rx="6" fill="#262E35" stroke="#6E9BB8" stroke-width="1.5"/>
-  <text x="994" y="166" font-size="13" font-weight="bold" fill="#E8ECEE">Gate 2</text>
-  <text x="1232" y="166" text-anchor="end" font-size="11" fill="#6E9BB8">Assigned</text>
-  <text x="994" y="184" font-size="11" fill="#8A949D">Waiting for runway</text>
-  <!-- Gate 1: occupied -->
-  <rect x="980" y="200" width="268" height="48" rx="6" fill="#23282D" stroke="#343B42"/>
-  <text x="994" y="222" font-size="13" font-weight="bold" fill="#C7CED4">Gate 1</text>
-  <text x="1232" y="222" text-anchor="end" font-size="11" fill="#C9973F">Occupied</text>
-  <text x="994" y="240" font-size="11" fill="#8A949D">SK318 at gate · Ready for departure</text>
-  <line x1="980" y1="264" x2="1248" y2="264" stroke="#2E343A"/>
-  <!-- future features only: text list, not controls -->
-  <text x="980" y="284" font-size="10" font-weight="bold" letter-spacing="1" fill="#8A949D">FUTURE FEATURES · M3 PROPOSALS</text>
-  <text x="980" y="304" font-size="11" fill="#8A949D">Manual gate assignment — not in M2</text>
-  <text x="980" y="324" font-size="11" fill="#8A949D">Reject flight — not in M2</text>
-  <text x="980" y="352" font-size="10" fill="#6E777F">M2 gates are assigned automatically.</text>
+  <rect x="976" y="80" width="4" height="312" fill="#6E9BB8" opacity="0.9"/>
+  <text x="1000" y="96" class="t11b" letter-spacing="1" fill="#9AA3AB">SELECTED FLIGHT</text>
+  <text x="1000" y="128" class="t24 tnum" fill="#F2F5F7">NV042</text>
+  <text x="1096" y="128" class="t16" fill="#9AA3AB">Kestrel</text>
+  <circle cx="1012" cy="148" r="9" fill="#000000" fill-opacity="0" stroke="#D9A441" stroke-width="2"/>
+  <polyline points="1012,143 1012,148 1016,150" fill="#000000" fill-opacity="0" stroke="#D9A441" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="1032" y="156" class="t16" fill="#D9A441">Waiting for runway</text>
+  <text x="1000" y="184" class="t13" fill="#9AA3AB">Gate 2 assigned · NOR → SKP</text>
+  <line x1="1000" y1="200" x2="1248" y2="200" stroke="#2E343A"/>
+  <!-- Gate 2 assigned to selected flight -->
+  <rect x="1000" y="216" width="248" height="48" rx="6" fill="#262E35" stroke="#6E9BB8" stroke-width="2"/>
+  <path d="M1021 248 L1021 239 L1028 233 L1035 239 L1035 248 M1019 248 L1037 248" fill="#000000" fill-opacity="0" stroke="#8FB3CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="1056" y="240" class="t16" fill="#E8ECEE">Gate 2</text>
+  <text x="1232" y="240" text-anchor="end" class="t13b" fill="#6E9BB8">Assigned</text>
+  <text x="1056" y="256" class="t11" fill="#9AA3AB">Waiting for runway</text>
+  <!-- Gate 1 occupied -->
+  <rect x="1000" y="272" width="248" height="48" rx="6" fill="#23282D" stroke="#343B42"/>
+  <path d="M1021 304 L1021 295 L1028 289 L1035 295 L1035 304 M1019 304 L1037 304" fill="#000000" fill-opacity="0" stroke="#9AA3AB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="1056" y="296" class="t16" fill="#C7CED4">Gate 1</text>
+  <text x="1232" y="296" text-anchor="end" class="t13b" fill="#D9A441">Occupied</text>
+  <text x="1056" y="312" class="t11" fill="#9AA3AB">SK318 · Ready for departure</text>
+  <line x1="1000" y1="336" x2="1248" y2="336" stroke="#2E343A"/>
+  <text x="1000" y="360" class="t11b" letter-spacing="1" fill="#9AA3AB">FUTURE · M3 PROPOSALS</text>
+  <text x="1000" y="384" class="t13" fill="#8A949D">Manual gate assignment — not in M2</text>
+  <text x="1000" y="402" class="t13" fill="#8A949D">Reject flight — not in M2</text>
 </g>
 
-<!-- ============ SLIM BOTTOM STATUS ============ -->
-<g class="sans">
-  <rect x="400" y="672" width="480" height="36" rx="6" fill="#202428" opacity="0.97" stroke="#363D44"/>
-  <circle cx="424" cy="690" r="4" fill="#C9973F"/>
-  <text x="436" y="694" font-size="12" fill="#C7CED4">Waiting for runway: SK318, then NV042</text>
-  <text x="864" y="694" text-anchor="end" font-size="12" fill="#8A949D">Gate 2 assigned to NV042</text>
+<!-- ============ BOTTOM STATUS STRIP ============ -->
+<g class="sans" filter="url(#elev1)">
+  <rect x="384" y="664" width="512" height="40" rx="6" fill="#1E2328" fill-opacity="0.92" stroke="#363D44"/>
+  <path d="M407 675 L417 675 L419 693 L405 693 Z" fill="#000000" fill-opacity="0" stroke="#C7CED4" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M412 679 L412 682 M412 685 L412 688" fill="#000000" fill-opacity="0" stroke="#C7CED4" stroke-width="2" stroke-linecap="round"/>
+  <text x="440" y="690" class="t13" fill="#C7CED4">Waiting for runway: SK318, then NV042</text>
+  <text x="880" y="690" text-anchor="end" class="t11" fill="#9AA3AB">Gate 2 assigned to NV042</text>
 </g>
 </svg>
