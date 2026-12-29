@@ -18,11 +18,11 @@
 
 <!-- ============ 3D AIRPORT FIELD (behind UI) ============ -->
 <rect x="0" y="0" width="1280" height="720" fill="#87BFEB"/>
-<polygon points="0,252 1280,252 1280,720 0,720" fill="#A0A0A0"/>
-<polygon points="0,252 430,252 390,360 0,390" fill="#9E9E9E" opacity="0.55"/>
-<polygon points="850,252 1280,252 1280,410 900,360" fill="#9E9E9E" opacity="0.45"/>
-<polygon points="360,600 560,600 540,720 340,720" fill="#969696" opacity="0.5"/>
-<polygon points="740,610 920,600 950,720 760,720" fill="#969696" opacity="0.45"/>
+<polygon points="0,252 1280,252 1280,720 0,720" fill="#69B84F"/>
+<polygon points="0,252 430,252 390,360 0,390" fill="#84CC68" opacity="0.45"/>
+<polygon points="850,252 1280,252 1280,410 900,360" fill="#84CC68" opacity="0.4"/>
+<polygon points="360,600 560,600 540,720 340,720" fill="#4E9A3D" opacity="0.3"/>
+<polygon points="740,610 920,600 950,720 760,720" fill="#4E9A3D" opacity="0.25"/>
 
 <!-- shared runway: X[-6,6], Z[-35,35]; far -Z at top, near +Z at bottom -->
 <polygon points="565,252 715,252 815,720 465,720" fill="#303234"/>
@@ -45,15 +45,17 @@
 <!-- low terminal blocks behind pads (scenery only) -->
 <g>
   <rect x="376" y="440" width="118" height="36" rx="4" fill="#E8E4DA"/>
-  <rect x="376" y="440" width="118" height="11" rx="4" fill="#223443"/>
-  <rect x="388" y="459" width="14" height="9" fill="#223443"/><rect x="408" y="459" width="14" height="9" fill="#223443"/>
-  <rect x="428" y="459" width="14" height="9" fill="#223443"/><rect x="448" y="459" width="14" height="9" fill="#223443"/>
-  <rect x="468" y="459" width="14" height="9" fill="#223443"/>
+  <rect x="376" y="440" width="118" height="11" rx="4" fill="#25A9C7"/>
+  <rect x="396" y="440" width="10" height="11" fill="#BFEAF5"/><rect x="426" y="440" width="10" height="11" fill="#BFEAF5"/><rect x="456" y="440" width="10" height="11" fill="#BFEAF5"/>
+  <rect x="388" y="459" width="14" height="9" fill="#2FA8C9"/><rect x="408" y="459" width="14" height="9" fill="#2FA8C9"/>
+  <rect x="428" y="459" width="14" height="9" fill="#2FA8C9"/><rect x="448" y="459" width="14" height="9" fill="#2FA8C9"/>
+  <rect x="468" y="459" width="14" height="9" fill="#2FA8C9"/>
   <rect x="786" y="440" width="118" height="36" rx="4" fill="#E8E4DA"/>
-  <rect x="786" y="440" width="118" height="11" rx="4" fill="#223443"/>
-  <rect x="798" y="459" width="14" height="9" fill="#223443"/><rect x="818" y="459" width="14" height="9" fill="#223443"/>
-  <rect x="838" y="459" width="14" height="9" fill="#223443"/><rect x="858" y="459" width="14" height="9" fill="#223443"/>
-  <rect x="878" y="459" width="14" height="9" fill="#223443"/>
+  <rect x="786" y="440" width="118" height="11" rx="4" fill="#25A9C7"/>
+  <rect x="806" y="440" width="10" height="11" fill="#BFEAF5"/><rect x="836" y="440" width="10" height="11" fill="#BFEAF5"/><rect x="866" y="440" width="10" height="11" fill="#BFEAF5"/>
+  <rect x="798" y="459" width="14" height="9" fill="#2FA8C9"/><rect x="818" y="459" width="14" height="9" fill="#2FA8C9"/>
+  <rect x="838" y="459" width="14" height="9" fill="#2FA8C9"/><rect x="858" y="459" width="14" height="9" fill="#2FA8C9"/>
+  <rect x="878" y="459" width="14" height="9" fill="#2FA8C9"/>
 </g>
 
 <!-- Gate 2 WEST pad LOCKED (grey, pre-unlock progression state) -->
@@ -254,5 +256,18 @@
   <text x="400" y="694" font-size="13" fill="#A9BFD1">Confirm unlock to make the west stand usable</text>
   <rect x="700" y="662" width="184" height="28" rx="14" fill="#1E4D38"/>
   <text x="792" y="681" text-anchor="middle" font-size="12" font-weight="bold" fill="#7FE3AE">✓ SAVED · LOAD READY</text>
+</g>
+
+<!-- chunky corner buttons: left Flights/Finance, right Airport/Gates -->
+<g class="sans">
+  <rect x="16" y="652" width="56" height="56" rx="14" fill="#1B6FA8"/>
+  <rect x="16" y="648" width="56" height="56" rx="14" fill="#2D9CDB"/>
+  <rect x="30" y="672" width="8" height="16" fill="#FFFFFF"/><rect x="42" y="664" width="8" height="24" fill="#FFFFFF"/><rect x="54" y="668" width="8" height="20" fill="#FFFFFF"/>
+  
+  <rect x="1208" y="652" width="56" height="56" rx="14" fill="#101E29"/>
+  <rect x="1208" y="648" width="56" height="56" rx="14" fill="#223443" stroke="#3D5A73" stroke-width="1.5"/>
+  <rect x="1226" y="662" width="20" height="10" rx="2" fill="#7CC4F5"/>
+  <polygon points="1231,672 1241,672 1243,690 1229,690" fill="#F4F8FB"/>
+  <line x1="1236" y1="662" x2="1236" y2="656" stroke="#F4F8FB" stroke-width="3"/>
 </g>
 </svg>

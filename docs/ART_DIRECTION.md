@@ -34,6 +34,38 @@ Design pillars:
    generous touch targets, status written out (`FREE`, `OCCUPIED`, `LOCKED`,
    `HELD`) instead of icon-only codes.
 
+### 1.1 Reference-informed direction (tycoon references, studied 2026-12-29)
+
+Four external tycoon/management references were studied for *common language
+only* — no branding, logos, names, or exact layouts are copied. The shared
+direction adopted here:
+
+- **Saturated flat low-poly world** (reference: isometric airport map):
+  lush green field, near-black asphalt with crisp white markings, white
+  terminal volumes with **cyan striped roofs**, white aircraft with one
+  coloured tail/nose accent, a blue/white control tower with a signal-yellow
+  cab cap. Target field colours are proposed in §3.5 (scene-owner change).
+- **Chunky toy buttons** (reference: idle-tycoon HUD): big rounded squares
+  (14–18 px radius) with a soft darker “bottom chunk” shadow edge, bold
+  white glyphs, and one short label where ambiguity is possible. Icon-first,
+  thumb-reachable along the bottom corners; the only sanctioned near-gradient
+  is a subtle two-tone top-light on these buttons — no glossy glass.
+- **Top resource bar + finance ribbons** (references: idle-tycoon top bar;
+  inn-management daily strips): runway/gate status and (in M3) money live in
+  a persistent top bar with large tabular numerals; income/expense appear as
+  slim coloured ribbons (green `+`, red `−`) directly under it / in Finance.
+- **Management data panel** (reference: inn “data” tab): tabbed panel with
+  coloured category bars, daily-balance summary bar, and uniform list rows
+  (icon + line items + one green action button). Airport Empire applies this
+  to Finance/history (M3) and to gate/flight lists (M2).
+- **Flight details pattern** (reference: flight-schedule screen): selected
+  flight shown as a details card — aircraft glyph, fictional type, prominent
+  gate, state-coloured time blocks. The reference’s dense weekly timetable
+  grid is **not** adopted for the mobile HUD (too dense at phone size); it is
+  noted as a possible future wide-screen/M4 scheduling view only. Its real
+  airline codes and aircraft types are not used — Airport Empire flight codes
+  and types remain fictional (§3.3).
+
 ---
 
 ## 2. Locked world facts (do not redesign around these)
@@ -147,6 +179,29 @@ player learns silhouettes, not just numbers.
   `RUNWAY HELD — OR771`). This also protects colour-vision-deficient players
   and anyone reading a small phone screen in sunlight.
 
+### 3.5 Target environment palette — proposal (reference-informed, not yet in scene)
+
+The M1 scene’s grey ground (`--ground #A0A0A0`) is a placeholder. The polished
+tycoon target below is what the mockups show; applying it is a scene-owner
+material change, after which the locked table in §3.1 should be updated to
+match — until then §3.1 remains the truth for the shipped scene. Runway,
+taxiway, stand, marking, sky, and aircraft tokens do **not** change.
+
+| Proposed token | HEX | Use |
+| --- | --- | --- |
+| `--grass` | `#69B84F` | Ground/field (replaces placeholder grey in target look) |
+| `--grass-light` | `#84CC68` | Flat ground patches, far field |
+| `--grass-dark` | `#4E9A3D` | Tree canopies, field edge, apron shadow patches |
+| `--roof-cyan` | `#25A9C7` | Terminal roof base |
+| `--roof-stripe` | `#BFEAF5` | Terminal roof stripes (geometry bands, not texture) |
+| `--building` | `#F2F5F7` | Terminal/tower walls (near `--aircraft`) |
+| `--glass` | `#2FA8C9` | Window bands on terminal/tower (flat, opaque) |
+
+Trees/cones follow the same flat rule: chunky cone/sphere canopies in
+`--grass-dark`, trunks in plain brown `#8A5A33` if added. No textured ground,
+no photoreal grass — the reference look is flat colour fields separated by
+asphalt, exactly as in §4.
+
 ---
 
 ## 4. Low-poly 3D style rules
@@ -207,9 +262,11 @@ player learns silhouettes, not just numbers.
   by a floating label chip (§8) + pad tint pulse, not by repainting the pad a
   different base colour permanently.
 - **Gate/terminal appearance (proposal for M2 scene owner):** a low, flat-roofed
-  terminal block behind (north, −Z side of) each pad: cream/off-white walls
-  (`#E8E4DA` proposal), slate roof (`--ui-panel-2` family), a row of dark
-  window boxes (`#223443`), and a gate-number sign in `--stand` on slate.
+  terminal block behind (north, −Z side of) each pad: white walls
+  (`--building`, target §3.5), **cyan striped roof** (`--roof-cyan` bands with
+  `--roof-stripe`, target look; interim slate `#223443` is acceptable until the
+  target materials land), a row of flat window boxes (`--glass`), and a
+  gate-number sign in `--stand` on slate.
   One small control-tower block near the field centre-north for orientation.
   Buildings are **scenery only** — they must not cover pads, paths, or the
   runway, and are never a third “gate”.
@@ -314,13 +371,15 @@ Full dimensions/states live in `docs/UI_M2_M3_DESIGN.md`; the visual rules are:
 - Panels: `--ui-panel` fill at 94–97% opacity, 12–14 px corner radius, 1–2 px
   `--ui-line` border, subtle drop edge. Corners are gently rounded (friendly),
   not pill-slabs and not sharp dashboard rectangles — echoing chamfered models.
-- Buttons: primary = `--primary` fill/white text, 56–64 px tall; secondary =
-  `--ui-panel-2` fill/`--text` text with `--ui-line` border; danger-text =
-  transparent fill, `--danger` text/border (Reject); disabled = `--locked`
-  text on `--ui-panel-2` **with the reason written beside/below it**.
+- Buttons (chunky tycoon style, §1.1): primary = `--primary` fill/white text,
+  56–64 px tall; secondary = `--ui-panel-2` fill/`--text` text with `--ui-line`
+  border; danger-text = transparent fill, `--danger` text/border (Reject);
+  disabled = `--locked` text on `--ui-panel-2` **with the reason written
+  beside/below it**. Corner/nav buttons are >=52 px rounded squares with a
+  soft darker bottom edge (drawn as a 4 px offset rect/shadow, not gloss).
 - Chips/pills: state chips are dark tints (§3.2) with 12–14 px bold uppercase
   text and a small shape glyph (● free, ▲ landing/departing, ■ occupied,
-  🔒 drawn lock — as vector shapes, not emoji) so state survives greyscale.
+  drawn lock shape — as vector shapes, not emoji) so state survives greyscale.
 - World labels: small slate chips anchored over each gate pad and the runway,
   connected by a short leader dot — the bridge between the 3D field and panels.
   Labels name the gate/flight they describe (`GATE 1 · EAST — SK318`).
@@ -366,4 +425,5 @@ guide flags it, it does not apply it.
 - [x] Both gates reachable from `(0, 0.7, 12)` along `Z = 12`.
 - [x] No extra gates, no second runway, no real airline/aircraft names.
 - [x] Scene colours quoted from the actual `.tscn` values; warm hidden marking tint excluded.
+- [x] Reference-informed (§1.1) without copying any other game's branding, logos, exact layouts, real airline/aircraft names, or real airport codes.
 - [x] Design-only: no production file modified by this document.

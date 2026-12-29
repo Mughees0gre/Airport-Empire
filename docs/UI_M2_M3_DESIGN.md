@@ -46,6 +46,21 @@ The mockups/spec below therefore mean:
 | Gate release | Once, when departing aircraft finishes `TaxiOut` and is on the runway (before `Takeoff`) |
 | Names in mockups | Fictional only: `SK318/V200 Lark`, `NV042/K90 Kestrel`, `OR771/M410 Merlin`, `TL204/V200 Lark` |
 
+### 0.1 Reference translation — patterns borrowed, patterns deliberately not adopted
+
+External tycoon references (studied 2026-12-29) were used for common visual
+language only. No other game's branding, logos, airline/aircraft names, or
+exact interface layouts are copied.
+
+| Reference pattern | Airport Empire application | Explicitly not adopted |
+| --- | --- | --- |
+| Top resource bar, big numerals (idle-tycoon HUD) | Persistent top bar: runway pill centre; money pill right in M3 (§2, §4.1) | Premium-currency/gacha currencies, idle per-second counters, shop/ads buttons |
+| Chunky rounded-square icon buttons, bottom corners | 56 px corner buttons (Flights/Finance left, Airport/Gates right) + chunky primary buttons (§2, §5) | Video/rewarded-ad buttons, “power-up” boosters, support/chat widgets |
+| Daily income/expense ribbons (inn-management strip) | Finance session income/expense cards + toasts in M3 (`+$` green / `−$` red) (§4.2–4.3) | Staff wages, room occupancy simulation (out of scope, `ARCHITECTURE.md` §2) |
+| Management “data” panel: tabs, coloured bars, list rows + one green action (inn panel) | Finance/history panel with category strips and uniform transaction rows; gate list rows with one primary action each (§3.5, §4.3) | Room/personnel management tabs — no equivalent systems in M2/M3 scope |
+| Saturated isometric airport map (green field, cyan-roof terminal, tower) | Target environment palette in `ART_DIRECTION.md` §3.5; mockup fields updated to match (proposal for scene owner) | Extra terminals/gates/runways shown in references — Airport Empire stays at **2 gates, 1 runway** |
+| Flight schedule grid + flight-details panel (schedule screen) | Details pattern only: selected-flight panel with aircraft glyph, type, state blocks, prominent gate (§3.2–3.5) | The dense weekly timetable as a mobile HUD (too dense for phones; possible future wide-screen/M4 view), real airline codes, real aircraft types (e.g. A321), real airport codes |
+
 ---
 
 ## 1. Canvas, safe areas, responsive behaviour
@@ -70,6 +85,7 @@ The mockups/spec below therefore mean:
 | Bottom strip (runway queue / actions) | 380 | 648 | 520 | 56 | Centred between panels, below the gate row; never overlaps pads |
 | Toast stack (M3 only) | 916 | 484 | 348 | auto (2 × 64 + 12 gap in mockup) | Docks **below** the unlock panel in the right column so toasts never cover Gate 2's pad/world chip (§4.2) |
 | Purchase modal (M3 only) | 428 | 132 | 424 | 324 | Centre, over a dimmed field; clear of both pads (pads start Y=492) |
+| Corner buttons (both mockups) | 16 and 1208 | 648 | 56×56 each | 56 | Below side panels; left badge = new requests (M2) (§2 item 4) |
 
 Panel internals use 16 px padding, 12 px gaps, 14 px radius (`ART_DIRECTION.md` §8).
 
@@ -85,9 +101,15 @@ Panel internals use 16 px padding, 12 px gaps, 14 px radius (`ART_DIRECTION.md` 
    pad (west/left), and the runway. Each chip: gate number + side + status word
    + flight code if any. Tapping a world chip selects the same gate/flight as
    tapping its panel card (single selection state).
-3. **Bottom strip:** context summary — runway queue in M2 (§3.7); primary
-   actions/save status in M3 (§4.5).
-4. **Selection model:** one *selected flight* and one *selected gate* at a time.
+3. **Bottom strip:** context summary — runway queue in M2 (§3.7); gate/save
+   status in M3 (§4.7).
+4. **Corner buttons (chunky, thumb-reachable):** 56×56 px rounded squares in
+   the bottom corners, below the side panels — left = Flights (M2, badge =
+   new-request count) / Finance (M3), right = Airport/Gates overview
+   (re-centres selection on the gate cards; display/focus only, no simulation
+   effect). Styled per `ART_DIRECTION.md` §8; they duplicate panel entry
+   points, never hide unique gameplay behind them.
+5. **Selection model:** one *selected flight* and one *selected gate* at a time.
    Selecting a flight enables its gate cards; selecting a **free** gate enables
    Confirm. Invalid selections are impossible by construction (disabled cards
    state why) — and if the simulation still rejects (race), the UI shows the
@@ -124,7 +146,11 @@ Mockup: `assets/design/ui_m2_mockup.svg`. **Frozen moment** (internally consiste
 airline accent colour (`ART_DIRECTION.md` §3.3). The same string appears on:
 request card, assignment panel, world label (once airborne/parked), runway pill
 (once holding the runway), and queue strip. Simulation ID is the `StringName`
-`&"NV042"`; the space/format is display-only.
+`&"NV042"`; the space/format is display-only. Following the flight-details
+panel pattern (§0.1), the assignment panel’s selected-flight summary also
+shows the aircraft glyph, fictional type name, and a fictional route
+(e.g. `NOR → SKP`, invented airport codes — never real ones) beside the state
+chip; the assigned gate, once chosen, is the most prominent text in the panel.
 
 ### 3.3 Aircraft status (chip wording = simulation state, §0)
 
@@ -378,7 +404,8 @@ on the right with SK318 parked**, **Gate 2 WEST pad on the left glowing FREE**,
 OR771 aircraft on the runway centreline pointing down-screen (+Z). Panels:
 requests (left, NV042 selected + TL204 waiting), assignment (right, Gate 2
 FREE selected, Gate 1 OCCUPIED disabled), runway pill `HELD — OR771`, queue
-strip `#1 SK318`. No money text anywhere. Check against §3 before editing.
+strip `#1 SK318`. Chunky corner buttons sit below the panels (left = Flights, badge `2`).
+No money text anywhere. Check against §3 before editing.
 
 ### `assets/design/ui_m3_mockup.svg` — “M3 Economy”
 
@@ -388,6 +415,9 @@ finance block + transaction history with the §4.3 arithmetic ($710 → $1,150).
 Right: Gate 2 unlock card + income/expense toasts. Centre: purchase
 confirmation modal ($1,150 → $350). Top bar carries the `$1,150` balance pill;
 bottom strip carries the `✓ SAVED · LOAD READY` status chip (§4.7).
+Mockup fields in both SVGs show the **target** green/cyan environment
+(`ART_DIRECTION.md` §3.5, scene-owner proposal); the shipped M1 scene ground
+is still grey `#A0A0A0` until that material change is applied.
 
 ### Mandatory checks (run before any mockup revision is accepted)
 
