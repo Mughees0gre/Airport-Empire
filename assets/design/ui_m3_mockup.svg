@@ -253,6 +253,6 @@
   <text x="400" y="674" font-size="15" font-weight="bold" fill="#F4F8FB">GATE 2 · WEST</text>
   <text x="400" y="694" font-size="13" fill="#A9BFD1">Confirm unlock to make the west stand usable</text>
   <rect x="700" y="662" width="184" height="28" rx="14" fill="#1E4D38"/>
-  <text x="792" y="681" text-anchor="middle" font-size="12" font-weight="bold" fill="#7FE3AE">✓ PROGRESS SAVED</text>
+  <text x="792" y="681" text-anchor="middle" font-size="12" font-weight="bold" fill="#7FE3AE">✓ SAVED · LOAD READY</text>
 </g>
 </svg>

@@ -340,9 +340,12 @@ Balance:         $1,150  →  $350
 
 ### 4.7 Save/transient indicators (M3)
 
-- Bottom strip right: `✓ PROGRESS SAVED` chip after each money/unlock change
+- Bottom strip right: `✓ SAVED · LOAD READY` chip (as drawn in
+  `ui_m3_mockup.svg`) after each money/unlock change
   (save = money, unlocked gates, counters, version — `ARCHITECTURE.md` §9).
-  Transient flight positions are **not** promised as saved in this design.
+  The `LOAD READY` half means the persisted state is the state the next load
+  will restore; no separate load button is designed. Transient flight
+  positions are **not** promised as saved in this design.
 - Load failure is out of mockup scope; design intent: start-new-game safely
   with a one-line notice, never a crash or negative balance.
 
@@ -383,7 +386,8 @@ Same airport framing/palette. **Gate 1 EAST occupied by NV042 in TURNAROUND**,
 **Gate 2 WEST pad locked** (grey + lock chip), runway **FREE**. Left panel:
 finance block + transaction history with the §4.3 arithmetic ($710 → $1,150).
 Right: Gate 2 unlock card + income/expense toasts. Centre: purchase
-confirmation modal ($1,150 → $350). Top bar carries the `$1,150` balance pill.
+confirmation modal ($1,150 → $350). Top bar carries the `$1,150` balance pill;
+bottom strip carries the `✓ SAVED · LOAD READY` status chip (§4.7).
 
 ### Mandatory checks (run before any mockup revision is accepted)
 
@@ -393,6 +397,7 @@ confirmation modal ($1,150 → $350). Top bar carries the `$1,150` balance pill.
 - [x] Exactly **one shared runway**; `Landing` shared from −Z; `Takeoff` toward +Z; +Z nearest camera.
 - [x] No Gate 3, no second runway/landing path, no real airline/aircraft names, no money in M2 mockup.
 - [x] M3 ledger adds up ($710 + $540 − $100 = $1,150; $1,150 − $800 = $350); Gate 2 unlock is the only purchase.
+- [x] M3 mockup shows money, gate unlock, and save/load status (`✓ SAVED · LOAD READY`, §4.7); both gates share the single `Landing` path ending at `(0,0.7,12)`.
 - [x] Runway claims match hold rules in the frozen moment of each mockup (§3, §4).
 - [x] No production file (`project.godot`, `.tscn`, `.gd`) modified by this design task.
 
