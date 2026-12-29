@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="EconomyConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/economy_config.gd" id="1_economy_config"]
+
+[resource]
+script = ExtResource("1_economy_config")
+starting_balance = 600
+default_flight_income = 120
+flight_income_by_type = {
+"medium": 220,
+"small": 120
+}
+servicing_cost = 10
+staff_cost = 15
+operating_cost = 20
+maintenance_cost = 5
+initial_gate_count = 1
+gate_count = 3
+gate_unlock_costs = Array[int]([0, 800, 1400])
+default_upgrades = {
+"crew_training": {
+"base_cost": 300,
+"cost_growth": 1.5,
+"effect_per_level": 5.0,
+"max_level": 3,
+"name": "Crew Training"
+},
+"shop_lease": {
+"base_cost": 450,
+"cost_growth": 1.8,
+"effect_per_level": 25.0,
+"max_level": 2,
+"name": "Shop Lease"
+}
+}
+max_history_entries = 0
