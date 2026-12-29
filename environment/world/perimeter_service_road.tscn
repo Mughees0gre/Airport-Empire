@@ -1,0 +1,130 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Material" path="res://environment/materials/service_road.tres" id="mat_service_road"]
+[ext_resource type="Material" path="res://environment/materials/gravel.tres" id="mat_gravel"]
+[ext_resource type="Material" path="res://environment/materials/concrete_dark.tres" id="mat_concrete_dark"]
+[ext_resource type="Material" path="res://environment/materials/marking_white.tres" id="mat_marking_white"]
+[ext_resource type="Material" path="res://environment/materials/marking_yellow.tres" id="mat_marking_yellow"]
+[ext_resource type="Material" path="res://environment/materials/grey_metal.tres" id="mat_grey_metal"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_service_road"]
+material = ExtResource("mat_service_road")
+size = Vector3(48, 0.16, 4.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_svc_shoulder"]
+material = ExtResource("mat_gravel")
+size = Vector3(48, 0.12, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_svc_drain"]
+material = ExtResource("mat_concrete_dark")
+size = Vector3(48, 0.08, 0.55)
+
+[sub_resource type="BoxMesh" id="BoxMesh_svc_edge"]
+material = ExtResource("mat_marking_white")
+size = Vector3(48, 0.03, 0.16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_svc_dash"]
+material = ExtResource("mat_marking_yellow")
+size = Vector3(1.8, 0.03, 0.18)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_reflector_post"]
+material = ExtResource("mat_grey_metal")
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.85
+radial_segments = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_reflector_tip"]
+material = ExtResource("mat_marking_white")
+radius = 0.09
+height = 0.18
+radial_segments = 8
+rings = 4
+
+[sub_resource type="MultiMesh" id="MultiMesh_svc_posts"]
+transform_format = 1
+mesh = SubResource("CylinderMesh_reflector_post")
+instance_count = 9
+buffer = PackedFloat32Array(1, 0, 0, -24, 0, 1, 0, 0.46, 0, 0, 1, -2.55, 1, 0, 0, -18, 0, 1, 0, 0.46, 0, 0, 1, 2.55, 1, 0, 0, -12, 0, 1, 0, 0.46, 0, 0, 1, -2.55, 1, 0, 0, -6, 0, 1, 0, 0.46, 0, 0, 1, 2.55, 1, 0, 0, 0, 0, 1, 0, 0.46, 0, 0, 1, -2.55, 1, 0, 0, 6, 0, 1, 0, 0.46, 0, 0, 1, 2.55, 1, 0, 0, 12, 0, 1, 0, 0.46, 0, 0, 1, -2.55, 1, 0, 0, 18, 0, 1, 0, 0.46, 0, 0, 1, 2.55, 1, 0, 0, 24, 0, 1, 0, 0.46, 0, 0, 1, -2.55)
+
+[sub_resource type="MultiMesh" id="MultiMesh_svc_tips"]
+transform_format = 1
+mesh = SubResource("SphereMesh_reflector_tip")
+instance_count = 9
+buffer = PackedFloat32Array(1, 0, 0, -24, 0, 1, 0, 0.92, 0, 0, 1, -2.55, 1, 0, 0, -18, 0, 1, 0, 0.92, 0, 0, 1, 2.55, 1, 0, 0, -12, 0, 1, 0, 0.92, 0, 0, 1, -2.55, 1, 0, 0, -6, 0, 1, 0, 0.92, 0, 0, 1, 2.55, 1, 0, 0, 0, 0, 1, 0, 0.92, 0, 0, 1, -2.55, 1, 0, 0, 6, 0, 1, 0, 0.92, 0, 0, 1, 2.55, 1, 0, 0, 12, 0, 1, 0, 0.92, 0, 0, 1, -2.55, 1, 0, 0, 18, 0, 1, 0, 0.92, 0, 0, 1, 2.55, 1, 0, 0, 24, 0, 1, 0, 0.92, 0, 0, 1, -2.55)
+
+[node name="PerimeterServiceRoad" type="Node3D"]
+
+[node name="Road" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("BoxMesh_service_road")
+
+[node name="ShoulderNorth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -2.75)
+mesh = SubResource("BoxMesh_svc_shoulder")
+
+[node name="ShoulderSouth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 2.75)
+mesh = SubResource("BoxMesh_svc_shoulder")
+
+[node name="DrainageStrip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, -3.55)
+mesh = SubResource("BoxMesh_svc_drain")
+
+[node name="EdgeLineNorth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, -1.95)
+mesh = SubResource("BoxMesh_svc_edge")
+
+[node name="EdgeLineSouth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 1.95)
+mesh = SubResource("BoxMesh_svc_edge")
+
+[node name="CentreDash0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 0.18, 0)
+mesh = SubResource("BoxMesh_svc_dash")
+
+[node name="CentreDash1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.18, 0)
+mesh = SubResource("BoxMesh_svc_dash")
+
+[node name="CentreDash2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 0.18, 0)
+mesh = SubResource("BoxMesh_svc_dash")
+
+[node name="CentreDash3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.18, 0)
+mesh = SubResource("BoxMesh_svc_dash")
+
+[node name="CentreDash4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.18, 0)
+mesh = SubResource("BoxMesh_svc_dash")
+
+[node name="CentreDash5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+mesh = SubResource("BoxMesh_svc_dash")
+
+[node name="CentreDash6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.18, 0)
+mesh = SubResource("BoxMesh_svc_dash")
+
+[node name="CentreDash7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.18, 0)
+mesh = SubResource("BoxMesh_svc_dash")
+
+[node name="CentreDash8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0.18, 0)
+mesh = SubResource("BoxMesh_svc_dash")
+
+[node name="CentreDash9" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.18, 0)
+mesh = SubResource("BoxMesh_svc_dash")
+
+[node name="CentreDash10" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0.18, 0)
+mesh = SubResource("BoxMesh_svc_dash")
+
+[node name="ReflectorPosts" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("MultiMesh_svc_posts")
+
+[node name="ReflectorTips" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("MultiMesh_svc_tips")

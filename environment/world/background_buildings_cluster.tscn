@@ -1,0 +1,382 @@
+[gd_scene load_steps=46 format=3]
+
+[ext_resource type="Material" path="res://environment/materials/concrete_dark.tres" id="mat_concrete_dark"]
+[ext_resource type="Material" path="res://environment/materials/background_wall.tres" id="mat_background_wall"]
+[ext_resource type="Material" path="res://environment/materials/background_roof.tres" id="mat_background_roof"]
+[ext_resource type="Material" path="res://environment/materials/glass_blue.tres" id="mat_glass_blue"]
+[ext_resource type="Material" path="res://environment/materials/background_wall_blue.tres" id="mat_background_wall_blue"]
+[ext_resource type="Material" path="res://environment/materials/grey_metal.tres" id="mat_grey_metal"]
+[ext_resource type="Material" path="res://environment/materials/beacon_red.tres" id="mat_beacon_red"]
+[ext_resource type="Material" path="res://environment/materials/water_tank.tres" id="mat_water_tank"]
+[ext_resource type="Material" path="res://environment/materials/blue_grey_panel.tres" id="mat_blue_grey_panel"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_plinth"]
+material = ExtResource("mat_concrete_dark")
+size = Vector3(11.7, 0.35, 9.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_block_0"]
+material = ExtResource("mat_background_wall")
+size = Vector3(11, 10, 9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_roof_0"]
+material = ExtResource("mat_background_roof")
+size = Vector3(11.45, 0.45, 9.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_windows_0"]
+material = ExtResource("mat_glass_blue")
+size = Vector3(8.14, 0.72, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_side_0"]
+material = ExtResource("mat_glass_blue")
+size = Vector3(0.12, 4.5, 5.58)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_plinth_2"]
+material = ExtResource("mat_concrete_dark")
+size = Vector3(13.7, 0.35, 10.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_block_1"]
+material = ExtResource("mat_background_wall_blue")
+size = Vector3(13, 17, 10)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_roof_1"]
+material = ExtResource("mat_background_roof")
+size = Vector3(13.45, 0.45, 10.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_windows_1"]
+material = ExtResource("mat_glass_blue")
+size = Vector3(9.62, 0.72, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_side_1"]
+material = ExtResource("mat_glass_blue")
+size = Vector3(0.12, 7.65, 6.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_plinth_3"]
+material = ExtResource("mat_concrete_dark")
+size = Vector3(10.7, 0.35, 9.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_block_2"]
+material = ExtResource("mat_background_wall")
+size = Vector3(10, 8, 9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_roof_2"]
+material = ExtResource("mat_background_roof")
+size = Vector3(10.45, 0.45, 9.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_windows_2"]
+material = ExtResource("mat_glass_blue")
+size = Vector3(7.4, 0.72, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_side_2"]
+material = ExtResource("mat_glass_blue")
+size = Vector3(0.12, 3.6, 5.58)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_plinth_4"]
+material = ExtResource("mat_concrete_dark")
+size = Vector3(15.7, 0.35, 11.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_block_3"]
+material = ExtResource("mat_background_wall_blue")
+size = Vector3(15, 21, 11)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_roof_3"]
+material = ExtResource("mat_background_roof")
+size = Vector3(15.45, 0.45, 11.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_windows_3"]
+material = ExtResource("mat_glass_blue")
+size = Vector3(11.1, 0.72, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_side_3"]
+material = ExtResource("mat_glass_blue")
+size = Vector3(0.12, 9.45, 6.82)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_bg_antenna"]
+material = ExtResource("mat_grey_metal")
+top_radius = 0.07
+bottom_radius = 0.12
+height = 5.5
+radial_segments = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_bg_beacon"]
+material = ExtResource("mat_beacon_red")
+radius = 0.2
+height = 0.4
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_block_4"]
+material = ExtResource("mat_background_wall")
+size = Vector3(11, 13, 9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_side_4"]
+material = ExtResource("mat_glass_blue")
+size = Vector3(0.12, 5.85, 5.58)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_bg_tank"]
+material = ExtResource("mat_water_tank")
+top_radius = 1.5
+bottom_radius = 1.5
+height = 3.2
+radial_segments = 14
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_plinth_5"]
+material = ExtResource("mat_concrete_dark")
+size = Vector3(9.7, 0.35, 8.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_block_5"]
+material = ExtResource("mat_background_wall_blue")
+size = Vector3(9, 6, 8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_roof_5"]
+material = ExtResource("mat_background_roof")
+size = Vector3(9.45, 0.45, 8.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_windows_5"]
+material = ExtResource("mat_glass_blue")
+size = Vector3(6.66, 0.72, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_side_5"]
+material = ExtResource("mat_glass_blue")
+size = Vector3(0.12, 2.7, 4.96)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_plinth_6"]
+material = ExtResource("mat_concrete_dark")
+size = Vector3(10.7, 0.35, 8.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_block_6"]
+material = ExtResource("mat_background_wall")
+size = Vector3(10, 7, 8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_roof_6"]
+material = ExtResource("mat_background_roof")
+size = Vector3(10.45, 0.45, 8.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_side_6"]
+material = ExtResource("mat_glass_blue")
+size = Vector3(0.12, 3.15, 4.96)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_shed"]
+material = ExtResource("mat_blue_grey_panel")
+size = Vector3(14, 3.2, 7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bg_shed_roof"]
+material = ExtResource("mat_background_roof")
+size = Vector3(15, 0.35, 8)
+
+[node name="BackgroundBuildingsCluster" type="Node3D"]
+
+[node name="Plinth0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0.17, -6)
+mesh = SubResource("BoxMesh_bg_plinth")
+
+[node name="Block0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 5.25, -6)
+mesh = SubResource("BoxMesh_bg_block_0")
+
+[node name="Roof0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 10.48, -6)
+mesh = SubResource("BoxMesh_bg_roof_0")
+
+[node name="WindowBand0_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 1.6, -1.43)
+mesh = SubResource("BoxMesh_bg_windows_0")
+
+[node name="WindowBand0_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 4.2, -1.43)
+mesh = SubResource("BoxMesh_bg_windows_0")
+
+[node name="WindowBand0_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 6.8, -1.43)
+mesh = SubResource("BoxMesh_bg_windows_0")
+
+[node name="SideBand0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.43, 4.8, -6)
+mesh = SubResource("BoxMesh_bg_side_0")
+
+[node name="Plinth1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.17, -9)
+mesh = SubResource("BoxMesh_bg_plinth_2")
+
+[node name="Block1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 8.75, -9)
+mesh = SubResource("BoxMesh_bg_block_1")
+
+[node name="Roof1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 17.48, -9)
+mesh = SubResource("BoxMesh_bg_roof_1")
+
+[node name="WindowBand1_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 1.6, -3.93)
+mesh = SubResource("BoxMesh_bg_windows_1")
+
+[node name="WindowBand1_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 6.533333, -3.93)
+mesh = SubResource("BoxMesh_bg_windows_1")
+
+[node name="WindowBand1_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 11.466667, -3.93)
+mesh = SubResource("BoxMesh_bg_windows_1")
+
+[node name="SideBand1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.43, 8.16, -9)
+mesh = SubResource("BoxMesh_bg_side_1")
+
+[node name="Plinth2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.17, -5)
+mesh = SubResource("BoxMesh_bg_plinth_3")
+
+[node name="Block2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 4.25, -5)
+mesh = SubResource("BoxMesh_bg_block_2")
+
+[node name="Roof2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 8.48, -5)
+mesh = SubResource("BoxMesh_bg_roof_2")
+
+[node name="WindowBand2_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 1.6, -0.43)
+mesh = SubResource("BoxMesh_bg_windows_2")
+
+[node name="WindowBand2_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 3.533333, -0.43)
+mesh = SubResource("BoxMesh_bg_windows_2")
+
+[node name="WindowBand2_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 5.466667, -0.43)
+mesh = SubResource("BoxMesh_bg_windows_2")
+
+[node name="SideBand2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.07, 3.84, -5)
+mesh = SubResource("BoxMesh_bg_side_2")
+
+[node name="Plinth3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.17, -10)
+mesh = SubResource("BoxMesh_bg_plinth_4")
+
+[node name="Block3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 10.75, -10)
+mesh = SubResource("BoxMesh_bg_block_3")
+
+[node name="Roof3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 21.48, -10)
+mesh = SubResource("BoxMesh_bg_roof_3")
+
+[node name="WindowBand3_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.6, -4.43)
+mesh = SubResource("BoxMesh_bg_windows_3")
+
+[node name="WindowBand3_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 7.866667, -4.43)
+mesh = SubResource("BoxMesh_bg_windows_3")
+
+[node name="WindowBand3_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 14.133333, -4.43)
+mesh = SubResource("BoxMesh_bg_windows_3")
+
+[node name="SideBand3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.57, 10.08, -10)
+mesh = SubResource("BoxMesh_bg_side_3")
+
+[node name="Antenna" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 24, -10)
+mesh = SubResource("CylinderMesh_bg_antenna")
+
+[node name="Beacon" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 26.9, -10)
+mesh = SubResource("SphereMesh_bg_beacon")
+
+[node name="Plinth4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0.17, -6)
+mesh = SubResource("BoxMesh_bg_plinth")
+
+[node name="Block4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 6.75, -6)
+mesh = SubResource("BoxMesh_bg_block_4")
+
+[node name="Roof4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 13.48, -6)
+mesh = SubResource("BoxMesh_bg_roof_0")
+
+[node name="WindowBand4_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 1.6, -1.43)
+mesh = SubResource("BoxMesh_bg_windows_0")
+
+[node name="WindowBand4_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 5.2, -1.43)
+mesh = SubResource("BoxMesh_bg_windows_0")
+
+[node name="WindowBand4_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 8.8, -1.43)
+mesh = SubResource("BoxMesh_bg_windows_0")
+
+[node name="SideBand4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.57, 6.24, -6)
+mesh = SubResource("BoxMesh_bg_side_4")
+
+[node name="WaterTank" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 15.2, -5)
+mesh = SubResource("CylinderMesh_bg_tank")
+
+[node name="Plinth5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0.17, 5)
+mesh = SubResource("BoxMesh_bg_plinth_5")
+
+[node name="Block5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 3.25, 5)
+mesh = SubResource("BoxMesh_bg_block_5")
+
+[node name="Roof5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 6.48, 5)
+mesh = SubResource("BoxMesh_bg_roof_5")
+
+[node name="WindowBand5_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 1.6, 9.07)
+mesh = SubResource("BoxMesh_bg_windows_5")
+
+[node name="WindowBand5_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 2.866667, 9.07)
+mesh = SubResource("BoxMesh_bg_windows_5")
+
+[node name="WindowBand5_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 4.133333, 9.07)
+mesh = SubResource("BoxMesh_bg_windows_5")
+
+[node name="SideBand5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.43, 2.88, 5)
+mesh = SubResource("BoxMesh_bg_side_5")
+
+[node name="Plinth6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.17, 5)
+mesh = SubResource("BoxMesh_bg_plinth_6")
+
+[node name="Block6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 3.75, 5)
+mesh = SubResource("BoxMesh_bg_block_6")
+
+[node name="Roof6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 7.48, 5)
+mesh = SubResource("BoxMesh_bg_roof_6")
+
+[node name="WindowBand6_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 1.6, 9.07)
+mesh = SubResource("BoxMesh_bg_windows_2")
+
+[node name="WindowBand6_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 3.2, 9.07)
+mesh = SubResource("BoxMesh_bg_windows_2")
+
+[node name="WindowBand6_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 4.8, 9.07)
+mesh = SubResource("BoxMesh_bg_windows_2")
+
+[node name="SideBand6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.07, 3.36, 5)
+mesh = SubResource("BoxMesh_bg_side_6")
+
+[node name="ServiceShed" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.8, 10)
+mesh = SubResource("BoxMesh_bg_shed")
+
+[node name="ServiceShedRoof" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 3.55, 10)
+mesh = SubResource("BoxMesh_bg_shed_roof")

@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Background Blue Grey Wall"
+albedo_color = Color(0.47, 0.53, 0.59, 1)
+roughness = 0.9

@@ -1,0 +1,354 @@
+[gd_scene load_steps=37 format=3]
+
+[ext_resource type="Script" path="res://environment/npcs/scripts/npc_agent.gd" id="script_1_npc_agent"]
+[ext_resource type="Material" path="res://environment/materials/accent_blue.tres" id="mat_accent_blue"]
+[ext_resource type="Material" path="res://environment/materials/grey_metal.tres" id="mat_grey_metal"]
+[ext_resource type="Material" path="res://environment/materials/npc_shoe.tres" id="mat_npc_shoe"]
+[ext_resource type="Material" path="res://environment/materials/dark_roof.tres" id="mat_dark_roof"]
+[ext_resource type="Material" path="res://environment/materials/blue_grey_panel.tres" id="mat_blue_grey_panel"]
+[ext_resource type="Material" path="res://environment/materials/npc_hivis_yellow.tres" id="mat_npc_hivis_yellow"]
+[ext_resource type="Material" path="res://environment/materials/white_metal.tres" id="mat_white_metal"]
+[ext_resource type="Material" path="res://environment/materials/npc_skin_light.tres" id="mat_npc_skin_light"]
+[ext_resource type="Material" path="res://environment/materials/npc_hair_dark.tres" id="mat_npc_hair_dark"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_npc_body_capsule"]
+radius = 0.32
+height = 1.62
+
+[sub_resource type="BoxMesh" id="BoxMesh_suitcase"]
+material = ExtResource("mat_accent_blue")
+size = Vector3(0.42, 0.64, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_suitcase_stripe"]
+material = ExtResource("mat_grey_metal")
+size = Vector3(0.44, 0.09, 0.26)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_handle_L"]
+material = ExtResource("mat_grey_metal")
+top_radius = 0.018
+bottom_radius = 0.018
+height = 0.42
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_wheel_L"]
+material = ExtResource("mat_npc_shoe")
+top_radius = 0.056
+bottom_radius = 0.056
+height = 0.04
+radial_segments = 10
+
+[sub_resource type="BoxMesh" id="BoxMesh_handle_bar"]
+material = ExtResource("mat_grey_metal")
+size = Vector3(0.3, 0.035, 0.035)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pelvis"]
+material = ExtResource("mat_dark_roof")
+size = Vector3(0.38, 0.26, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_torso"]
+material = ExtResource("mat_blue_grey_panel")
+size = Vector3(0.43, 0.58, 0.25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vest"]
+material = ExtResource("mat_npc_hivis_yellow")
+size = Vector3(0.47, 0.46, 0.29)
+
+[sub_resource type="BoxMesh" id="BoxMesh_reflective_stripe"]
+material = ExtResource("mat_grey_metal")
+size = Vector3(0.485, 0.07, 0.305)
+
+[sub_resource type="BoxMesh" id="BoxMesh_badge"]
+material = ExtResource("mat_white_metal")
+size = Vector3(0.09, 0.13, 0.02)
+
+[sub_resource type="BoxMesh" id="BoxMesh_backpack"]
+material = ExtResource("mat_dark_roof")
+size = Vector3(0.36, 0.48, 0.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_backpack_flap"]
+material = ExtResource("mat_blue_grey_panel")
+size = Vector3(0.3, 0.16, 0.2)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_neck"]
+material = ExtResource("mat_npc_skin_light")
+top_radius = 0.07
+bottom_radius = 0.075
+height = 0.14
+radial_segments = 9
+
+[sub_resource type="SphereMesh" id="SphereMesh_head"]
+material = ExtResource("mat_npc_skin_light")
+radius = 0.16
+height = 0.32
+radial_segments = 12
+rings = 7
+
+[sub_resource type="BoxMesh" id="BoxMesh_eye"]
+material = ExtResource("mat_dark_roof")
+size = Vector3(0.035, 0.025, 0.014)
+
+[sub_resource type="SphereMesh" id="SphereMesh_hair"]
+material = ExtResource("mat_npc_hair_dark")
+radius = 0.165
+height = 0.33
+radial_segments = 12
+rings = 7
+
+[sub_resource type="SphereMesh" id="SphereMesh_hair_bun"]
+material = ExtResource("mat_npc_hair_dark")
+radius = 0.075
+height = 0.15
+radial_segments = 9
+rings = 5
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cap_top"]
+material = ExtResource("mat_blue_grey_panel")
+top_radius = 0.17
+bottom_radius = 0.175
+height = 0.075
+radial_segments = 14
+
+[sub_resource type="BoxMesh" id="BoxMesh_cap_brim"]
+material = ExtResource("mat_blue_grey_panel")
+size = Vector3(0.23, 0.03, 0.18)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_upper_arm_L"]
+material = ExtResource("mat_blue_grey_panel")
+top_radius = 0.06
+bottom_radius = 0.052
+height = 0.34
+radial_segments = 9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_forearm_L"]
+material = ExtResource("mat_npc_skin_light")
+top_radius = 0.047
+bottom_radius = 0.04
+height = 0.3
+radial_segments = 9
+
+[sub_resource type="SphereMesh" id="SphereMesh_hand_L"]
+material = ExtResource("mat_npc_skin_light")
+radius = 0.055
+height = 0.11
+radial_segments = 8
+rings = 5
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_thigh_L"]
+material = ExtResource("mat_dark_roof")
+top_radius = 0.078
+bottom_radius = 0.06
+height = 0.42
+radial_segments = 9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_shin_L"]
+material = ExtResource("mat_dark_roof")
+top_radius = 0.056
+bottom_radius = 0.044
+height = 0.38
+radial_segments = 9
+
+[sub_resource type="BoxMesh" id="BoxMesh_shoe_L"]
+material = ExtResource("mat_npc_shoe")
+size = Vector3(0.11, 0.07, 0.27)
+
+[node name="CleaningStaffNPC" type="CharacterBody3D"]
+script = ExtResource("script_1_npc_agent")
+collision_layer = 4
+collision_mask = 2
+role = 5
+walk_speed = 1.05
+skin_color = Color(0.88, 0.66, 0.49, 1)
+hair_color = Color(0.16, 0.11, 0.08, 1)
+shirt_color = Color(0.1, 0.44, 0.47, 1)
+pants_color = Color(0.1, 0.2, 0.24, 1)
+shoe_color = Color(0.1, 0.1, 0.11, 1)
+vest_color = Color(0.82, 0.68, 0.07, 1)
+cap_color = Color(0.08, 0.32, 0.36, 1)
+luggage_color = Color(0.55, 0.16, 0.14, 1)
+height_scale = 0.97
+hair_style = 2
+cap_enabled = true
+hivis_enabled = false
+badge_enabled = false
+backpack_enabled = false
+has_luggage = false
+random_seed_value = 606
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0)
+shape = SubResource("CapsuleShape3D_npc_body_capsule")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="LuggageRoot" type="Node3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 0.990268, -0.139173, 0, 0.139173, 0.990268, 0.34, 0, 0.3)
+
+[node name="Suitcase" type="MeshInstance3D" parent="VisualRoot/LuggageRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.43, 0)
+mesh = SubResource("BoxMesh_suitcase")
+
+[node name="SuitcaseStripe" type="MeshInstance3D" parent="VisualRoot/LuggageRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
+mesh = SubResource("BoxMesh_suitcase_stripe")
+
+[node name="HandleL" type="MeshInstance3D" parent="VisualRoot/LuggageRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 0.9, 0.02)
+mesh = SubResource("CylinderMesh_handle_L")
+
+[node name="WheelL" type="MeshInstance3D" parent="VisualRoot/LuggageRoot"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.1375, 0.07, 0.03)
+mesh = SubResource("CylinderMesh_wheel_L")
+
+[node name="HandleR" type="MeshInstance3D" parent="VisualRoot/LuggageRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, 0.9, 0.02)
+mesh = SubResource("CylinderMesh_handle_L")
+
+[node name="WheelR" type="MeshInstance3D" parent="VisualRoot/LuggageRoot"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.1375, 0.07, 0.03)
+mesh = SubResource("CylinderMesh_wheel_L")
+
+[node name="HandleBar" type="MeshInstance3D" parent="VisualRoot/LuggageRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.11, 0.02)
+mesh = SubResource("BoxMesh_handle_bar")
+
+[node name="BodyRoot" type="Node3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Pelvis" type="MeshInstance3D" parent="VisualRoot/BodyRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.94, 0)
+mesh = SubResource("BoxMesh_pelvis")
+
+[node name="Torso" type="MeshInstance3D" parent="VisualRoot/BodyRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.24, 0)
+mesh = SubResource("BoxMesh_torso")
+
+[node name="Vest" type="MeshInstance3D" parent="VisualRoot/BodyRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.27, 0)
+mesh = SubResource("BoxMesh_vest")
+
+[node name="ReflectiveStripe" type="MeshInstance3D" parent="VisualRoot/BodyRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.28, 0)
+mesh = SubResource("BoxMesh_reflective_stripe")
+
+[node name="Badge" type="MeshInstance3D" parent="VisualRoot/BodyRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 1.37, -0.14)
+mesh = SubResource("BoxMesh_badge")
+
+[node name="Backpack" type="MeshInstance3D" parent="VisualRoot/BodyRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.27, 0.24)
+mesh = SubResource("BoxMesh_backpack")
+
+[node name="BackpackFlap" type="MeshInstance3D" parent="VisualRoot/BodyRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.48, 0.25)
+mesh = SubResource("BoxMesh_backpack_flap")
+
+[node name="HeadPivot" type="Node3D" parent="VisualRoot/BodyRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+
+[node name="Neck" type="MeshInstance3D" parent="VisualRoot/BodyRoot/HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+mesh = SubResource("CylinderMesh_neck")
+
+[node name="Head" type="MeshInstance3D" parent="VisualRoot/BodyRoot/HeadPivot"]
+transform = Transform3D(0.92, 0, 0, 0, 1.08, 0, 0, 0, 0.98, 0, 0.18, 0)
+mesh = SubResource("SphereMesh_head")
+
+[node name="EyeL" type="MeshInstance3D" parent="VisualRoot/BodyRoot/HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.055, 0.2, -0.152)
+mesh = SubResource("BoxMesh_eye")
+
+[node name="EyeR" type="MeshInstance3D" parent="VisualRoot/BodyRoot/HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055, 0.2, -0.152)
+mesh = SubResource("BoxMesh_eye")
+
+[node name="Hair" type="MeshInstance3D" parent="VisualRoot/BodyRoot/HeadPivot"]
+transform = Transform3D(0.98, 0, 0, 0, 0.82, 0, 0, 0, 1.02, 0, 0.205, 0.028)
+mesh = SubResource("SphereMesh_hair")
+
+[node name="HairBun" type="MeshInstance3D" parent="VisualRoot/BodyRoot/HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0.11)
+mesh = SubResource("SphereMesh_hair_bun")
+
+[node name="CapRoot" type="Node3D" parent="VisualRoot/BodyRoot/HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="CapTop" type="MeshInstance3D" parent="VisualRoot/BodyRoot/HeadPivot/CapRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+mesh = SubResource("CylinderMesh_cap_top")
+
+[node name="CapBrim" type="MeshInstance3D" parent="VisualRoot/BodyRoot/HeadPivot/CapRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, -0.2)
+mesh = SubResource("BoxMesh_cap_brim")
+
+[node name="ShoulderL" type="Node3D" parent="VisualRoot/BodyRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.27, 1.42, 0)
+
+[node name="UpperArmL" type="MeshInstance3D" parent="VisualRoot/BodyRoot/ShoulderL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.17, 0)
+mesh = SubResource("CylinderMesh_upper_arm_L")
+
+[node name="ElbowL" type="Node3D" parent="VisualRoot/BodyRoot/ShoulderL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.34, 0)
+
+[node name="ForearmL" type="MeshInstance3D" parent="VisualRoot/BodyRoot/ShoulderL/ElbowL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
+mesh = SubResource("CylinderMesh_forearm_L")
+
+[node name="HandL" type="MeshInstance3D" parent="VisualRoot/BodyRoot/ShoulderL/ElbowL"]
+transform = Transform3D(0.82, 0, 0, 0, 1.18, 0, 0, 0, 0.82, 0, -0.33, 0)
+mesh = SubResource("SphereMesh_hand_L")
+
+[node name="HipL" type="Node3D" parent="VisualRoot/BodyRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 0.92, 0)
+
+[node name="ThighL" type="MeshInstance3D" parent="VisualRoot/BodyRoot/HipL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.21, 0)
+mesh = SubResource("CylinderMesh_thigh_L")
+
+[node name="KneeL" type="Node3D" parent="VisualRoot/BodyRoot/HipL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, 0)
+
+[node name="ShinL" type="MeshInstance3D" parent="VisualRoot/BodyRoot/HipL/KneeL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19, 0)
+mesh = SubResource("CylinderMesh_shin_L")
+
+[node name="ShoeL" type="MeshInstance3D" parent="VisualRoot/BodyRoot/HipL/KneeL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, -0.055)
+mesh = SubResource("BoxMesh_shoe_L")
+
+[node name="ShoulderR" type="Node3D" parent="VisualRoot/BodyRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27, 1.42, 0)
+
+[node name="UpperArmR" type="MeshInstance3D" parent="VisualRoot/BodyRoot/ShoulderR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.17, 0)
+mesh = SubResource("CylinderMesh_upper_arm_L")
+
+[node name="ElbowR" type="Node3D" parent="VisualRoot/BodyRoot/ShoulderR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.34, 0)
+
+[node name="ForearmR" type="MeshInstance3D" parent="VisualRoot/BodyRoot/ShoulderR/ElbowR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
+mesh = SubResource("CylinderMesh_forearm_L")
+
+[node name="HandR" type="MeshInstance3D" parent="VisualRoot/BodyRoot/ShoulderR/ElbowR"]
+transform = Transform3D(0.82, 0, 0, 0, 1.18, 0, 0, 0, 0.82, 0, -0.33, 0)
+mesh = SubResource("SphereMesh_hand_L")
+
+[node name="HipR" type="Node3D" parent="VisualRoot/BodyRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.92, 0)
+
+[node name="ThighR" type="MeshInstance3D" parent="VisualRoot/BodyRoot/HipR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.21, 0)
+mesh = SubResource("CylinderMesh_thigh_L")
+
+[node name="KneeR" type="Node3D" parent="VisualRoot/BodyRoot/HipR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, 0)
+
+[node name="ShinR" type="MeshInstance3D" parent="VisualRoot/BodyRoot/HipR/KneeR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19, 0)
+mesh = SubResource("CylinderMesh_shin_L")
+
+[node name="ShoeR" type="MeshInstance3D" parent="VisualRoot/BodyRoot/HipR/KneeR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, -0.055)
+mesh = SubResource("BoxMesh_shoe_L")

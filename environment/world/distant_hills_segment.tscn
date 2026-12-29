@@ -1,0 +1,77 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Material" path="res://environment/materials/terrain_far.tres" id="mat_terrain_far"]
+[ext_resource type="Material" path="res://environment/materials/hill_rock.tres" id="mat_hill_rock"]
+[ext_resource type="Material" path="res://environment/materials/vegetation_dark.tres" id="mat_vegetation_dark"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_hill_strip"]
+material = ExtResource("mat_terrain_far")
+size = Vector3(76, 0.7, 22)
+
+[sub_resource type="SphereMesh" id="SphereMesh_hill_mass"]
+material = ExtResource("mat_terrain_far")
+radius = 1
+height = 2
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_hill_rock_mass"]
+material = ExtResource("mat_hill_rock")
+radius = 1
+height = 2
+radial_segments = 10
+rings = 5
+
+[sub_resource type="SphereMesh" id="SphereMesh_hill_scrub"]
+material = ExtResource("mat_vegetation_dark")
+radius = 0.8
+height = 1.6
+radial_segments = 8
+rings = 5
+
+[sub_resource type="MultiMesh" id="MultiMesh_hill_scrub_mm"]
+transform_format = 1
+mesh = SubResource("SphereMesh_hill_scrub")
+instance_count = 18
+buffer = PackedFloat32Array(1.25, 0, 0, -34, 0, 0.62, 0, 0.45, 0, 0, 1, 6.5, 1.150631, 0, 0.390731, -30, 0, 0.62, 0, 0.45, -0.488414, 0, 0.920505, 8.284997, 0.868323, 0, 0.71934, -26, 0, 0.62, 0, 0.45, -0.899175, 0, 0.694658, 6.040026, 0.44796, 0, 0.93358, -22, 0, 0.62, 0, 0.45, -1.166976, 0, 0.358368, 4.833534, -0.043624, 0, 0.999391, -18, 0, 0.62, 0, 0.45, -1.249239, 0, -0.034899, 7.389404, -0.528273, 0, 0.906308, -14, 0, 0.62, 0, 0.45, -1.132885, 0, -0.422618, 7.937277, -0.928931, 0, 0.669131, -10, 0, 0.62, 0, 0.45, -0.836413, 0, -0.743145, 5.240226, -1.181898, 0, 0.325568, -6, 0, 0.62, 0, 0.45, -0.40696, 0, -0.945519, 5.387353, -1.246955, 0, -0.069756, -2, 0, 0.62, 0, 0.45, 0.087196, 0, -0.997564, 8.046491, -1.113758, 0, -0.45399, 2, 0, 0.62, 0, 0.45, 0.567488, 0, -0.891007, 7.214133, -0.803485, 0, -0.766044, 6, 0, 0.62, 0, 0.45, 0.957556, 0, -0.642788, 4.769485, -0.365465, 0, -0.956305, 10, 0, 0.62, 0, 0.45, 1.195381, 0, -0.292372, 6.231802, 0.130661, 0, -0.994522, 14, 0, 0.62, 0, 0.45, 1.243152, 0, 0.104528, 8.299627, 0.606012, 0, -0.87462, 18, 0, 0.62, 0, 0.45, 1.093275, 0, 0.48481, 6.304454, 0.985013, 0, -0.615661, 22, 0, 0.62, 0, 0.45, 0.769577, 0, 0.788011, 4.750763, 1.207407, 0, -0.258819, 26, 0, 0.62, 0, 0.45, 0.323524, 0, 0.965926, 7.146305, 1.237835, 0, 0.139173, 30, 0, 0.62, 0, 0.45, -0.173966, 0, 0.990268, 8.082692, 1.071459, 0, 0.515038, 34, 0, 0.62, 0, 0.45, -0.643798, 0, 0.857167, 5.445853)
+
+[sub_resource type="SphereMesh" id="SphereMesh_hill_rocks"]
+material = ExtResource("mat_hill_rock")
+radius = 0.65
+height = 1.3
+radial_segments = 7
+rings = 4
+
+[sub_resource type="MultiMesh" id="MultiMesh_hill_rocks_mm"]
+transform_format = 1
+mesh = SubResource("SphereMesh_hill_rocks")
+instance_count = 5
+buffer = PackedFloat32Array(1.25, 0, 0, -30, 0, 0.55, 0, 0.25, 0, 0, 0.85, 8.3, 1.071459, 0, 0.437782, -18, 0, 0.55, 0, 0.25, -0.643798, 0, 0.728592, 9.3, 0.586839, 0, 0.750505, -3, 0, 0.55, 0, 0.25, -1.103684, 0, 0.399051, 8.3, -0.06542, 0, 0.848835, 12, 0, 0.55, 0, 0.25, -1.248287, 0, -0.044486, 9.3, -0.698991, 0, 0.704682, 27, 0, 0.55, 0, 0.25, -1.036297, 0, -0.475314, 8.3)
+
+[node name="DistantHillsSegment" type="Node3D"]
+
+[node name="TerrainStrip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+mesh = SubResource("BoxMesh_hill_strip")
+
+[node name="Hill0" type="MeshInstance3D" parent="."]
+transform = Transform3D(19, 0, 0, 0, 4.2, 0, 0, 0, 9, -25, 0.15, -4)
+mesh = SubResource("SphereMesh_hill_mass")
+
+[node name="Hill1" type="MeshInstance3D" parent="."]
+transform = Transform3D(20.923243, 0, -6.798374, 0, 5.8, 0, 3.09017, 0, 9.510565, -5, 0.15, -6)
+mesh = SubResource("SphereMesh_hill_mass")
+
+[node name="Hill2" type="MeshInstance3D" parent="."]
+transform = Transform3D(12.633462, 0, -11.37522, 0, 3.6, 0, 5.353045, 0, 5.945159, 16, 0.15, -3)
+mesh = SubResource("SphereMesh_hill_rock_mass")
+
+[node name="Hill3" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.623467, 0, -13.522962, 0, 4.8, 0, 8.693332, 0, 2.329371, 29, 0.15, -6)
+mesh = SubResource("SphereMesh_hill_mass")
+
+[node name="Scrub" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("MultiMesh_hill_scrub_mm")
+
+[node name="Rocks" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("MultiMesh_hill_rocks_mm")

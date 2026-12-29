@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "NPC Skin Medium"
+albedo_color = Color(0.68, 0.47, 0.33, 1)
+roughness = 0.7

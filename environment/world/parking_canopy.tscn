@@ -1,0 +1,167 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Material" path="res://environment/materials/concrete_mid.tres" id="mat_concrete_mid"]
+[ext_resource type="Material" path="res://environment/materials/grey_metal.tres" id="mat_grey_metal"]
+[ext_resource type="Material" path="res://environment/materials/concrete_dark.tres" id="mat_concrete_dark"]
+[ext_resource type="Material" path="res://environment/materials/dark_roof.tres" id="mat_dark_roof"]
+[ext_resource type="Material" path="res://environment/materials/accent_blue.tres" id="mat_accent_blue"]
+[ext_resource type="Material" path="res://environment/materials/white_metal.tres" id="mat_white_metal"]
+[ext_resource type="Material" path="res://environment/materials/solar_panel.tres" id="mat_solar_panel"]
+[ext_resource type="Material" path="res://environment/materials/lamp_lens.tres" id="mat_lamp_lens"]
+[ext_resource type="Material" path="res://environment/materials/blue_grey_panel.tres" id="mat_blue_grey_panel"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_canopy_pad"]
+material = ExtResource("mat_concrete_mid")
+size = Vector3(14, 0.18, 8.5)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_canopy_column"]
+material = ExtResource("mat_grey_metal")
+top_radius = 0.16
+bottom_radius = 0.2
+height = 3.3
+radial_segments = 12
+
+[sub_resource type="BoxMesh" id="BoxMesh_canopy_foot"]
+material = ExtResource("mat_concrete_dark")
+size = Vector3(0.65, 0.22, 0.65)
+
+[sub_resource type="BoxMesh" id="BoxMesh_canopy_roof"]
+material = ExtResource("mat_dark_roof")
+size = Vector3(13.5, 0.32, 8.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_canopy_edge"]
+material = ExtResource("mat_accent_blue")
+size = Vector3(13.7, 0.42, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_canopy_edge_2"]
+material = ExtResource("mat_white_metal")
+size = Vector3(13.7, 0.42, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_canopy_solar"]
+material = ExtResource("mat_solar_panel")
+size = Vector3(3.5, 0.1, 2.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_canopy_light"]
+material = ExtResource("mat_lamp_lens")
+size = Vector3(1.5, 0.08, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_charging_post"]
+material = ExtResource("mat_blue_grey_panel")
+size = Vector3(0.45, 1.25, 0.32)
+
+[sub_resource type="BoxMesh" id="BoxMesh_charging_lens"]
+material = ExtResource("mat_lamp_lens")
+size = Vector3(0.28, 0.18, 0.05)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_bike_rack"]
+material = ExtResource("mat_grey_metal")
+top_radius = 0.035
+bottom_radius = 0.035
+height = 0.85
+radial_segments = 8
+
+[node name="ParkingCanopy" type="Node3D"]
+
+[node name="Pad" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0)
+mesh = SubResource("BoxMesh_canopy_pad")
+
+[node name="Column0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 1.8, -3.2)
+mesh = SubResource("CylinderMesh_canopy_column")
+
+[node name="ColumnFoot0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.28, -3.2)
+mesh = SubResource("BoxMesh_canopy_foot")
+
+[node name="Column1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 1.8, -3.2)
+mesh = SubResource("CylinderMesh_canopy_column")
+
+[node name="ColumnFoot1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.28, -3.2)
+mesh = SubResource("BoxMesh_canopy_foot")
+
+[node name="Column2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 1.8, 3.2)
+mesh = SubResource("CylinderMesh_canopy_column")
+
+[node name="ColumnFoot2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.28, 3.2)
+mesh = SubResource("BoxMesh_canopy_foot")
+
+[node name="Column3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 1.8, 3.2)
+mesh = SubResource("CylinderMesh_canopy_column")
+
+[node name="ColumnFoot3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.28, 3.2)
+mesh = SubResource("BoxMesh_canopy_foot")
+
+[node name="Roof" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.55, 0)
+mesh = SubResource("BoxMesh_canopy_roof")
+
+[node name="RoofEdgeFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.42, 4.15)
+mesh = SubResource("BoxMesh_canopy_edge")
+
+[node name="RoofEdgeBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.42, -4.15)
+mesh = SubResource("BoxMesh_canopy_edge_2")
+
+[node name="SolarPanel0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.970296, 0.241922, 0, -0.241922, 0.970296, -4.2, 3.88, -1.4)
+mesh = SubResource("BoxMesh_canopy_solar")
+
+[node name="CanopyLight0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 3.34, 0)
+mesh = SubResource("BoxMesh_canopy_light")
+
+[node name="SolarPanel1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.970296, 0.241922, 0, -0.241922, 0.970296, 0, 3.88, -1.4)
+mesh = SubResource("BoxMesh_canopy_solar")
+
+[node name="CanopyLight1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.34, 0)
+mesh = SubResource("BoxMesh_canopy_light")
+
+[node name="SolarPanel2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.970296, 0.241922, 0, -0.241922, 0.970296, 4.2, 3.88, -1.4)
+mesh = SubResource("BoxMesh_canopy_solar")
+
+[node name="CanopyLight2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 3.34, 0)
+mesh = SubResource("BoxMesh_canopy_light")
+
+[node name="ChargingPost0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.78, 3.55)
+mesh = SubResource("BoxMesh_charging_post")
+
+[node name="ChargingLens0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 1.18, 3.73)
+mesh = SubResource("BoxMesh_charging_lens")
+
+[node name="ChargingPost1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.78, 3.55)
+mesh = SubResource("BoxMesh_charging_post")
+
+[node name="ChargingLens1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 1.18, 3.73)
+mesh = SubResource("BoxMesh_charging_lens")
+
+[node name="BikeRack0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 0.55, -3.85)
+mesh = SubResource("CylinderMesh_bike_rack")
+
+[node name="BikeRack1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.25, 0.55, -3.85)
+mesh = SubResource("CylinderMesh_bike_rack")
+
+[node name="BikeRack2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 0.55, -3.85)
+mesh = SubResource("CylinderMesh_bike_rack")
+
+[node name="BikeRack3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.15, 0.55, -3.85)
+mesh = SubResource("CylinderMesh_bike_rack")
