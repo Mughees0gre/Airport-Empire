@@ -1,0 +1,62 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Material" path="res://environment/materials/concrete_dark.tres" id="mat_concrete_dark"]
+[ext_resource type="Material" path="res://environment/materials/grey_metal.tres" id="mat_grey_metal"]
+[ext_resource type="Material" path="res://environment/materials/dark_roof.tres" id="mat_dark_roof"]
+[ext_resource type="Material" path="res://environment/materials/lamp_lens.tres" id="mat_lamp_lens"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pole_base"]
+material = ExtResource("mat_concrete_dark")
+top_radius = 0.32
+bottom_radius = 0.42
+height = 0.7
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pole"]
+material = ExtResource("mat_grey_metal")
+top_radius = 0.09
+bottom_radius = 0.14
+height = 6.8
+radial_segments = 10
+
+[sub_resource type="BoxMesh" id="BoxMesh_pole_arm"]
+material = ExtResource("mat_grey_metal")
+size = Vector3(2.6, 0.14, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pole_brace"]
+material = ExtResource("mat_grey_metal")
+size = Vector3(1.7, 0.1, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pole_head"]
+material = ExtResource("mat_dark_roof")
+size = Vector3(0.85, 0.18, 0.42)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pole_lens"]
+material = ExtResource("mat_lamp_lens")
+size = Vector3(0.7, 0.07, 0.32)
+
+[node name="LightPole" type="Node3D"]
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+mesh = SubResource("CylinderMesh_pole_base")
+
+[node name="Pole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9, 0)
+mesh = SubResource("CylinderMesh_pole")
+
+[node name="Arm" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 7.15, 0)
+mesh = SubResource("BoxMesh_pole_arm")
+
+[node name="ArmBrace" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.848048, -0.529919, 0, 0.529919, 0.848048, 0, 0, 0, 1, 0.7, 6.8, 0)
+mesh = SubResource("BoxMesh_pole_brace")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 7.22, 0)
+mesh = SubResource("BoxMesh_pole_head")
+
+[node name="Lens" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 7.1, 0)
+mesh = SubResource("BoxMesh_pole_lens")

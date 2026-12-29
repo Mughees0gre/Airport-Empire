@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Chainlink Panel"
+albedo_color = Color(0.62, 0.65, 0.68, 0.32)
+transparency = 1
+shading_mode = 0
+roughness = 0.6
+metallic = 0.4

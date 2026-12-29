@@ -1,0 +1,87 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Material" path="res://environment/materials/concrete_dark.tres" id="mat_concrete_dark"]
+[ext_resource type="Material" path="res://environment/materials/grey_metal.tres" id="mat_grey_metal"]
+[ext_resource type="Material" path="res://environment/materials/dark_roof.tres" id="mat_dark_roof"]
+[ext_resource type="Material" path="res://environment/materials/lamp_lens.tres" id="mat_lamp_lens"]
+[ext_resource type="Material" path="res://environment/materials/blue_grey_panel.tres" id="mat_blue_grey_panel"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_flood_base"]
+material = ExtResource("mat_concrete_dark")
+top_radius = 0.6
+bottom_radius = 0.85
+height = 0.9
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_flood_mast"]
+material = ExtResource("mat_grey_metal")
+top_radius = 0.28
+bottom_radius = 0.55
+height = 13
+radial_segments = 10
+
+[sub_resource type="BoxMesh" id="BoxMesh_crossbar"]
+material = ExtResource("mat_grey_metal")
+size = Vector3(3.4, 0.35, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_flood_head"]
+material = ExtResource("mat_dark_roof")
+size = Vector3(0.62, 0.5, 0.35)
+
+[sub_resource type="BoxMesh" id="BoxMesh_flood_lens"]
+material = ExtResource("mat_lamp_lens")
+size = Vector3(0.5, 0.38, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_flood_cab"]
+material = ExtResource("mat_blue_grey_panel")
+size = Vector3(1.1, 1.5, 0.6)
+
+[node name="FloodlightTower" type="Node3D"]
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+mesh = SubResource("CylinderMesh_flood_base")
+
+[node name="Mast" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.2, 0)
+mesh = SubResource("CylinderMesh_flood_mast")
+
+[node name="Crossbar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.9, 0)
+mesh = SubResource("BoxMesh_crossbar")
+
+[node name="LampHead0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.951057, -0.309017, 0, 0.309017, 0.951057, -1.25, 14.15, 0.1)
+mesh = SubResource("BoxMesh_flood_head")
+
+[node name="LampLens0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.951057, -0.309017, 0, 0.309017, 0.951057, -1.25, 14.22, 0.3)
+mesh = SubResource("BoxMesh_flood_lens")
+
+[node name="LampHead1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.951057, -0.309017, 0, 0.309017, 0.951057, -0.42, 14.15, 0.1)
+mesh = SubResource("BoxMesh_flood_head")
+
+[node name="LampLens1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.951057, -0.309017, 0, 0.309017, 0.951057, -0.42, 14.22, 0.3)
+mesh = SubResource("BoxMesh_flood_lens")
+
+[node name="LampHead2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.951057, -0.309017, 0, 0.309017, 0.951057, 0.42, 14.15, 0.1)
+mesh = SubResource("BoxMesh_flood_head")
+
+[node name="LampLens2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.951057, -0.309017, 0, 0.309017, 0.951057, 0.42, 14.22, 0.3)
+mesh = SubResource("BoxMesh_flood_lens")
+
+[node name="LampHead3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.951057, -0.309017, 0, 0.309017, 0.951057, 1.25, 14.15, 0.1)
+mesh = SubResource("BoxMesh_flood_head")
+
+[node name="LampLens3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.951057, -0.309017, 0, 0.309017, 0.951057, 1.25, 14.22, 0.3)
+mesh = SubResource("BoxMesh_flood_lens")
+
+[node name="ControlCabinet" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0.75, 0.5)
+mesh = SubResource("BoxMesh_flood_cab")

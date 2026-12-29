@@ -1,0 +1,213 @@
+[gd_scene load_steps=26 format=3]
+
+[ext_resource type="Material" path="res://environment/materials/asphalt.tres" id="mat_asphalt"]
+[ext_resource type="Material" path="res://environment/materials/chainlink.tres" id="mat_chainlink"]
+[ext_resource type="Material" path="res://environment/materials/grey_metal.tres" id="mat_grey_metal"]
+[ext_resource type="Material" path="res://environment/materials/dark_roof.tres" id="mat_dark_roof"]
+[ext_resource type="Material" path="res://environment/materials/accent_blue.tres" id="mat_accent_blue"]
+[ext_resource type="Material" path="res://environment/materials/marking_white.tres" id="mat_marking_white"]
+[ext_resource type="Material" path="res://environment/materials/white_metal.tres" id="mat_white_metal"]
+[ext_resource type="Material" path="res://environment/materials/beacon_red.tres" id="mat_beacon_red"]
+[ext_resource type="Material" path="res://environment/materials/lamp_lens.tres" id="mat_lamp_lens"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_gate_road"]
+material = ExtResource("mat_asphalt")
+size = Vector3(24, 0.22, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gate_side_panel"]
+material = ExtResource("mat_chainlink")
+size = Vector3(8, 2.3, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gate_side_rail"]
+material = ExtResource("mat_grey_metal")
+size = Vector3(8, 0.09, 0.09)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_gate_post"]
+material = ExtResource("mat_grey_metal")
+top_radius = 0.14
+bottom_radius = 0.14
+height = 2.9
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_end_post"]
+material = ExtResource("mat_grey_metal")
+top_radius = 0.09
+bottom_radius = 0.09
+height = 2.6
+radial_segments = 8
+
+[sub_resource type="BoxMesh" id="BoxMesh_gate_leaf"]
+material = ExtResource("mat_chainlink")
+size = Vector3(7.6, 2.1, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gate_top"]
+material = ExtResource("mat_grey_metal")
+size = Vector3(7.6, 0.12, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gate_upright"]
+material = ExtResource("mat_grey_metal")
+size = Vector3(0.1, 2.2, 0.1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_gate_wheel"]
+material = ExtResource("mat_dark_roof")
+top_radius = 0.22
+bottom_radius = 0.22
+height = 0.12
+radial_segments = 12
+
+[sub_resource type="BoxMesh" id="BoxMesh_gate_sign"]
+material = ExtResource("mat_accent_blue")
+size = Vector3(3.4, 0.8, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gate_sign_stripe"]
+material = ExtResource("mat_marking_white")
+size = Vector3(3.1, 0.18, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pivot"]
+material = ExtResource("mat_white_metal")
+size = Vector3(0.7, 1.1, 0.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_barrier_seg"]
+material = ExtResource("mat_beacon_red")
+size = Vector3(1.05, 0.16, 0.16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_barrier_seg_2"]
+material = ExtResource("mat_marking_white")
+size = Vector3(1.05, 0.16, 0.16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_control_box"]
+material = ExtResource("mat_grey_metal")
+size = Vector3(0.55, 1.15, 0.4)
+
+[sub_resource type="SphereMesh" id="SphereMesh_gate_light"]
+material = ExtResource("mat_lamp_lens")
+radius = 0.09
+height = 0.18
+radial_segments = 8
+rings = 4
+
+[node name="PerimeterGate" type="Node3D"]
+
+[node name="RoadPad" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
+mesh = SubResource("BoxMesh_gate_road")
+
+[node name="SidePanelWest" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.35, 0)
+mesh = SubResource("BoxMesh_gate_side_panel")
+
+[node name="SideRailWest" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2.52, 0)
+mesh = SubResource("BoxMesh_gate_side_rail")
+
+[node name="GatePostWest" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 1.45, 0)
+mesh = SubResource("CylinderMesh_gate_post")
+
+[node name="EndPostWest" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 1.3, 0)
+mesh = SubResource("CylinderMesh_end_post")
+
+[node name="SidePanelEast" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.35, 0)
+mesh = SubResource("BoxMesh_gate_side_panel")
+
+[node name="SideRailEast" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2.52, 0)
+mesh = SubResource("BoxMesh_gate_side_rail")
+
+[node name="GatePostEast" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 1.45, 0)
+mesh = SubResource("CylinderMesh_gate_post")
+
+[node name="EndPostEast" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 1.3, 0)
+mesh = SubResource("CylinderMesh_end_post")
+
+[node name="GatePanel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0.12)
+mesh = SubResource("BoxMesh_gate_leaf")
+
+[node name="GateTopBar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.38, 0.12)
+mesh = SubResource("BoxMesh_gate_top")
+
+[node name="GateBottomBar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0.12)
+mesh = SubResource("BoxMesh_gate_top")
+
+[node name="GateUpright0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 1.3, 0.12)
+mesh = SubResource("BoxMesh_gate_upright")
+
+[node name="GateWheel0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -2.85, 0.24, 0.12)
+mesh = SubResource("CylinderMesh_gate_wheel")
+
+[node name="GateUpright1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 1.3, 0.12)
+mesh = SubResource("BoxMesh_gate_upright")
+
+[node name="GateWheel1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.95, 0.24, 0.12)
+mesh = SubResource("CylinderMesh_gate_wheel")
+
+[node name="GateUpright2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0.12)
+mesh = SubResource("BoxMesh_gate_upright")
+
+[node name="GateWheel2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.95, 0.24, 0.12)
+mesh = SubResource("CylinderMesh_gate_wheel")
+
+[node name="GateUpright3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 1.3, 0.12)
+mesh = SubResource("BoxMesh_gate_upright")
+
+[node name="GateWheel3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 2.85, 0.24, 0.12)
+mesh = SubResource("CylinderMesh_gate_wheel")
+
+[node name="GateUpright4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 1.3, 0.12)
+mesh = SubResource("BoxMesh_gate_upright")
+
+[node name="GateSign" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0.15)
+mesh = SubResource("BoxMesh_gate_sign")
+
+[node name="GateSignStripe" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0.18)
+mesh = SubResource("BoxMesh_gate_sign_stripe")
+
+[node name="BarrierPivot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3, 0.75, -1.8)
+mesh = SubResource("BoxMesh_pivot")
+
+[node name="BarrierSeg0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75, 1.28, -1.8)
+mesh = SubResource("BoxMesh_barrier_seg")
+
+[node name="BarrierSeg1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 1.28, -1.8)
+mesh = SubResource("BoxMesh_barrier_seg_2")
+
+[node name="BarrierSeg2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.65, 1.28, -1.8)
+mesh = SubResource("BoxMesh_barrier_seg")
+
+[node name="BarrierSeg3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.28, -1.8)
+mesh = SubResource("BoxMesh_barrier_seg_2")
+
+[node name="BarrierSeg4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1.28, -1.8)
+mesh = SubResource("BoxMesh_barrier_seg")
+
+[node name="ControlBox" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0.58, -2.6)
+mesh = SubResource("BoxMesh_control_box")
+
+[node name="ControlLight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 1.28, -2.6)
+mesh = SubResource("SphereMesh_gate_light")

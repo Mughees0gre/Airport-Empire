@@ -1,0 +1,192 @@
+[gd_scene load_steps=25 format=3]
+
+[ext_resource type="Material" path="res://environment/materials/grass.tres" id="mat_grass"]
+[ext_resource type="Material" path="res://environment/materials/grass_light.tres" id="mat_grass_light"]
+[ext_resource type="Material" path="res://environment/materials/mulch.tres" id="mat_mulch"]
+[ext_resource type="Material" path="res://environment/materials/concrete_light.tres" id="mat_concrete_light"]
+[ext_resource type="Material" path="res://environment/materials/trunk.tres" id="mat_trunk"]
+[ext_resource type="Material" path="res://environment/materials/foliage.tres" id="mat_foliage"]
+[ext_resource type="Material" path="res://environment/materials/foliage_light.tres" id="mat_foliage_light"]
+[ext_resource type="Material" path="res://environment/materials/rock.tres" id="mat_rock"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_grass_base"]
+material = ExtResource("mat_grass")
+size = Vector3(36, 0.18, 24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mow_stripe"]
+material = ExtResource("mat_grass_light")
+size = Vector3(36, 0.04, 1.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mulch_bed"]
+material = ExtResource("mat_mulch")
+size = Vector3(14, 0.3, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mulch_bed_2"]
+material = ExtResource("mat_mulch")
+size = Vector3(18, 0.3, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mulch_bed_3"]
+material = ExtResource("mat_mulch")
+size = Vector3(12, 0.3, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_step_stone"]
+material = ExtResource("mat_concrete_light")
+size = Vector3(2.2, 0.18, 1.5)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_tree_trunk"]
+material = ExtResource("mat_trunk")
+top_radius = 0.16
+bottom_radius = 0.26
+height = 3.2
+radial_segments = 8
+
+[sub_resource type="MultiMesh" id="MultiMesh_tree_trunks"]
+transform_format = 1
+mesh = SubResource("CylinderMesh_tree_trunk")
+instance_count = 7
+buffer = PackedFloat32Array(1.15, 0, 0, -15, 0, 1.15, 0, 1.84, 0, 0, 1.15, -8, 0.9, 0, 0, -5, 0, 0.9, 0, 1.44, 0, 0, 0.9, -10, 1.05, 0, 0, 7, 0, 1.05, 0, 1.68, 0, 0, 1.05, -9, 0.85, 0, 0, 15, 0, 0.85, 0, 1.36, 0, 0, 0.85, -5, 1, 0, 0, -14, 0, 1, 0, 1.6, 0, 0, 1, 7, 1.2, 0, 0, 10, 0, 1.2, 0, 1.92, 0, 0, 1.2, 8, 0.8, 0, 0, 2, 0, 0.8, 0, 1.28, 0, 0, 0.8, 10)
+
+[sub_resource type="SphereMesh" id="SphereMesh_tree_canopy"]
+material = ExtResource("mat_foliage")
+radius = 1.5
+height = 3
+radial_segments = 10
+rings = 6
+
+[sub_resource type="MultiMesh" id="MultiMesh_tree_canopies"]
+transform_format = 1
+mesh = SubResource("SphereMesh_tree_canopy")
+instance_count = 14
+buffer = PackedFloat32Array(-0.56552, 0, -2.110548, -15, 0, 1.725, 0, 4.945, 2.110548, 0, -0.56552, -8, 1.057141, 0, -0.887047, -13.505, 0, 1.15, 0, 3.91, 0.887047, 0, 1.057141, -7.31, 1.40075, 0, -0.980816, -5, 0, 1.35, 0, 3.87, 0.980816, 0, 1.40075, -10, 0.694211, 0, -0.827328, -3.83, 0, 0.9, 0, 3.06, 0.827328, 0, 0.694211, -9.46, 1.308838, 0, 1.505646, 7, 0, 1.575, 0, 4.515, -1.505646, 0, 1.308838, -9, 0.890955, 0, -0.890955, 8.365, 0, 1.05, 0, 3.57, 0.890955, 0, 0.890955, -8.37, -0.417993, 0, 1.55997, 15, 0, 1.275, 0, 3.655, -1.55997, 0, -0.417993, -5, 0.924434, 0, -0.431071, 16.105, 0, 0.85, 0, 2.89, 0.431071, 0, 0.924434, -4.49, -0.264429, 0, -1.881509, -14, 0, 1.5, 0, 4.3, 1.881509, 0, -0.264429, 7, 0.982982, 0, 0.688292, -12.7, 0, 1, 0, 3.4, -0.688292, 0, 0.982982, 7.6, 0.779806, 0, 2.142499, 10, 0, 1.8, 0, 5.16, -2.142499, 0, 0.779806, 8, 1.103104, 0, 0.925614, 11.56, 0, 1.2, 0, 4.08, -0.925614, 0, 1.103104, 8.72, 1.47485, 0, 0.367721, 2, 0, 1.2, 0, 3.44, -0.367721, 0, 1.47485, 10, 0.617076, 0, 0.735403, 3.04, 0, 0.8, 0, 2.72, -0.735403, 0, 0.617076, 10.48)
+
+[sub_resource type="SphereMesh" id="SphereMesh_shrub"]
+material = ExtResource("mat_foliage_light")
+radius = 0.85
+height = 1.7
+radial_segments = 9
+rings = 5
+
+[sub_resource type="MultiMesh" id="MultiMesh_shrubs"]
+transform_format = 1
+mesh = SubResource("SphereMesh_shrub")
+instance_count = 11
+buffer = PackedFloat32Array(0.802957, 0, -0.891774, -16, 0, 0.75, 0, 0.65, 0.891774, 0, 0.802957, -9, 1.096255, 0, -0.488084, -8, 0, 0.75, 0, 0.65, 0.488084, 0, 1.096255, -9.5, 1.2, 0, 0, 0, 0, 0.75, 0, 0.65, 0, 0, 1.2, -9, 1.096255, 0, 0.488084, 8, 0, 0.75, 0, 0.65, -0.488084, 0, 1.096255, -9.5, 0.802957, 0, 0.891774, 16, 0, 0.75, 0, 0.65, -0.891774, 0, 0.802957, -9, 0.802957, 0, -0.891774, -16, 0, 0.75, 0, 0.65, 0.891774, 0, 0.802957, 9.5, 1.141268, 0, -0.37082, -6, 0, 0.75, 0, 0.65, 0.37082, 0, 1.141268, 10, 1.173777, 0, 0.249494, 4, 0, 0.75, 0, 0.65, -0.249494, 0, 1.173777, 9.5, 0.891774, 0, 0.802957, 14, 0, 0.75, 0, 0.65, -0.802957, 0, 0.891774, 10, 0.705342, 0, -0.97082, -18, 0, 0.75, 0, 0.65, 0.97082, 0, 0.705342, 0, 0.705342, 0, 0.97082, 18, 0, 0.75, 0, 0.65, -0.97082, 0, 0.705342, 2)
+
+[sub_resource type="SphereMesh" id="SphereMesh_rock"]
+material = ExtResource("mat_rock")
+radius = 0.6
+height = 1.2
+radial_segments = 7
+rings = 4
+
+[sub_resource type="MultiMesh" id="MultiMesh_rocks"]
+transform_format = 1
+mesh = SubResource("SphereMesh_rock")
+instance_count = 6
+buffer = PackedFloat32Array(-1.091801, 0, 0.109682, -17, 0, 0.55, 0, 0.3, -0.134056, 0, -0.893292, -2, -0.172078, 0, -0.88892, -9, 0, 0.55, 0, 0.3, 1.086457, 0, -0.140791, 9.8, -1.091801, 0, -0.109682, 17, 0, 0.55, 0, 0.3, 0.134056, 0, -0.893292, -9.8, 0.44741, 0, 0.822191, 6, 0, 0.55, 0, 0.3, -1.0049, 0, 0.366063, -10.5, 0.791274, 0, -0.625193, -4, 0, 0.55, 0, 0.3, 0.764124, 0, 0.647406, 9.8, -1.091801, 0, -0.109682, 17, 0, 0.55, 0, 0.3, 0.134056, 0, -0.893292, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hedge"]
+material = ExtResource("mat_foliage")
+size = Vector3(1, 1.05, 9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hedge_2"]
+material = ExtResource("mat_foliage")
+size = Vector3(1, 1.05, 7)
+
+[node name="LandscapedPlot" type="Node3D"]
+
+[node name="GrassBase" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0)
+mesh = SubResource("BoxMesh_grass_base")
+
+[node name="MowStripe0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -10.5)
+mesh = SubResource("BoxMesh_mow_stripe")
+
+[node name="MowStripe1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -7.5)
+mesh = SubResource("BoxMesh_mow_stripe")
+
+[node name="MowStripe2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -4.5)
+mesh = SubResource("BoxMesh_mow_stripe")
+
+[node name="MowStripe3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -1.5)
+mesh = SubResource("BoxMesh_mow_stripe")
+
+[node name="MowStripe4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 1.5)
+mesh = SubResource("BoxMesh_mow_stripe")
+
+[node name="MowStripe5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 4.5)
+mesh = SubResource("BoxMesh_mow_stripe")
+
+[node name="MowStripe6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 7.5)
+mesh = SubResource("BoxMesh_mow_stripe")
+
+[node name="MowStripe7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 10.5)
+mesh = SubResource("BoxMesh_mow_stripe")
+
+[node name="MulchBed0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.32, -9)
+mesh = SubResource("BoxMesh_mulch_bed")
+
+[node name="MulchBed1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.32, -9)
+mesh = SubResource("BoxMesh_mulch_bed")
+
+[node name="MulchBed2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.32, 9.5)
+mesh = SubResource("BoxMesh_mulch_bed_2")
+
+[node name="MulchBed3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.32, 9.5)
+mesh = SubResource("BoxMesh_mulch_bed_3")
+
+[node name="SteppingStone0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.997564, 0, 0.069756, 0, 1, 0, -0.069756, 0, 0.997564, -12, 0.24, -4)
+mesh = SubResource("BoxMesh_step_stone")
+
+[node name="SteppingStone1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.997564, 0, -0.069756, 0, 1, 0, 0.069756, 0, 0.997564, -7.4, 0.24, -2.5)
+mesh = SubResource("BoxMesh_step_stone")
+
+[node name="SteppingStone2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.997564, 0, 0.069756, 0, 1, 0, -0.069756, 0, 0.997564, -2.8, 0.24, -1)
+mesh = SubResource("BoxMesh_step_stone")
+
+[node name="SteppingStone3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.997564, 0, -0.069756, 0, 1, 0, 0.069756, 0, 0.997564, 1.8, 0.24, 0.5)
+mesh = SubResource("BoxMesh_step_stone")
+
+[node name="SteppingStone4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.997564, 0, 0.069756, 0, 1, 0, -0.069756, 0, 0.997564, 6.4, 0.24, 2)
+mesh = SubResource("BoxMesh_step_stone")
+
+[node name="SteppingStone5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.997564, 0, -0.069756, 0, 1, 0, 0.069756, 0, 0.997564, 11, 0.24, 3.5)
+mesh = SubResource("BoxMesh_step_stone")
+
+[node name="TreeTrunks" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("MultiMesh_tree_trunks")
+
+[node name="TreeCanopies" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("MultiMesh_tree_canopies")
+
+[node name="Shrubs" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("MultiMesh_shrubs")
+
+[node name="Rocks" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("MultiMesh_rocks")
+
+[node name="HedgeWest" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.2, 0.7, 0)
+mesh = SubResource("BoxMesh_hedge")
+
+[node name="HedgeEast" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.2, 0.7, -1)
+mesh = SubResource("BoxMesh_hedge_2")

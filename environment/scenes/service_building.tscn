@@ -1,0 +1,181 @@
+[gd_scene load_steps=27 format=3]
+
+[ext_resource type="Material" path="res://environment/materials/concrete_mid.tres" id="mat_concrete_mid"]
+[ext_resource type="Material" path="res://environment/materials/concrete_light.tres" id="mat_concrete_light"]
+[ext_resource type="Material" path="res://environment/materials/blue_grey_panel.tres" id="mat_blue_grey_panel"]
+[ext_resource type="Material" path="res://environment/materials/dark_roof.tres" id="mat_dark_roof"]
+[ext_resource type="Material" path="res://environment/materials/glass_blue.tres" id="mat_glass_blue"]
+[ext_resource type="Material" path="res://environment/materials/accent_blue.tres" id="mat_accent_blue"]
+[ext_resource type="Material" path="res://environment/materials/white_metal.tres" id="mat_white_metal"]
+[ext_resource type="Material" path="res://environment/materials/grey_metal.tres" id="mat_grey_metal"]
+[ext_resource type="Material" path="res://environment/materials/concrete_dark.tres" id="mat_concrete_dark"]
+[ext_resource type="Material" path="res://environment/materials/water_tank.tres" id="mat_water_tank"]
+[ext_resource type="Material" path="res://environment/materials/solar_panel.tres" id="mat_solar_panel"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_svc_slab"]
+material = ExtResource("mat_concrete_mid")
+size = Vector3(20, 0.35, 12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_svc_main"]
+material = ExtResource("mat_concrete_light")
+size = Vector3(18, 4.6, 9.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_svc_band"]
+material = ExtResource("mat_blue_grey_panel")
+size = Vector3(18.3, 1.2, 9.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_svc_roof"]
+material = ExtResource("mat_dark_roof")
+size = Vector3(19, 0.4, 10.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_svc_win"]
+material = ExtResource("mat_glass_blue")
+size = Vector3(2.6, 1.5, 0.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_svc_door"]
+material = ExtResource("mat_accent_blue")
+size = Vector3(2.4, 3, 0.25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_svc_canopy"]
+material = ExtResource("mat_white_metal")
+size = Vector3(4.5, 0.25, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_roller"]
+material = ExtResource("mat_grey_metal")
+size = Vector3(5, 0.85, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dock_bump"]
+material = ExtResource("mat_concrete_dark")
+size = Vector3(5.6, 0.5, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dock_canopy"]
+material = ExtResource("mat_dark_roof")
+size = Vector3(7, 0.3, 2.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hvac"]
+material = ExtResource("mat_grey_metal")
+size = Vector3(3, 1.1, 2)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_svc_vent"]
+material = ExtResource("mat_concrete_dark")
+top_radius = 0.45
+bottom_radius = 0.45
+height = 0.7
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_svc_tank"]
+material = ExtResource("mat_water_tank")
+top_radius = 1.25
+bottom_radius = 1.25
+height = 6.5
+radial_segments = 18
+
+[sub_resource type="BoxMesh" id="BoxMesh_saddle"]
+material = ExtResource("mat_concrete_dark")
+size = Vector3(0.7, 1.1, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_solar"]
+material = ExtResource("mat_solar_panel")
+size = Vector3(7, 0.12, 3.2)
+
+[node name="ServiceBuilding" type="Node3D"]
+
+[node name="Slab" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+mesh = SubResource("BoxMesh_svc_slab")
+
+[node name="MainBlock" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.65, 0)
+mesh = SubResource("BoxMesh_svc_main")
+
+[node name="CladdingBand" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9, 0)
+mesh = SubResource("BoxMesh_svc_band")
+
+[node name="RoofSlab" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.15, 0)
+mesh = SubResource("BoxMesh_svc_roof")
+
+[node name="Window0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 2.5, 4.82)
+mesh = SubResource("BoxMesh_svc_win")
+
+[node name="Window1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 2.5, 4.82)
+mesh = SubResource("BoxMesh_svc_win")
+
+[node name="Window2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 4.82)
+mesh = SubResource("BoxMesh_svc_win")
+
+[node name="Window3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 2.5, 4.82)
+mesh = SubResource("BoxMesh_svc_win")
+
+[node name="Window4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 2.5, 4.82)
+mesh = SubResource("BoxMesh_svc_win")
+
+[node name="Entrance" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 4.85)
+mesh = SubResource("BoxMesh_svc_door")
+
+[node name="Canopy" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 5.9)
+mesh = SubResource("BoxMesh_svc_canopy")
+
+[node name="RollerSeg0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -4.82)
+mesh = SubResource("BoxMesh_roller")
+
+[node name="RollerSeg1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -4.82)
+mesh = SubResource("BoxMesh_roller")
+
+[node name="RollerSeg2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, -4.82)
+mesh = SubResource("BoxMesh_roller")
+
+[node name="RollerSeg3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, -4.82)
+mesh = SubResource("BoxMesh_roller")
+
+[node name="DockBumper" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -5.3)
+mesh = SubResource("BoxMesh_dock_bump")
+
+[node name="DockCanopy" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.3, -5.8)
+mesh = SubResource("BoxMesh_dock_canopy")
+
+[node name="RoofHVAC0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 5.9, -1)
+mesh = SubResource("BoxMesh_hvac")
+
+[node name="RoofVent0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 6.6, 2)
+mesh = SubResource("CylinderMesh_svc_vent")
+
+[node name="RoofHVAC1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 5.9, -1)
+mesh = SubResource("BoxMesh_hvac")
+
+[node name="RoofVent1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 6.6, 2)
+mesh = SubResource("CylinderMesh_svc_vent")
+
+[node name="StorageTank" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 11.5, 1.75, 0)
+mesh = SubResource("CylinderMesh_svc_tank")
+
+[node name="TankSaddle0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0.55, 0)
+mesh = SubResource("BoxMesh_saddle")
+
+[node name="TankSaddle1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0.55, 0)
+mesh = SubResource("BoxMesh_saddle")
+
+[node name="SolarPanel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.951057, 0.309017, 0, -0.309017, 0.951057, 0, 5.55, 2.8)
+mesh = SubResource("BoxMesh_solar")

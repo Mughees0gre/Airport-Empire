@@ -1,0 +1,54 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Material" path="res://environment/materials/grey_metal.tres" id="mat_grey_metal"]
+[ext_resource type="Material" path="res://environment/materials/white_metal.tres" id="mat_white_metal"]
+[ext_resource type="Material" path="res://environment/materials/glass_blue.tres" id="mat_glass_blue"]
+[ext_resource type="Material" path="res://environment/materials/blue_grey_panel.tres" id="mat_blue_grey_panel"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cam_pole"]
+material = ExtResource("mat_grey_metal")
+top_radius = 0.06
+bottom_radius = 0.1
+height = 4.4
+radial_segments = 8
+
+[sub_resource type="BoxMesh" id="BoxMesh_cam_arm"]
+material = ExtResource("mat_grey_metal")
+size = Vector3(1.1, 0.1, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cam_body"]
+material = ExtResource("mat_white_metal")
+size = Vector3(0.75, 0.28, 0.3)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cam_lens"]
+material = ExtResource("mat_glass_blue")
+top_radius = 0.09
+bottom_radius = 0.11
+height = 0.18
+radial_segments = 10
+
+[sub_resource type="BoxMesh" id="BoxMesh_cam_box"]
+material = ExtResource("mat_blue_grey_panel")
+size = Vector3(0.5, 0.7, 0.3)
+
+[node name="SecurityCamera" type="Node3D"]
+
+[node name="Pole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+mesh = SubResource("CylinderMesh_cam_pole")
+
+[node name="MountArm" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 4.35, 0)
+mesh = SubResource("BoxMesh_cam_arm")
+
+[node name="CameraBody" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.990268, -0.139173, 0, 0.139173, 0.990268, 0, 0, 0, 1, 1.15, 4.25, 0)
+mesh = SubResource("BoxMesh_cam_body")
+
+[node name="CameraLens" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.990268, -0.139173, 0, 0.139173, 0.990268, 0, 0, 0, 1, 1.55, 4.18, 0)
+mesh = SubResource("CylinderMesh_cam_lens")
+
+[node name="JunctionBox" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, 0.7, 0)
+mesh = SubResource("BoxMesh_cam_box")

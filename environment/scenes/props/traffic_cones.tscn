@@ -1,0 +1,84 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Material" path="res://environment/materials/orange_cone.tres" id="mat_orange_cone"]
+[ext_resource type="Material" path="res://environment/materials/marking_white.tres" id="mat_marking_white"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_cone_base"]
+material = ExtResource("mat_orange_cone")
+size = Vector3(0.42, 0.06, 0.42)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cone"]
+material = ExtResource("mat_orange_cone")
+top_radius = 0.035
+bottom_radius = 0.17
+height = 0.58
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cone_band"]
+material = ExtResource("mat_marking_white")
+top_radius = 0.105
+bottom_radius = 0.135
+height = 0.16
+radial_segments = 12
+
+[node name="TrafficCones" type="Node3D"]
+
+[node name="ConeBase0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0.05, -0.8)
+mesh = SubResource("BoxMesh_cone_base")
+
+[node name="Cone0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0.36, -0.8)
+mesh = SubResource("CylinderMesh_cone")
+
+[node name="ConeBand0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0.38, -0.8)
+mesh = SubResource("CylinderMesh_cone_band")
+
+[node name="ConeBase1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -1.1)
+mesh = SubResource("BoxMesh_cone_base")
+
+[node name="Cone1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, -1.1)
+mesh = SubResource("CylinderMesh_cone")
+
+[node name="ConeBand1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, -1.1)
+mesh = SubResource("CylinderMesh_cone_band")
+
+[node name="ConeBase2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.05, -0.7)
+mesh = SubResource("BoxMesh_cone_base")
+
+[node name="Cone2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.36, -0.7)
+mesh = SubResource("CylinderMesh_cone")
+
+[node name="ConeBand2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.38, -0.7)
+mesh = SubResource("CylinderMesh_cone_band")
+
+[node name="ConeBase3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.05, 0.9)
+mesh = SubResource("BoxMesh_cone_base")
+
+[node name="Cone3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.36, 0.9)
+mesh = SubResource("CylinderMesh_cone")
+
+[node name="ConeBand3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.38, 0.9)
+mesh = SubResource("CylinderMesh_cone_band")
+
+[node name="ConeBase4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.05, 1)
+mesh = SubResource("BoxMesh_cone_base")
+
+[node name="Cone4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.36, 1)
+mesh = SubResource("CylinderMesh_cone")
+
+[node name="ConeBand4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.38, 1)
+mesh = SubResource("CylinderMesh_cone_band")

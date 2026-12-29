@@ -1,0 +1,68 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Material" path="res://environment/materials/dark_roof.tres" id="mat_dark_roof"]
+[ext_resource type="Material" path="res://environment/materials/marking_yellow.tres" id="mat_marking_yellow"]
+[ext_resource type="Material" path="res://environment/materials/marking_white.tres" id="mat_marking_white"]
+[ext_resource type="Material" path="res://environment/materials/grey_metal.tres" id="mat_grey_metal"]
+[ext_resource type="Material" path="res://environment/materials/concrete_dark.tres" id="mat_concrete_dark"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_sign_panel"]
+material = ExtResource("mat_dark_roof")
+size = Vector3(4.4, 1.5, 0.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sign_stripe1"]
+material = ExtResource("mat_marking_yellow")
+size = Vector3(4, 0.32, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sign_stripe2"]
+material = ExtResource("mat_marking_white")
+size = Vector3(3.2, 0.24, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sign_stripe3"]
+material = ExtResource("mat_marking_white")
+size = Vector3(2.4, 0.24, 0.05)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_sign_post"]
+material = ExtResource("mat_grey_metal")
+top_radius = 0.08
+bottom_radius = 0.08
+height = 1.1
+radial_segments = 8
+
+[sub_resource type="BoxMesh" id="BoxMesh_sign_foot"]
+material = ExtResource("mat_concrete_dark")
+size = Vector3(0.5, 0.25, 0.5)
+
+[node name="AirfieldSign" type="Node3D"]
+
+[node name="Panel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+mesh = SubResource("BoxMesh_sign_panel")
+
+[node name="FaceStripeTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.95, 0.12)
+mesh = SubResource("BoxMesh_sign_stripe1")
+
+[node name="FaceStripeMid" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 1.5, 0.12)
+mesh = SubResource("BoxMesh_sign_stripe2")
+
+[node name="FaceStripeLow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 1.08, 0.12)
+mesh = SubResource("BoxMesh_sign_stripe3")
+
+[node name="SignPost0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 0.55, 0)
+mesh = SubResource("CylinderMesh_sign_post")
+
+[node name="SignFoot0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 0.12, 0)
+mesh = SubResource("BoxMesh_sign_foot")
+
+[node name="SignPost1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 0.55, 0)
+mesh = SubResource("CylinderMesh_sign_post")
+
+[node name="SignFoot1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 0.12, 0)
+mesh = SubResource("BoxMesh_sign_foot")

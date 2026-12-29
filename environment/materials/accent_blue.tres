@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Accent Blue"
+albedo_color = Color(0.07, 0.24, 0.53, 1)
+roughness = 0.45
+metallic = 0.2

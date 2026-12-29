@@ -1,0 +1,338 @@
+[gd_scene load_steps=32 format=3]
+
+[ext_resource type="Material" path="res://environment/materials/concrete_mid.tres" id="mat_concrete_mid"]
+[ext_resource type="Material" path="res://environment/materials/concrete_light.tres" id="mat_concrete_light"]
+[ext_resource type="Material" path="res://environment/materials/dark_roof.tres" id="mat_dark_roof"]
+[ext_resource type="Material" path="res://environment/materials/glass_blue.tres" id="mat_glass_blue"]
+[ext_resource type="Material" path="res://environment/materials/blue_grey_panel.tres" id="mat_blue_grey_panel"]
+[ext_resource type="Material" path="res://environment/materials/accent_blue.tres" id="mat_accent_blue"]
+[ext_resource type="Material" path="res://environment/materials/white_metal.tres" id="mat_white_metal"]
+[ext_resource type="Material" path="res://environment/materials/grey_metal.tres" id="mat_grey_metal"]
+[ext_resource type="Material" path="res://environment/materials/concrete_dark.tres" id="mat_concrete_dark"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_plinth"]
+material = ExtResource("mat_concrete_mid")
+size = Vector3(58, 0.4, 20)
+
+[sub_resource type="BoxMesh" id="BoxMesh_main_hall"]
+material = ExtResource("mat_concrete_light")
+size = Vector3(36, 6, 12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wing"]
+material = ExtResource("mat_concrete_light")
+size = Vector3(11, 4.6, 11)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wing_roof"]
+material = ExtResource("mat_dark_roof")
+size = Vector3(12, 0.45, 12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_glass_panel"]
+material = ExtResource("mat_glass_blue")
+size = Vector3(4.1, 4.3, 0.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mullion"]
+material = ExtResource("mat_dark_roof")
+size = Vector3(0.18, 4.6, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_upper_band"]
+material = ExtResource("mat_blue_grey_panel")
+size = Vector3(36.6, 0.9, 12.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sign_band"]
+material = ExtResource("mat_accent_blue")
+size = Vector3(20, 1, 0.25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sign_stripe"]
+material = ExtResource("mat_white_metal")
+size = Vector3(19.4, 0.22, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_roof_slab"]
+material = ExtResource("mat_dark_roof")
+size = Vector3(38, 0.5, 14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_skylight"]
+material = ExtResource("mat_glass_blue")
+size = Vector3(5.5, 0.35, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_roof_plant"]
+material = ExtResource("mat_grey_metal")
+size = Vector3(3.2, 1, 2.2)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_roof_vent"]
+material = ExtResource("mat_concrete_dark")
+top_radius = 0.5
+bottom_radius = 0.5
+height = 0.5
+radial_segments = 12
+
+[sub_resource type="BoxMesh" id="BoxMesh_canopy"]
+material = ExtResource("mat_white_metal")
+size = Vector3(17, 0.35, 4.5)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_canopy_col"]
+material = ExtResource("mat_grey_metal")
+top_radius = 0.16
+bottom_radius = 0.16
+height = 4.1
+radial_segments = 10
+
+[sub_resource type="BoxMesh" id="BoxMesh_doors"]
+material = ExtResource("mat_glass_blue")
+size = Vector3(7, 3.2, 0.25)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_rotunda"]
+material = ExtResource("mat_concrete_mid")
+top_radius = 1.6
+bottom_radius = 1.6
+height = 3.4
+radial_segments = 14
+
+[sub_resource type="BoxMesh" id="BoxMesh_bridge_tunnel"]
+material = ExtResource("mat_white_metal")
+size = Vector3(2.2, 2.3, 9.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bridge_cab"]
+material = ExtResource("mat_grey_metal")
+size = Vector3(3, 2.4, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bridge_leg"]
+material = ExtResource("mat_grey_metal")
+size = Vector3(0.5, 2.2, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bridge_wheels"]
+material = ExtResource("mat_dark_roof")
+size = Vector3(1.6, 0.7, 0.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bridge_window"]
+material = ExtResource("mat_glass_blue")
+size = Vector3(2.3, 0.7, 9.6)
+
+[node name="TerminalBuilding" type="Node3D"]
+
+[node name="ApronSlab" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+mesh = SubResource("BoxMesh_plinth")
+
+[node name="MainHall" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, 0)
+mesh = SubResource("BoxMesh_main_hall")
+
+[node name="WingWest" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 2.7, 0)
+mesh = SubResource("BoxMesh_wing")
+
+[node name="WingRoofWest" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 5.2, 0)
+mesh = SubResource("BoxMesh_wing_roof")
+
+[node name="WingEast" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 2.7, 0)
+mesh = SubResource("BoxMesh_wing")
+
+[node name="WingRoofEast" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 5.2, 0)
+mesh = SubResource("BoxMesh_wing_roof")
+
+[node name="GlassPanel0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.75, 2.9, 6.08)
+mesh = SubResource("BoxMesh_glass_panel")
+
+[node name="Mullion0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 2.9, 6.12)
+mesh = SubResource("BoxMesh_mullion")
+
+[node name="GlassPanel1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.25, 2.9, 6.08)
+mesh = SubResource("BoxMesh_glass_panel")
+
+[node name="Mullion1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 2.9, 6.12)
+mesh = SubResource("BoxMesh_mullion")
+
+[node name="GlassPanel2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.75, 2.9, 6.08)
+mesh = SubResource("BoxMesh_glass_panel")
+
+[node name="Mullion2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2.9, 6.12)
+mesh = SubResource("BoxMesh_mullion")
+
+[node name="GlassPanel3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 2.9, 6.08)
+mesh = SubResource("BoxMesh_glass_panel")
+
+[node name="Mullion3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 2.9, 6.12)
+mesh = SubResource("BoxMesh_mullion")
+
+[node name="GlassPanel4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 2.9, 6.08)
+mesh = SubResource("BoxMesh_glass_panel")
+
+[node name="Mullion4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 6.12)
+mesh = SubResource("BoxMesh_mullion")
+
+[node name="GlassPanel5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.75, 2.9, 6.08)
+mesh = SubResource("BoxMesh_glass_panel")
+
+[node name="Mullion5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 2.9, 6.12)
+mesh = SubResource("BoxMesh_mullion")
+
+[node name="GlassPanel6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.25, 2.9, 6.08)
+mesh = SubResource("BoxMesh_glass_panel")
+
+[node name="Mullion6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2.9, 6.12)
+mesh = SubResource("BoxMesh_mullion")
+
+[node name="GlassPanel7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.75, 2.9, 6.08)
+mesh = SubResource("BoxMesh_glass_panel")
+
+[node name="Mullion7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 2.9, 6.12)
+mesh = SubResource("BoxMesh_mullion")
+
+[node name="MullionEdgeE" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2.9, 6.12)
+mesh = SubResource("BoxMesh_mullion")
+
+[node name="UpperBand" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.85, 0)
+mesh = SubResource("BoxMesh_upper_band")
+
+[node name="SignBand" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.85, 6.45)
+mesh = SubResource("BoxMesh_sign_band")
+
+[node name="SignStripe" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.85, 6.48)
+mesh = SubResource("BoxMesh_sign_stripe")
+
+[node name="RoofSlab" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.55, 0)
+mesh = SubResource("BoxMesh_roof_slab")
+
+[node name="Skylight0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 7.95, 0)
+mesh = SubResource("BoxMesh_skylight")
+
+[node name="Skylight1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 7.95, 0)
+mesh = SubResource("BoxMesh_skylight")
+
+[node name="Skylight2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 7.95, 0)
+mesh = SubResource("BoxMesh_skylight")
+
+[node name="Skylight3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 7.95, 0)
+mesh = SubResource("BoxMesh_skylight")
+
+[node name="RoofPlant0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 8.25, -3)
+mesh = SubResource("BoxMesh_roof_plant")
+
+[node name="RoofVent0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 8.95, -3)
+mesh = SubResource("CylinderMesh_roof_vent")
+
+[node name="RoofPlant1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 8.25, 3)
+mesh = SubResource("BoxMesh_roof_plant")
+
+[node name="RoofVent1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 8.95, 3)
+mesh = SubResource("CylinderMesh_roof_vent")
+
+[node name="RoofPlant2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 8.25, -3)
+mesh = SubResource("BoxMesh_roof_plant")
+
+[node name="RoofVent2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 8.95, -3)
+mesh = SubResource("CylinderMesh_roof_vent")
+
+[node name="RoofPlant3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 8.25, 3)
+mesh = SubResource("BoxMesh_roof_plant")
+
+[node name="RoofVent3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 8.95, 3)
+mesh = SubResource("CylinderMesh_roof_vent")
+
+[node name="EntranceCanopy" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.35, 8.2)
+mesh = SubResource("BoxMesh_canopy")
+
+[node name="CanopyColumn0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 2.05, 9.9)
+mesh = SubResource("CylinderMesh_canopy_col")
+
+[node name="CanopyColumn1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 2.05, 9.9)
+mesh = SubResource("CylinderMesh_canopy_col")
+
+[node name="CanopyColumn2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 2.05, 9.9)
+mesh = SubResource("CylinderMesh_canopy_col")
+
+[node name="CanopyColumn3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 2.05, 9.9)
+mesh = SubResource("CylinderMesh_canopy_col")
+
+[node name="EntranceDoors" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 6.15)
+mesh = SubResource("BoxMesh_doors")
+
+[node name="BridgeRotundaWest" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 3.1, 6.8)
+mesh = SubResource("CylinderMesh_rotunda")
+
+[node name="BridgeTunnelWest" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -13.778505, 3.3, 11.686402)
+mesh = SubResource("BoxMesh_bridge_tunnel")
+
+[node name="BridgeCabWest" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -15.488605, 3.2, 16.384865)
+mesh = SubResource("BoxMesh_bridge_cab")
+
+[node name="BridgeLegWest" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.599353, 1.1, 13.941664)
+mesh = SubResource("BoxMesh_bridge_leg")
+
+[node name="BridgeWheelsWest" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -14.599353, 0.35, 13.941664)
+mesh = SubResource("BoxMesh_bridge_wheels")
+
+[node name="BridgeWindowWest" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -13.778505, 3.75, 11.686402)
+mesh = SubResource("BoxMesh_bridge_window")
+
+[node name="BridgeRotundaEast" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 3.1, 6.8)
+mesh = SubResource("CylinderMesh_rotunda")
+
+[node name="BridgeTunnelEast" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, 13.778505, 3.3, 11.686402)
+mesh = SubResource("BoxMesh_bridge_tunnel")
+
+[node name="BridgeCabEast" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, 15.488605, 3.2, 16.384865)
+mesh = SubResource("BoxMesh_bridge_cab")
+
+[node name="BridgeLegEast" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.599353, 1.1, 13.941664)
+mesh = SubResource("BoxMesh_bridge_leg")
+
+[node name="BridgeWheelsEast" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, 14.599353, 0.35, 13.941664)
+mesh = SubResource("BoxMesh_bridge_wheels")
+
+[node name="BridgeWindowEast" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, 13.778505, 3.75, 11.686402)
+mesh = SubResource("BoxMesh_bridge_window")

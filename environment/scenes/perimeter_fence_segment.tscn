@@ -1,0 +1,70 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Material" path="res://environment/materials/chainlink.tres" id="mat_chainlink"]
+[ext_resource type="Material" path="res://environment/materials/grey_metal.tres" id="mat_grey_metal"]
+[ext_resource type="Material" path="res://environment/materials/gravel.tres" id="mat_gravel"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_fence_panel"]
+material = ExtResource("mat_chainlink")
+size = Vector3(24, 2.3, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_top_rail"]
+material = ExtResource("mat_grey_metal")
+size = Vector3(24, 0.09, 0.09)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mid_rail"]
+material = ExtResource("mat_grey_metal")
+size = Vector3(24, 0.07, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gravel_strip"]
+material = ExtResource("mat_gravel")
+size = Vector3(24, 0.18, 0.9)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_fence_post"]
+material = ExtResource("mat_grey_metal")
+top_radius = 0.055
+bottom_radius = 0.055
+height = 2.6
+radial_segments = 8
+
+[sub_resource type="MultiMesh" id="MultiMesh_fence_posts"]
+transform_format = 1
+mesh = SubResource("CylinderMesh_fence_post")
+instance_count = 9
+buffer = PackedFloat32Array(1, 0, 0, -12, 0, 1, 0, 1.3, 0, 0, 1, 0, 1, 0, 0, -9, 0, 1, 0, 1.3, 0, 0, 1, 0, 1, 0, 0, -6, 0, 1, 0, 1.3, 0, 0, 1, 0, 1, 0, 0, -3, 0, 1, 0, 1.3, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 1.3, 0, 0, 1, 0, 1, 0, 0, 3, 0, 1, 0, 1.3, 0, 0, 1, 0, 1, 0, 0, 6, 0, 1, 0, 1.3, 0, 0, 1, 0, 1, 0, 0, 9, 0, 1, 0, 1.3, 0, 0, 1, 0, 1, 0, 0, 12, 0, 1, 0, 1.3, 0, 0, 1, 0)
+
+[sub_resource type="SphereMesh" id="SphereMesh_post_cap"]
+material = ExtResource("mat_grey_metal")
+radius = 0.11
+height = 0.22
+radial_segments = 8
+rings = 4
+
+[node name="PerimeterFenceSegment" type="Node3D"]
+
+[node name="Panel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+mesh = SubResource("BoxMesh_fence_panel")
+
+[node name="TopRail" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.52, 0)
+mesh = SubResource("BoxMesh_top_rail")
+
+[node name="MidRail" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("BoxMesh_mid_rail")
+
+[node name="GravelStrip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0)
+mesh = SubResource("BoxMesh_gravel_strip")
+
+[node name="Posts" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("MultiMesh_fence_posts")
+
+[node name="EndCapL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 2.62, 0)
+mesh = SubResource("SphereMesh_post_cap")
+
+[node name="EndCapR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 2.62, 0)
+mesh = SubResource("SphereMesh_post_cap")

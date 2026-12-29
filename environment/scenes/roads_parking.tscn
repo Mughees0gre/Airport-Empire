@@ -1,0 +1,352 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="Material" path="res://environment/materials/asphalt.tres" id="mat_asphalt"]
+[ext_resource type="Material" path="res://environment/materials/concrete_light.tres" id="mat_concrete_light"]
+[ext_resource type="Material" path="res://environment/materials/marking_white.tres" id="mat_marking_white"]
+[ext_resource type="Material" path="res://environment/materials/marking_yellow.tres" id="mat_marking_yellow"]
+[ext_resource type="Material" path="res://environment/materials/asphalt_light.tres" id="mat_asphalt_light"]
+[ext_resource type="Material" path="res://environment/materials/grass.tres" id="mat_grass"]
+[ext_resource type="Material" path="res://environment/materials/concrete_dark.tres" id="mat_concrete_dark"]
+[ext_resource type="Material" path="res://environment/materials/foliage.tres" id="mat_foliage"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_road"]
+material = ExtResource("mat_asphalt")
+size = Vector3(60, 0.18, 7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_curb_n"]
+material = ExtResource("mat_concrete_light")
+size = Vector3(60, 0.28, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_edge_n"]
+material = ExtResource("mat_marking_white")
+size = Vector3(60, 0.03, 0.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dash"]
+material = ExtResource("mat_marking_yellow")
+size = Vector3(2.2, 0.03, 0.22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_parking_slab"]
+material = ExtResource("mat_asphalt_light")
+size = Vector3(36, 0.18, 17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bay_line"]
+material = ExtResource("mat_marking_white")
+size = Vector3(0.14, 0.03, 5.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wheel_stop"]
+material = ExtResource("mat_concrete_light")
+size = Vector3(2.2, 0.18, 0.35)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sidewalk"]
+material = ExtResource("mat_concrete_light")
+size = Vector3(60, 0.24, 2.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_verge_n"]
+material = ExtResource("mat_grass")
+size = Vector3(60, 0.12, 3.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_planter"]
+material = ExtResource("mat_concrete_dark")
+size = Vector3(6, 0.55, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_planter_green"]
+material = ExtResource("mat_foliage")
+size = Vector3(5.6, 0.45, 1.1)
+
+[node name="RoadsAndParking" type="Node3D"]
+
+[node name="AccessRoad" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 9)
+mesh = SubResource("BoxMesh_road")
+
+[node name="RoadNorthCurb" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 5.2)
+mesh = SubResource("BoxMesh_curb_n")
+
+[node name="RoadSouthCurb" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 12.8)
+mesh = SubResource("BoxMesh_curb_n")
+
+[node name="EdgeLineN" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 6.1)
+mesh = SubResource("BoxMesh_edge_n")
+
+[node name="EdgeLineS" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 11.9)
+mesh = SubResource("BoxMesh_edge_n")
+
+[node name="CentreDash0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 0.2, 9)
+mesh = SubResource("BoxMesh_dash")
+
+[node name="CentreDash1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 0.2, 9)
+mesh = SubResource("BoxMesh_dash")
+
+[node name="CentreDash2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.2, 9)
+mesh = SubResource("BoxMesh_dash")
+
+[node name="CentreDash3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 0.2, 9)
+mesh = SubResource("BoxMesh_dash")
+
+[node name="CentreDash4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.2, 9)
+mesh = SubResource("BoxMesh_dash")
+
+[node name="CentreDash5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.2, 9)
+mesh = SubResource("BoxMesh_dash")
+
+[node name="CentreDash6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 9)
+mesh = SubResource("BoxMesh_dash")
+
+[node name="CentreDash7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.2, 9)
+mesh = SubResource("BoxMesh_dash")
+
+[node name="CentreDash8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.2, 9)
+mesh = SubResource("BoxMesh_dash")
+
+[node name="CentreDash9" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0.2, 9)
+mesh = SubResource("BoxMesh_dash")
+
+[node name="CentreDash10" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.2, 9)
+mesh = SubResource("BoxMesh_dash")
+
+[node name="CentreDash11" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0.2, 9)
+mesh = SubResource("BoxMesh_dash")
+
+[node name="CentreDash12" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0.2, 9)
+mesh = SubResource("BoxMesh_dash")
+
+[node name="ParkingSlab" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, -4)
+mesh = SubResource("BoxMesh_parking_slab")
+
+[node name="BayLineN0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 0.2, -9.5)
+mesh = SubResource("BoxMesh_bay_line")
+
+[node name="BayLineS0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 0.2, 1.2)
+mesh = SubResource("BoxMesh_bay_line")
+
+[node name="WheelStopN0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.15, 0.27, -11.8)
+mesh = SubResource("BoxMesh_wheel_stop")
+
+[node name="WheelStopS0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.15, 0.27, 3.5)
+mesh = SubResource("BoxMesh_wheel_stop")
+
+[node name="BayLineN1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 0.2, -9.5)
+mesh = SubResource("BoxMesh_bay_line")
+
+[node name="BayLineS1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 0.2, 1.2)
+mesh = SubResource("BoxMesh_bay_line")
+
+[node name="WheelStopN1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.15, 0.27, -11.8)
+mesh = SubResource("BoxMesh_wheel_stop")
+
+[node name="WheelStopS1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.15, 0.27, 3.5)
+mesh = SubResource("BoxMesh_wheel_stop")
+
+[node name="BayLineN2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0.2, -9.5)
+mesh = SubResource("BoxMesh_bay_line")
+
+[node name="BayLineS2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0.2, 1.2)
+mesh = SubResource("BoxMesh_bay_line")
+
+[node name="WheelStopN2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.15, 0.27, -11.8)
+mesh = SubResource("BoxMesh_wheel_stop")
+
+[node name="WheelStopS2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.15, 0.27, 3.5)
+mesh = SubResource("BoxMesh_wheel_stop")
+
+[node name="BayLineN3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0.2, -9.5)
+mesh = SubResource("BoxMesh_bay_line")
+
+[node name="BayLineS3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0.2, 1.2)
+mesh = SubResource("BoxMesh_bay_line")
+
+[node name="WheelStopN3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.15, 0.27, -11.8)
+mesh = SubResource("BoxMesh_wheel_stop")
+
+[node name="WheelStopS3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.15, 0.27, 3.5)
+mesh = SubResource("BoxMesh_wheel_stop")
+
+[node name="BayLineN4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.2, -9.5)
+mesh = SubResource("BoxMesh_bay_line")
+
+[node name="BayLineS4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.2, 1.2)
+mesh = SubResource("BoxMesh_bay_line")
+
+[node name="WheelStopN4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.15, 0.27, -11.8)
+mesh = SubResource("BoxMesh_wheel_stop")
+
+[node name="WheelStopS4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.15, 0.27, 3.5)
+mesh = SubResource("BoxMesh_wheel_stop")
+
+[node name="BayLineN5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.2, -9.5)
+mesh = SubResource("BoxMesh_bay_line")
+
+[node name="BayLineS5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.2, 1.2)
+mesh = SubResource("BoxMesh_bay_line")
+
+[node name="WheelStopN5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.27, -11.8)
+mesh = SubResource("BoxMesh_wheel_stop")
+
+[node name="WheelStopS5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.27, 3.5)
+mesh = SubResource("BoxMesh_wheel_stop")
+
+[node name="BayLineN6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.2, -9.5)
+mesh = SubResource("BoxMesh_bay_line")
+
+[node name="BayLineS6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.2, 1.2)
+mesh = SubResource("BoxMesh_bay_line")
+
+[node name="WheelStopN6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 0.27, -11.8)
+mesh = SubResource("BoxMesh_wheel_stop")
+
+[node name="WheelStopS6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 0.27, 3.5)
+mesh = SubResource("BoxMesh_wheel_stop")
+
+[node name="BayLineN7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.2, -9.5)
+mesh = SubResource("BoxMesh_bay_line")
+
+[node name="BayLineS7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.2, 1.2)
+mesh = SubResource("BoxMesh_bay_line")
+
+[node name="WheelStopN7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.85, 0.27, -11.8)
+mesh = SubResource("BoxMesh_wheel_stop")
+
+[node name="WheelStopS7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.85, 0.27, 3.5)
+mesh = SubResource("BoxMesh_wheel_stop")
+
+[node name="BayLineN8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.2, -9.5)
+mesh = SubResource("BoxMesh_bay_line")
+
+[node name="BayLineS8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.2, 1.2)
+mesh = SubResource("BoxMesh_bay_line")
+
+[node name="WheelStopN8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.85, 0.27, -11.8)
+mesh = SubResource("BoxMesh_wheel_stop")
+
+[node name="WheelStopS8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.85, 0.27, 3.5)
+mesh = SubResource("BoxMesh_wheel_stop")
+
+[node name="BayLineN9" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0.2, -9.5)
+mesh = SubResource("BoxMesh_bay_line")
+
+[node name="BayLineS9" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0.2, 1.2)
+mesh = SubResource("BoxMesh_bay_line")
+
+[node name="WheelStopN9" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.85, 0.27, -11.8)
+mesh = SubResource("BoxMesh_wheel_stop")
+
+[node name="WheelStopS9" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.85, 0.27, 3.5)
+mesh = SubResource("BoxMesh_wheel_stop")
+
+[node name="BayLineN10" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0.2, -9.5)
+mesh = SubResource("BoxMesh_bay_line")
+
+[node name="BayLineS10" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0.2, 1.2)
+mesh = SubResource("BoxMesh_bay_line")
+
+[node name="WheelStopN10" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.85, 0.27, -11.8)
+mesh = SubResource("BoxMesh_wheel_stop")
+
+[node name="WheelStopS10" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.85, 0.27, 3.5)
+mesh = SubResource("BoxMesh_wheel_stop")
+
+[node name="BayLineN11" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0.2, -9.5)
+mesh = SubResource("BoxMesh_bay_line")
+
+[node name="BayLineS11" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0.2, 1.2)
+mesh = SubResource("BoxMesh_bay_line")
+
+[node name="WheelStopN11" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.85, 0.27, -11.8)
+mesh = SubResource("BoxMesh_wheel_stop")
+
+[node name="WheelStopS11" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.85, 0.27, 3.5)
+mesh = SubResource("BoxMesh_wheel_stop")
+
+[node name="Sidewalk" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 3.6)
+mesh = SubResource("BoxMesh_sidewalk")
+
+[node name="GrassVergeN" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -14.2)
+mesh = SubResource("BoxMesh_verge_n")
+
+[node name="GrassVergeS" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 14.8)
+mesh = SubResource("BoxMesh_verge_n")
+
+[node name="Planter0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.28, 3.6)
+mesh = SubResource("BoxMesh_planter")
+
+[node name="PlanterGreenery0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.72, 3.6)
+mesh = SubResource("BoxMesh_planter_green")
+
+[node name="Planter1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.28, 3.6)
+mesh = SubResource("BoxMesh_planter")
+
+[node name="PlanterGreenery1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.72, 3.6)
+mesh = SubResource("BoxMesh_planter_green")
