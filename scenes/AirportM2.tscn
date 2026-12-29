@@ -1,0 +1,211 @@
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/Aircraft.tscn" id="1_aircraft"]
+[ext_resource type="Script" path="res://scripts/m2/flight_manager.gd" id="2_flight_manager"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_taxiway"]
+albedo_color = Color(0.25, 0.25, 0.27, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_taxiway"]
+material = SubResource("StandardMaterial3D_taxiway")
+size = Vector3(15, 0.2, 4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stand_marker"]
+shading_mode = 0
+albedo_color = Color(0.95, 0.82, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_stand_marker"]
+material = SubResource("StandardMaterial3D_stand_marker")
+size = Vector3(4.5, 0.04, 5.5)
+
+[sub_resource type="Curve3D" id="Curve3D_landing"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 8, -45, 0, 0, 0, 0, 0, 0, 0, 0.7, -30, 0, 0, 0, 0, 0, 0, 0, 0.7, 12),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Curve3D_runway_exit_1"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0.7, 12, 0, 0, 0, 0, 0, 0, 8, 0.7, 12),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="Curve3D_taxi_in_1"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 8, 0.7, 12, 0, 0, 0, 0, 0, 0, 18, 0.7, 12),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="Curve3D_taxi_out_1"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 18, 0.7, 12, 0, 0, 0, 0, 0, 0, 0, 0.7, 12, 0, 0, 0, 0, 0, 0, 0, 0.7, -30),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Curve3D_runway_exit_2"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0.7, 12, 0, 0, 0, 0, 0, 0, -8, 0.7, 12),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="Curve3D_taxi_in_2"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -8, 0.7, 12, 0, 0, 0, 0, 0, 0, -18, 0.7, 12),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="Curve3D_taxi_out_2"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -18, 0.7, 12, 0, 0, 0, 0, 0, 0, 0, 0.7, 12, 0, 0, 0, 0, 0, 0, 0, 0.7, -30),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Curve3D_takeoff"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0.7, -30, 0, 0, 0, 0, 0, 0, 0, 0.7, 20, 0, 0, 0, 0, 0, 0, 0, 10, 50),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_vvhn3"]
+size = Vector2(100, 100)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
+albedo_color = Color(0.628125, 0.628125, 0.628125, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_runway"]
+albedo_color = Color(0.18940033, 0.1948902, 0.203125, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_runway"]
+size = Vector3(12, 0.2, 70)
+
+[sub_resource type="Environment" id="Environment_vvhn3"]
+background_mode = 1
+background_color = Color(0.53, 0.75, 0.92, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_marking"]
+shading_mode = 0
+
+[sub_resource type="BoxMesh" id="BoxMesh_marking"]
+material = SubResource("StandardMaterial3D_marking")
+size = Vector3(0.3, 0.05, 5)
+
+[node name="AirportM2" type="Node3D"]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.57357645, 0.81915206, 0, -0.81915206, 0.57357645, 0, 55, 40)
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_vvhn3")
+surface_material_override/0 = SubResource("StandardMaterial3D_ground")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8660254, 0.35355338, -0.35355338, 0, 0.70710677, 0.70710677, 0.5, -0.6123724, 0.6123724, 0, 0, 0)
+
+[node name="Runway" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+material_override = SubResource("StandardMaterial3D_runway")
+mesh = SubResource("BoxMesh_runway")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_vvhn3")
+
+[node name="Markings" type="Node3D" parent="."]
+
+[node name="RunwayMarkings5" type="MeshInstance3D" parent="Markings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, 7)
+mesh = SubResource("BoxMesh_marking")
+
+[node name="RunwayMarkings" type="MeshInstance3D" parent="Markings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, -25)
+mesh = SubResource("BoxMesh_marking")
+
+[node name="RunwayMarkings2" type="MeshInstance3D" parent="Markings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, -17)
+mesh = SubResource("BoxMesh_marking")
+
+[node name="RunwayMarkings3" type="MeshInstance3D" parent="Markings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, -9)
+mesh = SubResource("BoxMesh_marking")
+
+[node name="RunwayMarkings4" type="MeshInstance3D" parent="Markings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, -1)
+mesh = SubResource("BoxMesh_marking")
+
+[node name="RunwayMarkings6" type="MeshInstance3D" parent="Markings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, 15)
+mesh = SubResource("BoxMesh_marking")
+
+[node name="RunwayMarkings7" type="MeshInstance3D" parent="Markings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, 23)
+mesh = SubResource("BoxMesh_marking")
+
+[node name="TaxiwayGate1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0.1, 12)
+material_override = SubResource("StandardMaterial3D_taxiway")
+mesh = SubResource("BoxMesh_taxiway")
+
+[node name="TaxiwayGate2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 0.1, 12)
+material_override = SubResource("StandardMaterial3D_taxiway")
+mesh = SubResource("BoxMesh_taxiway")
+
+[node name="Stand1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.7, 12)
+
+[node name="StandMarker" type="MeshInstance3D" parent="Stand1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.52, 0)
+material_override = SubResource("StandardMaterial3D_stand_marker")
+mesh = SubResource("BoxMesh_stand_marker")
+
+[node name="Stand2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.7, 12)
+
+[node name="StandMarker" type="MeshInstance3D" parent="Stand2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.52, 0)
+material_override = SubResource("StandardMaterial3D_stand_marker")
+mesh = SubResource("BoxMesh_stand_marker")
+
+[node name="Paths" type="Node3D" parent="."]
+
+[node name="Landing" type="Path3D" parent="Paths"]
+curve = SubResource("Curve3D_landing")
+
+[node name="RunwayExit1" type="Path3D" parent="Paths"]
+curve = SubResource("Curve3D_runway_exit_1")
+
+[node name="TaxiIn1" type="Path3D" parent="Paths"]
+curve = SubResource("Curve3D_taxi_in_1")
+
+[node name="TaxiOut1" type="Path3D" parent="Paths"]
+curve = SubResource("Curve3D_taxi_out_1")
+
+[node name="RunwayExit2" type="Path3D" parent="Paths"]
+curve = SubResource("Curve3D_runway_exit_2")
+
+[node name="TaxiIn2" type="Path3D" parent="Paths"]
+curve = SubResource("Curve3D_taxi_in_2")
+
+[node name="TaxiOut2" type="Path3D" parent="Paths"]
+curve = SubResource("Curve3D_taxi_out_2")
+
+[node name="Takeoff" type="Path3D" parent="Paths"]
+curve = SubResource("Curve3D_takeoff")
+
+[node name="Flights" type="Node3D" parent="."]
+
+[node name="FlightManager" type="Node3D" parent="."]
+script = ExtResource("2_flight_manager")
+aircraft_scene = ExtResource("1_aircraft")
+paths_root = NodePath("../Paths")
+aircraft_root = NodePath("../Flights")
