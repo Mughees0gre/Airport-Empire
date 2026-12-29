@@ -24,7 +24,10 @@ const GateStateScript = preload("res://scripts/world/gate_state.gd")
 const RunwayStateScript = preload("res://scripts/world/runway_state.gd")
 
 ## Emitted after any field changed. One signal the HUD can connect to.
-signal changed
+##
+## Named `state_changed`, not `changed`: [Resource] already defines a `changed`
+## signal and hiding it is a compile error in Godot 4.8.
+signal state_changed
 ## Emitted when the economy service pushed new money figures.
 signal financials_changed(balance: int, total_income: int, total_expenses: int)
 ## Emitted when the flight side reported new activity.
@@ -86,7 +89,7 @@ func set_financials(p_balance: int, p_total_income: int, p_total_expenses: int) 
 	total_income = p_total_income
 	total_expenses = p_total_expenses
 	financials_changed.emit(balance, total_income, total_expenses)
-	changed.emit()
+	state_changed.emit()
 	return true
 
 
@@ -118,7 +121,7 @@ func set_flight_activity(p_active_flights: int, p_passenger_count: int = -1) -> 
 	active_flights = p_active_flights
 	passenger_count = passengers
 	flights_changed.emit(active_flights, passenger_count)
-	changed.emit()
+	state_changed.emit()
 	return true
 
 
@@ -133,7 +136,7 @@ func set_gates(list: Array) -> bool:
 	gates = list.duplicate()
 	for index in gates.size():
 		gates[index].gate_index = index
-	changed.emit()
+	state_changed.emit()
 	return true
 
 
@@ -145,7 +148,7 @@ func set_runways(list: Array) -> bool:
 	runways = list.duplicate()
 	for index in runways.size():
 		runways[index].runway_index = index
-	changed.emit()
+	state_changed.emit()
 	return true
 
 
@@ -162,7 +165,7 @@ func set_gate_status(
 	gate.flight_id = flight_id
 	gate.aircraft_type = aircraft_type
 	gate_changed.emit(gate_index, status)
-	changed.emit()
+	state_changed.emit()
 	return true
 
 
@@ -178,7 +181,7 @@ func set_runway_status(
 	runway.status = status
 	runway.active_flight_id = active_flight_id
 	runway_changed.emit(runway_index, status)
-	changed.emit()
+	state_changed.emit()
 	return true
 
 
@@ -270,7 +273,7 @@ func set_land(owned: Array, locked: Array, p_expansion_level: int = -1) -> bool:
 	land_changed.emit(_owned_land.duplicate(), _locked_land.duplicate(), expansion_level)
 	if level_changed:
 		expansion_level_changed.emit(expansion_level)
-	changed.emit()
+	state_changed.emit()
 	return true
 
 
@@ -310,7 +313,7 @@ func set_expansion_level(p_level: int) -> bool:
 		return true
 	expansion_level = p_level
 	expansion_level_changed.emit(expansion_level)
-	changed.emit()
+	state_changed.emit()
 	return true
 
 

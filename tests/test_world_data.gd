@@ -9,6 +9,13 @@ extends SceneTree
 ## [/codeblock]
 ## Exit code 0 means every check passed; 1 means at least one failed.
 ##
+## [b]Load errors fail the run.[/b] Before any case runs, every script this
+## suite depends on is checked: a script that did not load, that is not a
+## [Script], or that cannot be instantiated (which is what a compile error looks
+## like from the outside) is recorded as a failure, so a broken script can never
+## print PASS. The run also fails when the sample world does not build or when
+## fewer cases ran than expected.
+##
 ## The suite uses the public API only and takes its expected values from the
 ## sample layout, never from magic numbers where the data can answer.
 
@@ -20,10 +27,14 @@ const LayoutScript = preload("res://data/world/airport_layout.gd")
 const RunwayStateScript = preload("res://scripts/world/runway_state.gd")
 const SampleAirportScript = preload("res://scripts/world/sample_airport.gd")
 
+## Number of cases [_init] registers. A short run is a failure.
+const EXPECTED_CASES: int = 20
+
 var _checks: int = 0
 var _failures: int = 0
 var _cases: int = 0
 var _current_case: String = ""
+var _scripts_ok: bool = true
 
 var _purchase_events: Array = []
 var _rejection_events: Array = []
@@ -35,6 +46,11 @@ func _init() -> void:
 	print("World data headless tests")
 	print("Engine: Godot %s" % Engine.get_version_info()["string"])
 	print("")
+
+	_preflight()
+	_check_equal(
+		_sample_world_built(), true, "the sample world builds before any case runs"
+	)
 
 	_run_case("sample data parses", _case_sample_data_parses)
 	_run_case("airport placeholder values", _case_airport_placeholder_values)
@@ -58,7 +74,7 @@ func _init() -> void:
 	_run_case("summary counters", _case_summary_counters)
 
 	_report()
-	quit(0 if _failures == 0 else 1)
+	quit(_exit_code())
 
 
 # --- Cases -------------------------------------------------------------------
@@ -660,13 +676,71 @@ func _check_equal(actual: Variant, expected: Variant, message: String) -> void:
 
 
 func _report() -> void:
+	_check_equal(_cases, EXPECTED_CASES, "every registered case ran")
+	_check(_checks > 0, "the suite ran at least one check")
 	print("")
 	print("----------------------------------------")
 	if _failures == 0:
+		print("RESULT: PASS - %d checks across %d cases." % [_checks, _cases])
 		print("PASS: %d checks across %d cases." % [_checks, _cases])
 	else:
 		var summary: String = "FAIL: %d of %d checks failed across %d cases." % [
 			_failures, _checks, _cases
 		]
+		print("RESULT: FAIL")
 		print(summary)
 		printerr(summary)
+
+
+## Exit code for the process: 0 only when something actually ran and nothing
+## failed.
+func _exit_code() -> int:
+	if _failures > 0 or _checks == 0 or _cases != EXPECTED_CASES:
+		return 1
+	return 0
+
+
+# --- Preflight ---------------------------------------------------------------
+
+
+## Records a failure for every script the suite needs but cannot use.
+func _preflight() -> void:
+	_current_case = "preflight"
+	_check_script("airport_state.gd", AirportStateScript)
+	_check_script("gate_state.gd", GateStateScript)
+	_check_script("land_parcel.gd", LandParcelScript)
+	_check_script("land_registry.gd", LandRegistryScript)
+	_check_script("runway_state.gd", RunwayStateScript)
+	_check_script("sample_airport.gd", SampleAirportScript)
+	_check_script("data/world/airport_layout.gd", LayoutScript)
+
+
+func _check_script(label: String, p_script: Variant) -> void:
+	_checks += 1
+	if p_script == null:
+		_failures += 1
+		_scripts_ok = false
+		printerr("FAIL [preflight] %s did not load" % label)
+		return
+	if not (p_script is Script):
+		_failures += 1
+		_scripts_ok = false
+		printerr("FAIL [preflight] %s is not a script" % label)
+		return
+	if not (p_script as Script).can_instantiate():
+		_failures += 1
+		_scripts_ok = false
+		printerr("FAIL [preflight] %s cannot be instantiated (compile error?)" % label)
+
+
+## Builds the sample world once for the preflight, only when every script
+## loaded; returns `false` when the world came back unusable.
+func _sample_world_built() -> bool:
+	if not _scripts_ok:
+		return false
+	var world: Variant = SampleAirportScript.build_world(true)
+	if world == null:
+		return false
+	if world.state == null or world.registry == null:
+		return false
+	return world.state.is_valid() and world.registry.parcel_count() > 0

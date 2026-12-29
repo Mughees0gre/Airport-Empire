@@ -111,7 +111,7 @@ emits nothing. Negative money, negative counters, an expansion level below 1, an
 unknown gate index, an unknown status code and a non-`GateState` element are all
 refused.
 
-Signals: `changed`, `financials_changed(balance, total_income, total_expenses)`,
+Signals: `state_changed`, `financials_changed(balance, total_income, total_expenses)`,
 `flights_changed(active_flights, passenger_count)`,
 `land_changed(owned, locked, expansion_level)`,
 `expansion_level_changed(level)`, `gate_changed(index, status)`,
@@ -303,7 +303,7 @@ nothing here was changed to suit it.**
 
 ```gdscript
 var world := SampleAirport.build_world()
-world.state.changed.connect(_refresh_hud)                 # one signal is enough
+world.state.state_changed.connect(_refresh_hud)          # one signal is enough
 world.registry.parcel_purchased.connect(_on_bought)
 world.registry.purchase_rejected.connect(_on_purchase_refused)
 
@@ -375,6 +375,12 @@ no overlaps) and expansion-level tracking.
 ```bash
 godot --headless --path . --script tests/test_world_data.gd   # exit 0 / 1
 ```
+
+The suite fails the run — and exits non-zero — when a script it depends on did
+not load, is not a `Script`, or cannot be instantiated (what a compile error
+looks like from outside), when the sample world does not build, when fewer cases
+ran than registered, or when nothing ran at all. A broken script can therefore
+never print `RESULT: PASS`.
 
 **Execution status:** written and statically checked (`gdparse`/`gdlint` clean),
 with the expected numbers cross-checked against a model of the registry rules,

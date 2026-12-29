@@ -41,6 +41,11 @@ func is_free() -> bool:
 	return status == Status.FREE
 
 
+## True when the gate is not built or not bought yet.
+func is_locked() -> bool:
+	return status == Status.LOCKED
+
+
 ## True when the gate can physically take an aircraft.
 func is_usable() -> bool:
 	return status != Status.LOCKED and status != Status.MAINTENANCE
