@@ -21,6 +21,8 @@ const SampleAirportScript = preload("res://scripts/world/sample_airport.gd")
 
 func _init() -> void:
 	print("=== Airport Empire - world data demo ===")
+	print("NOTE: every balance, income, expense and parcel price below is a")
+	print("      PLACEHOLDER. No economy service exists yet.")
 	print("")
 
 	var world = SampleAirportScript.build_world()

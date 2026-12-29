@@ -5,6 +5,10 @@ class_name SampleAirport
 ## backend exists: an [AirportState] full of sample values, a [LandRegistry]
 ## full of sample parcels, and an [AirportWorld] that keeps the two in step.
 ##
+## [b]Every money figure is a placeholder.[/b] Balance, income, expenses and
+## all parcel prices are invented sample values for the interface layer to lay
+## out against; the economy service owns the real numbers when it exists.
+##
 ## The numbers come from `data/world/airport_layout.gd`; this class only turns
 ## that data into objects. Unknown status or enum names are reported by
 ## [method parse_problems] instead of being silently guessed, so bad data is a

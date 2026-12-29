@@ -16,13 +16,21 @@ extends RefCounted
 ## east and north of the core; no two footprints overlap.
 ##
 ## Coordinates are placeholders for the visual world and prices follow the
-## visual reference (5,000 / 7,500 / 10,000 / 12,000), all still to be balanced.
+## visual reference (5,000 / 7,500 / 10,000 / 12,000), all still to be balanced.##
+## [b]PLACEHOLDER VALUES.[/b] Every money figure in this file - the balance, the
+## income and expense totals, and every parcel price - is an invented number for
+## the first balancing pass. The economy service is a later stage and will own
+## the real values; nothing here is a design decision.
+
 ##
 ## Everything here is a sample. Freebuff's flight simulation and the future
 ## economy service own the real numbers; replacing this file must not require a
 ## code change anywhere else.
 
 
+##
+## `balance`, `total_income` and `total_expenses` are PLACEHOLDER values chosen
+## to look plausible on screen; they are not a balance sheet.
 ## Identity and headline numbers for the HUD.
 static func airport() -> Dictionary:
 	return {
@@ -98,6 +106,10 @@ static func landmarks() -> Array[Dictionary]:
 ## `ownership` is `owned`, `available` or `locked`; `development` is one of the
 ## [enum LandParcel.DevelopmentType] names. Neighbour links must be listed on
 ## both sides — [method LandRegistry.validate_data] enforces that.
+##
+## Every `price` is a PLACEHOLDER: 5,000 / 7,500 / 10,000 / 12,000 follow the
+## visual reference, and the 15,000 runway strip and 3,200 fuel depot are made
+## up to give the demo a range of prices. None of them has been balanced.
 static func parcels() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 

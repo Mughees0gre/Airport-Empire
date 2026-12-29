@@ -101,7 +101,7 @@ A `Resource` holding the last known values. **It is a mirror, not an authority:*
 each number is written by the system that owns it, and the state never does
 arithmetic on money.
 
-| Field | Type | Written by | Sample |
+| Field | Type | Written by | Sample (all placeholders) |
 |---|---|---|---|
 | `airport_id` | `StringName` | world setup | `apt_main` |
 | `airport_name` | `String` | world setup | `International Airport` |
@@ -477,6 +477,10 @@ must reconcile.
 ---
 
 ## 9. Data file format
+
+> **Every price and every money total in the sample data is a placeholder.**
+> Nothing here is a balance decision: the economy service is a later stage
+> and will own the real numbers. Do not build UI text around these values.
 
 `data/world/airport_layout.gd` is plain data with static functions:
 `airport()`, `gates()`, `runways()`, `parcels()`. A parcel entry:
