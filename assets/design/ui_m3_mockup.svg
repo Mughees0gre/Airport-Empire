@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-labelledby="title desc">
+<title id="title">Airport Empire M3 economy UI mockup</title>
+<desc id="desc">Landscape 1280 by 720 mockup. One shared runway free in the centre. Gate 1 east at plus 18, 12 on the right occupied by NV042 in turnaround. Gate 2 west at minus 18, 12 on the left locked until purchased. Balance is 1150 dollars. Session income 540, expenses minus 100, opening balance 710. The Gate 2 unlock confirmation costs a placeholder 800 dollars, leaving 350 dollars. All amounts are illustrative placeholders.</desc>
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#87BFEB"/>
+    <stop offset="1" stop-color="#C9E6FA"/>
+  </linearGradient>
+  <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#A8A8A8"/>
+    <stop offset="1" stop-color="#9A9A9A"/>
+  </linearGradient>
+</defs>
+<style>
+  .sans { font-family: Arial, Helvetica, "Noto Sans", sans-serif; }
+</style>
+
+<!-- ============ 3D AIRPORT FIELD (behind UI) ============ -->
+<rect x="0" y="0" width="1280" height="720" fill="#87BFEB"/>
+<polygon points="0,252 1280,252 1280,720 0,720" fill="#A0A0A0"/>
+<polygon points="0,252 430,252 390,360 0,390" fill="#9E9E9E" opacity="0.55"/>
+<polygon points="850,252 1280,252 1280,410 900,360" fill="#9E9E9E" opacity="0.45"/>
+<polygon points="360,600 560,600 540,720 340,720" fill="#969696" opacity="0.5"/>
+<polygon points="740,610 920,600 950,720 760,720" fill="#969696" opacity="0.45"/>
+
+<!-- shared runway: X[-6,6], Z[-35,35]; far -Z at top, near +Z at bottom -->
+<polygon points="565,252 715,252 815,720 465,720" fill="#303234"/>
+<line x1="578" y1="252" x2="482" y2="720" stroke="#FFFFFF" stroke-width="3" opacity="0.75"/>
+<line x1="702" y1="252" x2="798" y2="720" stroke="#FFFFFF" stroke-width="3" opacity="0.75"/>
+<polygon points="588,266 692,266 692,276 588,276" fill="#FFFFFF"/>
+<polygon points="607,282 673,282 673,290 607,290" fill="#FFFFFF"/>
+<polygon points="630,306 650,306 654,340 626,340" fill="#FFFFFF"/>
+<polygon points="628,366 652,366 657,408 623,408" fill="#FFFFFF"/>
+<polygon points="625,440 655,440 662,492 618,492" fill="#FFFFFF"/>
+<polygon points="622,530 658,530 668,592 612,592" fill="#FFFFFF"/>
+<polygon points="618,630 662,630 675,700 605,700" fill="#FFFFFF"/>
+
+<!-- taxiways at Z=12, both sides -->
+<polygon points="364,506 522,506 512,554 364,554" fill="#404045"/>
+<polygon points="758,506 916,506 916,554 768,554" fill="#404045"/>
+<line x1="380" y1="530" x2="500" y2="530" stroke="#F2D133" stroke-width="4" stroke-dasharray="18 14"/>
+<line x1="780" y1="530" x2="900" y2="530" stroke="#F2D133" stroke-width="4" stroke-dasharray="18 14"/>
+
+<!-- low terminal blocks behind pads (scenery only) -->
+<g>
+  <rect x="376" y="440" width="118" height="36" rx="4" fill="#E8E4DA"/>
+  <rect x="376" y="440" width="118" height="11" rx="4" fill="#223443"/>
+  <rect x="388" y="459" width="14" height="9" fill="#223443"/><rect x="408" y="459" width="14" height="9" fill="#223443"/>
+  <rect x="428" y="459" width="14" height="9" fill="#223443"/><rect x="448" y="459" width="14" height="9" fill="#223443"/>
+  <rect x="468" y="459" width="14" height="9" fill="#223443"/>
+  <rect x="786" y="440" width="118" height="36" rx="4" fill="#E8E4DA"/>
+  <rect x="786" y="440" width="118" height="11" rx="4" fill="#223443"/>
+  <rect x="798" y="459" width="14" height="9" fill="#223443"/><rect x="818" y="459" width="14" height="9" fill="#223443"/>
+  <rect x="838" y="459" width="14" height="9" fill="#223443"/><rect x="858" y="459" width="14" height="9" fill="#223443"/>
+  <rect x="878" y="459" width="14" height="9" fill="#223443"/>
+</g>
+
+<!-- Gate 2 WEST pad LOCKED (grey, pre-unlock progression state) -->
+<polygon points="368,492 478,492 492,574 356,574" fill="#7E8F9E" stroke="#5D6E7E" stroke-width="3"/>
+<polygon points="380,504 466,504 478,562 368,562" fill="none" stroke="#E3EBF2" stroke-width="3" stroke-dasharray="12 8"/>
+<g>
+  <path d="M414 530 L414 521 A10 10 0 0 1 434 521 L434 530" fill="none" stroke="#16232E" stroke-width="5"/>
+  <rect x="406" y="528" width="36" height="27" rx="5" fill="#16232E"/>
+  <circle cx="424" cy="539" r="4.5" fill="#F4F8FB"/>
+  <rect x="421" y="539" width="6" height="9" fill="#F4F8FB"/>
+</g>
+<!-- Gate 1 EAST pad OCCUPIED -->
+<polygon points="802,492 912,492 924,574 788,574" fill="#F2D133" stroke="#C9AD28" stroke-width="3"/>
+<polygon points="814,504 900,504 912,562 800,562" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+
+<!-- NV042 parked at Gate 1 EAST in TURNAROUND, nose west, blue NV livery -->
+<g>
+  <polygon points="788,533 826,520 884,520 904,533 884,546 826,546" fill="#E6E6EB" stroke="#38414A" stroke-width="2"/>
+  <polygon points="788,533 810,524 810,542" fill="#2D9CDB"/>
+  <polygon points="838,532 848,498 860,498 854,532" fill="#E6E6EB" stroke="#38414A" stroke-width="2"/>
+  <polygon points="838,534 848,568 860,568 854,534" fill="#E6E6EB" stroke="#38414A" stroke-width="2"/>
+  <rect x="880" y="530" width="18" height="6" rx="3" fill="#2D9CDB"/>
+  <rect x="814" y="527" width="10" height="12" fill="#223443"/>
+</g>
+<!-- turnaround progress bar under Gate 1 aircraft -->
+<rect x="792" y="580" width="110" height="9" rx="4" fill="#16232E"/>
+<rect x="792" y="580" width="66" height="9" rx="4" fill="#F2A93B"/>
+
+<!-- direction annotations -->
+<g class="sans">
+  <rect x="492" y="96" width="296" height="32" rx="9" fill="#16232E" opacity="0.92"/>
+  <text x="640" y="117" text-anchor="middle" font-size="13" font-weight="bold" fill="#F4F8FB">LANDING APPROACH FROM −Z</text>
+  <path d="M640 138 L640 232" stroke="#FFFFFF" stroke-width="4" stroke-dasharray="10 8"/>
+  <polygon points="628,228 652,228 640,248" fill="#FFFFFF"/>
+</g>
+
+<!-- world gate labels -->
+<g class="sans">
+  <text x="804" y="566" font-size="18" font-weight="bold" fill="#FFFFFF">1</text>
+  <rect x="365" y="596" width="216" height="36" rx="9" fill="#16232E" stroke="#8A9BA8" stroke-width="2"/>
+  <text x="381" y="619" font-size="13" font-weight="bold" fill="#F4F8FB">GATE 2 · WEST — LOCKED</text>
+  <rect x="705" y="594" width="206" height="42" rx="9" fill="#16232E" stroke="#F2A93B" stroke-width="2"/>
+  <circle cx="721" cy="615" r="6" fill="#F2A93B"/>
+  <text x="733" y="612" font-size="13" font-weight="bold" fill="#F4F8FB">GATE 1 · EAST — NV042</text>
+  <text x="733" y="629" font-size="11" font-weight="bold" fill="#F2C063">TURNAROUND · RUNWAY FREE</text>
+</g>
+
+<!-- dim centre field behind modal -->
+<rect x="364" y="88" width="552" height="380" fill="#0B141D" opacity="0.38"/>
+
+<!-- ============ TOP BAR ============ -->
+<g class="sans">
+  <rect x="16" y="12" width="1248" height="64" rx="14" fill="#16232E" stroke="#3D5A73" stroke-width="1.5"/>
+  <polygon points="44,34 62,44 44,54 50,44" fill="#F4F8FB"/>
+  <polygon points="52,44 68,44 62,52 54,52" fill="#D91A1A"/>
+  <text x="78" y="42" font-size="20" font-weight="bold" fill="#F4F8FB" letter-spacing="1">AIRPORT EMPIRE</text>
+  <text x="78" y="63" font-size="11" fill="#A9BFD1">M3 ECONOMY · 2 GATES · 1 SHARED RUNWAY</text>
+
+  <rect x="410" y="24" width="380" height="40" rx="20" fill="#1E4D38" stroke="#2FBF71" stroke-width="1.5"/>
+  <circle cx="436" cy="44" r="7" fill="#2FBF71"/>
+  <text x="452" y="50" font-size="16" font-weight="bold" fill="#F4F8FB">RUNWAY · FREE — NO HOLD</text>
+
+  <rect x="820" y="20" width="200" height="48" rx="24" fill="#FFC94D"/>
+  <circle cx="846" cy="44" r="12" fill="none" stroke="#16232E" stroke-width="2.5"/>
+  <text x="846" y="50" text-anchor="middle" font-size="13" font-weight="bold" fill="#16232E">$</text>
+  <text x="934" y="52" text-anchor="middle" font-size="22" font-weight="bold" fill="#16232E">$1,150</text>
+
+  <rect x="1040" y="20" width="52" height="48" rx="10" fill="#223443" stroke="#3D5A73"/>
+  <rect x="1058" y="34" width="6" height="20" fill="#F4F8FB"/><rect x="1068" y="34" width="6" height="20" fill="#F4F8FB"/>
+  <rect x="1108" y="20" width="52" height="48" rx="10" fill="#223443" stroke="#3D5A73"/>
+  <path d="M1134 31 L1134 38 M1134 50 L1134 57 M1121 44 L1128 44 M1140 44 L1147 44" stroke="#F4F8FB" stroke-width="3"/>
+  <circle cx="1134" cy="44" r="6" fill="none" stroke="#F4F8FB" stroke-width="3"/>
+  <circle cx="1134" cy="44" r="2.5" fill="#F4F8FB"/>
+  <rect x="1176" y="20" width="52" height="48" rx="10" fill="#223443" stroke="#3D5A73"/>
+  <text x="1202" y="52" text-anchor="middle" font-size="20" font-weight="bold" fill="#F4F8FB">?</text>
+</g>
+
+<!-- ============ LEFT PANEL: FINANCE + HISTORY ============ -->
+<g class="sans">
+  <rect x="16" y="88" width="348" height="552" rx="14" fill="#16232E" opacity="0.97" stroke="#3D5A73" stroke-width="1.5"/>
+  <text x="32" y="124" font-size="20" font-weight="bold" fill="#F4F8FB">FINANCE</text>
+  <rect x="272" y="102" width="76" height="26" rx="13" fill="#223443" stroke="#3D5A73"/>
+  <text x="310" y="120" text-anchor="middle" font-size="12" font-weight="bold" fill="#A9BFD1">SESSION</text>
+
+  <text x="32" y="156" font-size="12" font-weight="bold" fill="#A9BFD1" letter-spacing="1">BALANCE</text>
+  <text x="32" y="192" font-size="34" font-weight="bold" fill="#FFC94D">$1,150</text>
+  <text x="188" y="192" font-size="13" font-weight="bold" fill="#2FBF71">▲ +$180 last flight</text>
+
+  <rect x="32" y="206" width="152" height="52" rx="10" fill="#1B2A38" stroke="#3D5A73"/>
+  <text x="44" y="226" font-size="11" fill="#A9BFD1">SESSION INCOME</text>
+  <text x="44" y="248" font-size="20" font-weight="bold" fill="#2FBF71">+$540</text>
+  <rect x="196" y="206" width="152" height="52" rx="10" fill="#1B2A38" stroke="#3D5A73"/>
+  <text x="208" y="226" font-size="11" fill="#A9BFD1">SESSION EXPENSES</text>
+  <text x="208" y="248" font-size="20" font-weight="bold" fill="#FF8A8A">−$100</text>
+  <text x="32" y="284" font-size="13" fill="#A9BFD1">Flights completed: 3</text>
+  <text x="348" y="284" text-anchor="end" font-size="13" fill="#A9BFD1">At Gate 1: NV042</text>
+
+  <text x="32" y="312" font-size="12" font-weight="bold" fill="#A9BFD1" letter-spacing="1">GATE 2 UNLOCK PROGRESS</text>
+  <rect x="32" y="322" width="316" height="14" rx="7" fill="#223443"/>
+  <rect x="32" y="322" width="316" height="14" rx="7" fill="#FFC94D"/>
+  <text x="32" y="354" font-size="13" font-weight="bold" fill="#2FBF71">$1,150 / $800 · AFFORDABLE ✓</text>
+
+  <line x1="32" y1="368" x2="348" y2="368" stroke="#3D5A73" stroke-width="1.5"/>
+  <text x="32" y="394" font-size="18" font-weight="bold" fill="#F4F8FB">TRANSACTION HISTORY</text>
+  <g font-size="13">
+    <text x="32" y="420" fill="#F4F8FB">NV042 · turnaround fee</text>
+    <text x="348" y="420" text-anchor="end" font-weight="bold" fill="#FF8A8A">−$25</text>
+    <line x1="32" y1="428" x2="348" y2="428" stroke="#223443"/>
+    <text x="32" y="447" fill="#F4F8FB">SK318 · flight completed</text>
+    <text x="348" y="447" text-anchor="end" font-weight="bold" fill="#2FBF71">+$180</text>
+    <line x1="32" y1="455" x2="348" y2="455" stroke="#223443"/>
+    <text x="32" y="474" fill="#F4F8FB">SK318 · turnaround fee</text>
+    <text x="348" y="474" text-anchor="end" font-weight="bold" fill="#FF8A8A">−$25</text>
+    <line x1="32" y1="482" x2="348" y2="482" stroke="#223443"/>
+    <text x="32" y="501" fill="#F4F8FB">TL204 · flight completed</text>
+    <text x="348" y="501" text-anchor="end" font-weight="bold" fill="#2FBF71">+$160</text>
+    <line x1="32" y1="509" x2="348" y2="509" stroke="#223443"/>
+    <text x="32" y="528" fill="#F4F8FB">TL204 · turnaround fee</text>
+    <text x="348" y="528" text-anchor="end" font-weight="bold" fill="#FF8A8A">−$25</text>
+    <line x1="32" y1="536" x2="348" y2="536" stroke="#223443"/>
+    <text x="32" y="555" fill="#F4F8FB">OR771 · flight completed</text>
+    <text x="348" y="555" text-anchor="end" font-weight="bold" fill="#2FBF71">+$200</text>
+    <line x1="32" y1="563" x2="348" y2="563" stroke="#223443"/>
+    <text x="32" y="582" fill="#F4F8FB">OR771 · turnaround fee</text>
+    <text x="348" y="582" text-anchor="end" font-weight="bold" fill="#FF8A8A">−$25</text>
+    <line x1="32" y1="590" x2="348" y2="590" stroke="#223443"/>
+    <text x="32" y="609" fill="#A9BFD1">Opening balance · session start</text>
+    <text x="348" y="609" text-anchor="end" font-weight="bold" fill="#FFC94D">$710</text>
+  </g>
+  <text x="32" y="630" font-size="12" fill="#A9BFD1">Amounts are placeholders — set in data (§4.6)</text>
+</g>
+
+<!-- ============ RIGHT PANEL: GATE UNLOCK + TOASTS ============ -->
+<g class="sans">
+  <rect x="916" y="88" width="348" height="380" rx="14" fill="#16232E" opacity="0.97" stroke="#3D5A73" stroke-width="1.5"/>
+  <text x="932" y="124" font-size="20" font-weight="bold" fill="#F4F8FB">GATE UNLOCK</text>
+  <text x="932" y="146" font-size="13" fill="#A9BFD1">Progression · one-time purchase</text>
+
+  <rect x="932" y="160" width="316" height="150" rx="12" fill="#223443" stroke="#8A9BA8" stroke-width="1.5"/>
+  <path d="M956 194 L956 186 A9 9 0 0 1 974 186 L974 194" fill="none" stroke="#D7E3EE" stroke-width="4"/>
+  <rect x="948" y="192" width="34" height="26" rx="6" fill="#8A9BA8"/>
+  <circle cx="965" cy="203" r="4" fill="#16232E"/>
+  <rect x="962" y="203" width="6" height="9" fill="#16232E"/>
+  <text x="994" y="196" font-size="19" font-weight="bold" fill="#F4F8FB">Gate 2 · WEST</text>
+  <rect x="1148" y="176" width="84" height="26" rx="13" fill="#3A4754"/>
+  <text x="1190" y="194" text-anchor="middle" font-size="12" font-weight="bold" fill="#D7E3EE">LOCKED</text>
+  <text x="994" y="220" font-size="13" fill="#A9BFD1">Stand (−18, 12) · −X</text>
+  <text x="948" y="250" font-size="13" fill="#F4F8FB">Second stand — both gates usable after unlock</text>
+  <text x="948" y="272" font-size="13" fill="#A9BFD1">One shared runway — unchanged</text>
+  <text x="948" y="298" font-size="13" fill="#A9BFD1">Cost (placeholder)</text>
+  <text x="1232" y="300" text-anchor="end" font-size="20" font-weight="bold" fill="#FFC94D">$800</text>
+
+  <rect x="932" y="326" width="316" height="56" rx="12" fill="#2D9CDB"/>
+  <text x="1090" y="362" text-anchor="middle" font-size="16" font-weight="bold" fill="#FFFFFF">UNLOCK GATE 2 ▸</text>
+  <text x="1090" y="408" text-anchor="middle" font-size="12" fill="#A9BFD1">Confirmation next · charged once · never negative</text>
+  <text x="1090" y="436" text-anchor="middle" font-size="12" fill="#A9BFD1">Pad flips LOCKED → FREE on success</text>
+
+  <!-- income toast -->
+  <rect x="916" y="484" width="348" height="64" rx="12" fill="#16232E" opacity="0.97" stroke="#3D5A73"/>
+  <rect x="916" y="484" width="6" height="64" rx="3" fill="#2FBF71"/>
+  <text x="940" y="514" font-size="19" font-weight="bold" fill="#FFC94D">+$180</text>
+  <text x="940" y="536" font-size="13" fill="#F4F8FB">SK318 completed — Gate 1 · EAST</text>
+  <circle cx="1232" cy="516" r="12" fill="#2FBF71"/>
+  <text x="1232" y="522" text-anchor="middle" font-size="13" font-weight="bold" fill="#16232E">✓</text>
+  <!-- expense toast -->
+  <rect x="916" y="560" width="348" height="64" rx="12" fill="#16232E" opacity="0.97" stroke="#3D5A73"/>
+  <rect x="916" y="560" width="6" height="64" rx="3" fill="#DB3A3A"/>
+  <text x="940" y="590" font-size="19" font-weight="bold" fill="#FF8A8A">−$25</text>
+  <text x="1004" y="590" font-size="13" fill="#F4F8FB">NV042 turnaround fee</text>
+  <text x="940" y="612" font-size="12" fill="#A9BFD1">Gate 1 · EAST · in progress</text>
+</g>
+
+<!-- ============ PURCHASE CONFIRMATION MODAL ============ -->
+<g class="sans">
+  <rect x="428" y="132" width="424" height="324" rx="16" fill="#1B2A38" stroke="#F2D133" stroke-width="2.5"/>
+  <circle cx="640" cy="166" r="18" fill="#FFC94D"/>
+  <text x="640" y="173" text-anchor="middle" font-size="16" font-weight="bold" fill="#16232E">$</text>
+  <text x="640" y="214" text-anchor="middle" font-size="26" font-weight="bold" fill="#F4F8FB">Unlock Gate 2?</text>
+  <text x="640" y="240" text-anchor="middle" font-size="14" fill="#A9BFD1">Gate 2 · WEST — Stand (−18, 12) becomes usable.</text>
+  <text x="640" y="262" text-anchor="middle" font-size="14" fill="#A9BFD1">One shared runway · unchanged</text>
+  <line x1="456" y1="280" x2="824" y2="280" stroke="#3D5A73" stroke-width="1.5"/>
+  <text x="456" y="308" font-size="15" fill="#A9BFD1">Cost</text>
+  <text x="824" y="310" text-anchor="end" font-size="19" font-weight="bold" fill="#FFC94D">−$800</text>
+  <text x="456" y="338" font-size="15" fill="#A9BFD1">Balance</text>
+  <text x="824" y="340" text-anchor="end" font-size="17" font-weight="bold" fill="#F4F8FB">$1,150 → $350</text>
+  <rect x="568" y="352" width="144" height="26" rx="13" fill="#1E4D38"/>
+  <text x="640" y="370" text-anchor="middle" font-size="12" font-weight="bold" fill="#7FE3AE">AFFORDABLE ✓</text>
+  <rect x="456" y="392" width="164" height="52" rx="11" fill="#223443" stroke="#3D5A73"/>
+  <text x="538" y="425" text-anchor="middle" font-size="15" font-weight="bold" fill="#F4F8FB">CANCEL</text>
+  <rect x="636" y="392" width="188" height="52" rx="11" fill="#2D9CDB"/>
+  <text x="730" y="425" text-anchor="middle" font-size="15" font-weight="bold" fill="#FFFFFF">UNLOCK −$800 ▸</text>
+</g>
+
+<!-- ============ BOTTOM STRIP ============ -->
+<g class="sans">
+  <rect x="380" y="648" width="520" height="56" rx="12" fill="#16232E" opacity="0.97" stroke="#3D5A73" stroke-width="1.5"/>
+  <text x="400" y="674" font-size="15" font-weight="bold" fill="#F4F8FB">GATE 2 · WEST</text>
+  <text x="400" y="694" font-size="13" fill="#A9BFD1">Confirm unlock to make the west stand usable</text>
+  <rect x="700" y="662" width="184" height="28" rx="14" fill="#1E4D38"/>
+  <text x="792" y="681" text-anchor="middle" font-size="12" font-weight="bold" fill="#7FE3AE">✓ PROGRESS SAVED</text>
+</g>
+</svg>
