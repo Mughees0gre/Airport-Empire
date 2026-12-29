@@ -18,6 +18,15 @@ Delivery note: this session is pinned to branch `arena/b443e0fb-airport-empire`
 by the workspace, so this plan is pushed there instead of a new
 `arena/m2-qa` branch. It is the only file added by this QA task.
 
+> **Revision 2026-12-29 — owner overrides (these supersede
+> `docs/M2_ARCHITECTURE.md` where they differ):** (1) `DEPARTED` is set
+> **only after `Takeoff` ends** — a flight on `TaxiOut`/`Takeoff` is departing
+> but is not yet `DEPARTED`. (2) Waiting runway requests are served
+> **strictly first-come-first-served** (decided; no arrival/departure
+> priority). Added/strengthened cases: RWY-10, RWY-11, FLOW-09, FLOW-10,
+> FLOW-11, and the occurrence-count check in REG-01. All other content is
+> unchanged from the first version of this plan.
+
 ---
 
 ## 1. Verdict vocabulary (used in this plan and in all future M2 QA reports)
@@ -80,7 +89,7 @@ a starting point for QA, not a judgement on unpushed work-in-progress.
 | R4 | Both gates accessible | Only Gate-1 taxi paths exist (`TaxiIn`/`TaxiOut` to `(18,0.7,12)`). No Gate-2 paths. | NOT TESTED (missing) |
 | R5 | Exactly one shared runway | Scene: one `Runway` mesh (12×0.2×70 at origin). Manager: `RUNWAY_COUNT=1`, single holder enforced in code. | STATIC REVIEW only |
 | R6 | Four test flights supported | Manager tests already drive 4 IDs (`FL001`–`FL004`) through reserves/releases. No flight layer/spawn yet. | NOT TESTED |
-| R7 | Runway FCFS queue | **No queue exists anywhere yet.** Manager rejects contenders with `RUNWAY_OCCUPIED`; architecture §3.7 says "retry when `runway_released` fires" — retry-on-signal alone does **not** guarantee FCFS (see §5.3, Q1). The explicit queue is Freebuff/flight-manager work to be tested. | NOT TESTED (missing) |
+| R7 | Runway FCFS queue | **No queue exists anywhere yet.** Manager rejects contenders with `RUNWAY_OCCUPIED`; architecture §3.7 says "retry when `runway_released` fires" — retry-on-signal alone does **not** guarantee FCFS. **Override (2026-12-29): FCFS is decided** — waiting runway requests are served strictly first-come (see §5.3). An explicit ordered queue is Freebuff/flight-manager work to be tested. | NOT TESTED (missing) |
 | R8 | Never 2 aircraft on runway at once | Manager enforces one runway *holder*; whether holders == geometric occupancy depends on hold/release timing in the flight layer (architecture §3.6 rules 1–2: hold through `Landing`+`RunwayExit`, and through `TaxiOut`+`Takeoff`). No flight layer yet. | STATIC REVIEW only |
 | R9 | Gate reservations prevent double-booking | Manager code + 14-case test suite cover this at unit level (explicit/auto, one-gate-per-aircraft, owner-only release, no-mutation-on-failure, randomized invariants, seed `20261228`, 2000 steps). Suite **not executed** by QA. | STATIC REVIEW (suite exists, NOT RUN) |
 | R10 | Aircraft complete movement cycles (per gate) | M1 single-aircraft cycle verified in M1 QA (simulation + static; engine run by M1 owner). No per-gate M2 paths/flights yet. | NOT TESTED for M2 |
@@ -103,6 +112,11 @@ Summary of the approved design the plan tests against (architecture §3):
   indices only — positions live in the flight/presentation layer.
 - **States:** `REQUESTED → GATE_ASSIGNED → LANDING → TAXIING → AT_GATE →
   TURNAROUND → READY_TO_DEPART → DEPARTED`, with per-flight `StringName` IDs.
+  **Override:** `DEPARTED` is assigned **only after `Takeoff` ends** (the
+  architecture's "set `DEPARTED` when `TaxiOut` starts" is superseded). The
+  intermediate departing state name during `TaxiOut`/`Takeoff` is Freebuff's
+  choice; the testable rule is `state != DEPARTED` until the takeoff-end
+  event (RWY-11).
 - **Arrival:** reserve gate first (auto = lowest free). Then queue for and
   reserve the runway; only then start shared `Landing`. Hold runway through
   `Landing` and new `RunwayExit` segment (runway → clear point off-strip,
@@ -114,8 +128,10 @@ Summary of the approved design the plan tests against (architecture §3):
   `TaxiOut` (which backtracks on the runway to `(0,0.7,-30)`) through
   `Takeoff` to `(0,10,50)`. Release the **gate** exactly once at end of
   `TaxiOut` (aircraft now on runway, takeoff starting) — the gate is then
-  reservable while the predecessor is still taking off. Release runway
-  exactly once at end of `Takeoff`.
+  reservable while the predecessor is still taking off — note the
+  predecessor is **not yet `DEPARTED`** at that moment (override above).
+  Release runway exactly once at end of `Takeoff`, and set `DEPARTED` only
+  then.
 - **Shared vs per-gate paths:** `Landing`/`Takeoff` shared (one runway);
   arrival/departure taxi paths per gate. Fixed reference speed 10.0 units/s.
 - **No M2 scope:** money, UI, saving, gate unlocking, passengers (M3/M4).
@@ -170,6 +186,9 @@ seed 20261228, FL001–FL004).
 
 ### 5.3 Runway queue fairness — FCFS (QUEUE)  *(core new M2 behaviour)*
 
+Decided rule (override 2): strict first-come-first-served by runway-enqueue
+order across arrivals and departures alike; no priority class.
+
 Design intent to test: runway requests join **one** first-come-first-served
 queue. A flight may only start the runway-using movement (`Landing` for
 arrivals, `TaxiOut` for departures) when it is at the head of the queue **and**
@@ -179,13 +198,13 @@ queue does not satisfy this — QUEUE-03 exists to catch exactly that.
 | ID | Pri | Type | Case | Expected |
 |---|---|---|---|---|
 | QUEUE-01 | P0 | Auto | Two gate-assigned arrivals request runway in order A, then B, while runway held by C. Release C. | A reserves next and lands first; B waits (state/position frozen) until A clears (`RunwayExit` end). Log order = A,B. |
-| QUEUE-02 | P0 | Auto | Mixed contention: departure D enqueues at t1; arrival A enqueues at t2>t1; runway frees. | D gets runway next (strict FCFS, no implicit departure/arrival priority). **OPEN-Q (Q1):** if owner wants a priority rule instead, rewrite this expectation before the run and note it. |
+| QUEUE-02 | P0 | Auto | Mixed contention: departure D enqueues at t1; arrival A enqueues at t2>t1; runway frees. | D gets runway next (strict FCFS, no implicit departure/arrival priority — decided, override 2). Any priority inversion = FAIL. |
 | QUEUE-03 | P0 | Auto | No barging: queued waiter W exists; a brand-new flight N requests runway in the same frame the previous holder releases (force by calling N's reserve immediately on `runway_released`, before W's retry). | W (earlier enqueue) still goes first; N queues behind W. Any implementation where "whoever calls first after release wins" FAILS this. |
 | QUEUE-04 | P0 | Auto | Four-flight FCFS audit: enqueue sequence is recorded (flight, kind arrival/departure, seq no.); runway grant order logged over the whole 4-flight run. | Grant order == enqueue order for every grant; zero overtakes; zero flights granted without enqueue. |
 | QUEUE-05 | P0 | Auto | Starvation bound: 4 flights continuously contend (arrivals + departures as they free gates). | Every flight completes; no flight waits through more than (number of contenders ahead) runway grants. Total run terminates within watchdog (§7). |
 | QUEUE-06 | P1 | Auto | Duplicate enqueue: same flight requests runway twice while waiting (and again while holding). | Second request is a no-op/rejected (`ALREADY_HOLDS_RUNWAY` when holding); flight occupies exactly one queue slot; no double grant later. |
 | QUEUE-07 | P1 | Auto | Waiter immobility: while queued, sample position+state every frame. | Arrival waiter: does not start `Landing`. Departure waiter: stays parked at its stand in `READY_TO_DEPART`. No drift, no partial path starts. |
-| QUEUE-08 | P1 | Auto | Gate-waiting flights vs runway queue: FL003/FL004 have no gate (2 gates held). | They do **not** hold or enqueue for the runway (gate-first per architecture §3.7) and do not block QUEUE-04 order. **OPEN-Q (Q1b):** confirm gate-wait order is also FCFS when a gate frees at `TaxiOut` end. |
+| QUEUE-08 | P1 | Auto | Gate-waiting flights vs runway queue: FL003/FL004 have no gate (2 gates held). | They do **not** hold or enqueue for the runway (gate-first per architecture §3.7) and do not block QUEUE-04 order. Gate-wait order when a gate frees at `TaxiOut` end: assert FCFS as well unless Freebuff/owner specifies otherwise at branch inspection (remaining sub-question Q1b, §9) — gate-waiters must never consume a runway slot ahead of an earlier runway waiter. |
 | QUEUE-09 | P1 | Auto | Simultaneous eligibility: two turnarounds end on the same frame → both `READY_TO_DEPART`. | Deterministic tie-break (enqueue sequence assigned in flight-creation/turnaround-end order); repeated runs give identical grant order (see EDGE-06). |
 | QUEUE-10 | P1 | Auto | Failed reserve retry: force `RUNWAY_OCCUPIED` for head-of-queue flight by test-only pre-hold. | Flight remains queued/waiting, state unchanged, grants successfully on later retry after release. No lost request. |
 
@@ -195,13 +214,15 @@ queue does not satisfy this — QUEUE-03 exists to catch exactly that.
 |---|---|---|---|---|
 | RWY-01 | P0 | Auto | Single-holder invariant: sample every frame during 4-flight run: `runway_owner()` unique; count of aircraft geometrically on strip (`x∈[-6,6]` body-adjusted, `z∈[-35,35]`, y≈0.7) ≤ 1 *while in a runway-using phase* (Landing/TaxiOut/Takeoff/RunwayExit). | Never violated. (Geometric check must use the same clear-point rule as RWY-02; log any frame violating either.) |
 | RWY-02 | P0 | Auto | Arrival hold: runway held from before `Landing` starts, through touchdown/rollout/`RunwayExit`; free **exactly** at `RunwayExit` end (aircraft at clear point, proposal `(±8,0.7,12)`). | `is_runway_free()` false before, true immediately after end-of-`RunwayExit` event; not released at touchdown `(0,0.7,-30)` and not at `(0,0.7,12)` runway-exit start. |
-| RWY-03 | P0 | Auto | Departure hold: reserved **before** `TaxiOut` starts; held through backtrack (`TaxiOut` crosses strip `x=6→0`, `z=12→-30`) and `Takeoff`; free at `Takeoff` end. | No frame during `TaxiOut`/`Takeoff` with runway free or owned by another. |
+| RWY-03 | P0 | Auto | Departure hold: reserved **before** `TaxiOut` starts; held through backtrack (`TaxiOut` crosses strip `x=6→0`, `z=12→-30`) and `Takeoff`; free at `Takeoff` end. | No frame during `TaxiOut`/`Takeoff` with runway free or owned by another; also flight not yet `DEPARTED` in any of those frames (RWY-11). |
 | RWY-04 | P0 | Auto | Runway free during turnaround: flight parked in `AT_GATE`/`TURNAROUND` holding only its gate. | `is_runway_free()==true`; another flight can land/depart meanwhile (prove with QUEUE-01 timing overlap). |
 | RWY-05 | P0 | Auto | Gate release point: gate held through `TURNAROUND` and `TaxiOut`; released at `TaxiOut` end / `Takeoff` start. New flight reserves that gate **while predecessor still holds runway on Takeoff**. | `gate_owner()==NO_AIRCRAFT` from that instant; new flight becomes gate-assigned but queues for runway (QUEUE-08); predecessor still `holds_runway`. |
 | RWY-06 | P0 | Auto | Exactly-once releases: after normal completion, call `release_gate`/`release_runway` again for the finished flight. | `GATE_NOT_RESERVED` / `RUNWAY_NOT_RESERVED`; state snapshot unchanged; no duplicate success signals. |
 | RWY-07 | P0 | Auto | Non-owner release attempts in flow (other flight tries to free gate/runway). | `NOT_GATE_OWNER` / `NOT_RUNWAY_OWNER`; owners keep resources; flight flow unaffected. |
 | RWY-08 | P1 | Auto | AABB separation: every frame, pairwise aircraft bounding boxes (body 3×1×4 + nose) must not intersect, in 2-flight and 4-flight runs. | Zero intersections; report minimum centre distance observed. |
 | RWY-09 | P1 | Auto | Failure leaves state clean: injected `NO_FREE_GATE` (5th request with 2 parked) and `RUNWAY_OCCUPIED`. | Requester stays in wait state, holds nothing extra, position unchanged; later retry succeeds (FLOW-06). |
+| RWY-10 | P0 | Auto | Exactly-once release audit over the full 4-flight run: harness counts, per flight, `gate_reserved`/`gate_released`/`runway_reserved`/`runway_released` signals and return codes; after each release, attempt the same release a second time. | Per flight: gate reserve×1 + release×1, runway reserve×1 + release×1. Per gate index: reserves/releases strictly alternate (R,G,R,G…) and end free. Every repeat release returns `GATE_NOT_RESERVED`/`RUNWAY_NOT_RESERVED`, emits no success signal, changes no state. (Extends RWY-06 from final state to every flight and gate.) |
+| RWY-11 | P0 | Auto | `DEPARTED` timing (override 1): sample the departing flight's state every frame from `READY_TO_DEPART` through `TaxiOut` and `Takeoff`, for both gates. | `state != DEPARTED` on **every** frame of `TaxiOut` and `Takeoff` (record the branch's intermediate departing state name); transition to `DEPARTED` exactly on the `Takeoff`-end event (same frame); completion counting in FLOW-03/FLOW-05 increments only then — even though its gate is already free during `Takeoff` (RWY-05). `DEPARTED` set at `TaxiOut` start/end or `Takeoff` start = FAIL. |
 
 ### 5.5 Aircraft movement per gate (MOVE)
 
@@ -217,7 +238,7 @@ the QA report before judging durations.
 | MOVE-04 | P0 | Auto | Stage durations at reference speed. | Each stage duration ≈ baked_length/10 ± 1 frame (+ timer stage = turnaround). Report actuals. |
 | MOVE-05 | P1 | Auto | Nose direction on all new paths (reuse M1 method: nose mesh at local −Z, `look_at` along travel). | Dot(nose, travel) ≥ 0.99 grounded stages; ≥0.89 only within ±0.5 m of a 90° corner (M1 TaxiOut behaviour); red nose visible leading. Manual spot-check. |
 | MOVE-06 | P0 | Auto | Two flights complete full cycles **concurrently** (FL→Gate1, FL→Gate2 spawned together). | Both reach stands, dwell, depart; RWY-01/RWY-08 invariants hold; no stuck flight. |
-| MOVE-07 | P1 | Auto | Departed aircraft cleanup. | **OPEN-Q (Q7):** after `Takeoff` end (+ any hide/remove step in design) the aircraft is gone/hidden and cannot block gates/runway geometrically or logically. Assert per chosen design. |
+| MOVE-07 | P0 | Auto | Departed aircraft cleanup. | Exactly when state becomes `DEPARTED` (Takeoff end, RWY-11) the aircraft becomes hidden/removed and stays so; during `TaxiOut`/`Takeoff` (not yet `DEPARTED`) it remains visible. Afterwards it blocks no gate/runway geometrically or logically. Hide-flag vs node-remove is Freebuff's choice (**Q7** method only) — the observable hidden-at-`DEPARTED` result is asserted (FLOW-10). |
 | MOVE-08 | P1 | Manual | Visual flight: watch Gate-2 arrival + departure, runway waits, gate hand-over at `TaxiOut` end. | No visible overlap on runway, no aircraft driving through the other at `z=12` taxiway, waits read clearly. Record clip/notes. |
 
 ### 5.6 Four-flight support (FLOW)
@@ -237,12 +258,15 @@ was intended (Q4).
 | FLOW-06 | P1 | Auto | Blocked-at-gate retry: request 3rd flight while both parked (turnaround). | Stays `REQUESTED`, holds no runway, moves nowhere; progresses after first gate release. |
 | FLOW-07 | P1 | Auto | Duplicate flight ID spawn (`FL001` twice). | **OPEN-Q (Q6):** expected rejection/no second aircraft with same ID. Assert chosen behaviour; silent double-booking = FAIL. |
 | FLOW-08 | P1 | Auto | Determinism: run FLOW-01 twice headless. | Identical grant/completion order and invariant counts (no RNG in flow, or seeded). |
+| FLOW-09 | P0 | Auto | Hidden inactive flights: spawn 4 flights at once; before any `Landing` starts, probe every aircraft's visibility (root/mesh visible-in-tree) and position. | Flights not yet active (`REQUESTED`, `GATE_ASSIGNED` waiting for runway, waiting for a gate) are **hidden**; no visible aircraft are stacked at the spawn/landing-start point `(0,8,-45)` — zero aircraft visible there before first activation, at most one at that point ever. Implementation (visible flag, not-yet-added, pooled) is free; the observable result is asserted. Two visible aircraft within 1e-3 of the spawn point, or any visible pre-activation aircraft = FAIL. |
+| FLOW-10 | P0 | Auto+Manual | Visibility transitions over each flight's life in the 4-flight run: sample (state, visible) every frame for all flights. | Hidden while pre-`Landing`; becomes visible exactly when its `Landing` starts (runway granted + first movement); stays visible through taxi, parking, turnaround, and departure waits (`READY_TO_DEPART` at a stand is visible, parked); hidden again exactly when `DEPARTED` is set (Takeoff end). At every frame: visible aircraft count == flights between Landing-start and `DEPARTED` (inclusive of departing-in-`TaxiOut`/`Takeoff`). Manual: no stack of planes at spawn in editor view. |
+| FLOW-11 | P0 | Auto | No deadlock with both gates full: FL001+FL002 parked in the two gates (turnarounds ending), FL003+FL004 waiting for gates. FL001 enqueues runway and departs; FL002 enqueues behind it; Gate 1 frees at FL001's `TaxiOut` end so FL003 becomes gate-assigned and enqueues behind FL002; FL004 follows at the next gate release. Watchdog as FLOW-03. | All 4 flights complete (`DEPARTED` only after own `Takeoff` ends); runway grants == enqueue order (QUEUE-04 — assert grant order equals recorded enqueue order, not hard-coded IDs if turnaround timing differs); every wait state (`REQUESTED`, `GATE_ASSIGNED`, `READY_TO_DEPART`, runway queue) exits; final gates+runway free. Circular wait (e.g. gate released only at `DEPARTED` while queue head needs that gate, or a runway holder waiting for a gate) = FAIL deadlock — attach per-flight state/hold snapshot at watchdog expiry. |
 
 ### 5.7 M1 regression (REG)
 
 | ID | Pri | Type | Case | Expected |
 |---|---|---|---|---|
-| REG-01 | P0 | Auto+Manual | M1 demo still works on M2 branch: run main scene (M1 mode). | 5 cycles, ~5 s parking/cycle, `M1 complete` printed **exactly once**, then aircraft stops. Headless: capture output until print, then stop process (M1 scene does not self-quit — use timeout wrapper, §7). |
+| REG-01 | P0 | Auto+Manual | M1 demo still works on M2 branch: run main scene (M1 mode). | 5 cycles, ~5 s parking/cycle, `M1 complete` printed **exactly once** (occurrence count of the line `M1 complete` in captured output == 1; zero or ≥2 = FAIL), then aircraft stops with no further prints/cycles during the observation window. Headless: capture output until print, then stop process (M1 scene does not self-quit — use timeout wrapper, §7). |
 | REG-02 | P0 | Auto (git diff) | Diff `c53a6e4..m2-gates` for M1 files: `scripts/aircraft.gd`, `scripts/flight_controller.gd`, `scenes/Aircraft.tscn`, M1 nodes/paths/camera/runway/markings/environment in the scene, `project.godot`. | No deletions/renames/coordinate changes to M1 items above; additions only, under new names. Any change needs explicit owner approval noted in QA report. (Baseline today: identical — §2.) |
 | REG-03 | P0 | Auto | If `aircraft.gd` gained a `flight_id` (architecture §6.1 allows optional default), M1 `follow_path` behaviour unchanged. | M1 movement results identical to M1 QA (endpoints/timing); default id empty. |
 | REG-04 | P0 | Auto | M1 and M2 controllers never drive the same `Aircraft` node simultaneously (mode switch or separate scenes per architecture §6.3–6.4). | Exactly one active driver per aircraft at all times; no double `follow_path`, no fighting timers. |
@@ -273,11 +297,11 @@ was intended (Q4).
 | R3 Gate 2 `(-18,0.7,12)` | GATE-03, GATE-04, MOVE-02 |
 | R4 Both accessible | GATE-05, GATE-07, MOVE-02, MOVE-06, MOVE-08 |
 | R5 One shared runway | GATE-06, RWY-01 |
-| R6 Four flights | FLOW-01…FLOW-05, QUEUE-05 |
-| R7 FCFS runway queue | QUEUE-01…QUEUE-10, FLOW-04, FLOW-05 |
+| R6 Four flights | FLOW-01…FLOW-05, QUEUE-05, FLOW-09, FLOW-10, FLOW-11 |
+| R7 FCFS runway queue | QUEUE-01…QUEUE-10, FLOW-04, FLOW-05, FLOW-11 |
 | R8 No simultaneous runway occupancy | RWY-01, RWY-02, RWY-03, RWY-08, QUEUE-01 |
-| R9 No gate double-booking | RM-01…RM-08, RWY-05, RWY-06, RWY-07, RWY-09, FLOW-02 |
-| R10 Movement cycles complete | MOVE-01…MOVE-08, FLOW-03, FLOW-06 |
+| R9 No gate double-booking | RM-01…RM-08, RWY-05, RWY-06, RWY-07, RWY-09, RWY-10, FLOW-02 |
+| R10 Movement cycles complete | MOVE-01…MOVE-08, FLOW-03, FLOW-06, RWY-11, FLOW-10, FLOW-11 |
 | R11 M1 intact | REG-01…REG-06 |
 
 ---
@@ -334,7 +358,9 @@ unless owner approves; do not edit production files to make tests pass):
 - Open in Godot 4.8 editor, run M2 scene (F5/F6 as appropriate for the
   branch's scene layout — record actual layout in the QA report).
 - Watch: Gate-2 taxi symmetry, runway waits (queued aircraft visibly wait),
-  gate hand-over at `TaxiOut` end, nose-leading travel, no overlaps.
+  gate hand-over at `TaxiOut` end, nose-leading travel, no overlaps,
+  no visible aircraft stacked at spawn (inactive flights hidden; appear at
+  `Landing` start, disappear at `DEPARTED`).
 - Android smoke (EDGE-07) when a build exists: logcat clean, scene runs.
 
 ---
@@ -343,8 +369,8 @@ unless owner approves; do not edit production files to make tests pass):
 
 ### 8.1 Automated (headless Godot 4.8, exit-code gated)
 
-RM-01…RM-08, GATE-01…07, QUEUE-01…10, RWY-01…09, MOVE-01…07,
-FLOW-01…08, REG-02…05, EDGE-01…06, EDGE-08.
+RM-01…RM-08, GATE-01…07, QUEUE-01…10, RWY-01…11, MOVE-01…07,
+FLOW-01…11, REG-02…05, EDGE-01…06, EDGE-08.
 
 ### 8.2 Manual (human eyes on editor/device)
 
@@ -380,12 +406,13 @@ and `gdparse` parse checks (§2). First execution must happen where Godot
 
 ## 9. Open questions for Freebuff / owner (Freebuff attention items)
 
-1. **Q1 FCFS definition:** Is runway FCFS strictly by enqueue time across
-   *both* arrivals and departures (as QUEUE-02 assumes), or is there a
-   priority (e.g. departures first)? And is gate-waiting also FCFS
-   (QUEUE-08)? Architecture §3.7 only says "retry when `runway_released`" —
-   an explicit ordered queue in the flight manager is needed for QUEUE-03
-   to pass deterministically.
+1. **Q1 FCFS — RESOLVED for runway (override 2, 2026-12-29):** waiting
+   runway requests are served strictly first-come-first-served across
+   arrivals and departures; no priority class (QUEUE-02/03/04 are firm).
+   Remaining sub-question **Q1b**: is gate-waiting also FCFS when a gate
+   frees (QUEUE-08)? — plan asserts FCFS unless owner specifies otherwise.
+   Either way an explicit ordered runway queue is needed; retry-on-signal
+   alone will fail QUEUE-03.
 2. **Q2 Clear point:** Confirm `RunwayExit` clear points `(8,0.7,12)` /
    `(-8,0.7,12)` (architecture proposal) — tests RWY-02/MOVE-01/02 freeze
    to the branch's actual values once inspected.
@@ -400,8 +427,9 @@ and `gdparse` parse checks (§2). First execution must happen where Godot
    placeholder?) and where configured (code constant vs data) — MOVE-03.
 6. **Q6 Duplicate spawn:** Behaviour when spawning an existing flight ID
    (FLOW-07) — reject, replace, or undefined?
-7. **Q7 Departed cleanup:** Hide vs remove aircraft node after `Takeoff`
-   (MOVE-07).
+7. **Q7 Departed cleanup (method only):** hide-flag vs remove-node after
+   `DEPARTED` — either is acceptable; MOVE-07/FLOW-10 assert the observable
+   hidden-at-`DEPARTED` result regardless of method.
 8. **Q8 Manager constructor edge:** Agreed behaviour for `gate_count < 1`
    (RM-07).
 9. **Q9 Priority on simultaneous grants:** Tie-break rule when two flights
@@ -409,7 +437,10 @@ and `gdparse` parse checks (§2). First execution must happen where Godot
    default.
 
 **Known risks to watch during implementation review (STATIC REVIEW):**
-retry-on-signal races (QUEUE-03), freeing the runway at touchdown instead
+implementing FCFS as retry-on-signal without an explicit FIFO queue
+(QUEUE-03), setting `DEPARTED` at `TaxiOut` instead of after `Takeoff`
+(RWY-11), showing not-yet-active flights stacked at spawn (FLOW-09/10),
+deadlock when both gates are full (FLOW-11), freeing the runway at touchdown instead
 of `RunwayExit` end (RWY-02), freeing the gate with `release_all` during
 `TaxiOut` which would also drop the runway (RWY-03/RWY-05 combo — use
 `release_gate` only), and M1/M2 double-driving one aircraft (REG-04).
