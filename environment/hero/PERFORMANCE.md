@@ -52,3 +52,18 @@ Counts above are static file parses (engine-independent). Draw-call
 and primitive totals can only be confirmed inside Godot 4.8 by the
 owner; this sandbox has no engine binary (see AUDIT.md). Everything
 engine-related in this pass is therefore marked NOT VERIFIED.
+
+## OPTIONAL follow-up (owner's editor, if desired)
+1. Open `hero_terminal_demo.tscn` in Godot 4.8 and confirm merged ArrayMesh scenes load without errors (format 19, non-indexed — editor re-saves to native format on open if needed).
+2. Re-measure draw calls / primitives in the editor profiler vs the 1,740 / ~101k baseline; expected large drop from node merging (static estimate: ~289 expanded render nodes, ~36k ArrayMesh triangles).
+3. Check jet-bridge bellows-to-door gaps and aircraft accent visibility at HeroCamera; nudge demo instance transforms if needed (no layout change).
+4. If the editor reports ArrayMesh surface errors, re-save each hero scene once in the editor (File > Save) to convert to native serialisation — geometry is preserved either way.
+
+## Overnight results (Tasks 2-8; commits cfa8547..be84b32, branch arena/b443e0fb-airport-empire)
+- Task 2 (cfa8547): hero scenes merged by material into ArrayMesh. Authored hero/scenes Mesh+MultiMesh: 751 -> 98. Expanded demo render nodes: 1,588 -> 273. Merged opt copies under environment/hero/opt/ (originals untouched).
+- Task 3 (6f7b920): apron slab to new mid-grey hero_apron_concrete; roof white/white-metal/concrete-light darkened; filmic tonemap kept with exposure 0.88/white 0.95, neutral adjustments, ambient 0.42. One shadow Sun unchanged.
+- Task 4 (be70d50): aircraft satin off-white, darker grey metal panels, new hero_livery_accent blue; accent geometry (fin band, tail-cap band, engine rings, proud cheatlines, gold wingtips).
+- Task 5 (141a4bf): curved segmented roof geometry verified (crown-to-eave profile); facade mullions added (verticals every 3 m + transom rails, both facades); entrance canopy pre-existing. Jet bridges re-anchored at terminal rotunda sockets, yawed to front doors, telescope-scaled (west 1.05 / east 1.42) with bellows 0.35 m shy of door panels.
+- Task 6 (74c8245): stand markings verified present (lead-in, stop bars, ticks, safety boundary, equipment box, chocks/cones/GPU/carts); added painted stand number + nose-gear stop box.
+- Task 7 (be84b32): kerbs added (main road, drop-off, connectors); grass mowing stripes (light/dark) on two lawns; six trees in clear lawn gaps; two extra hedges.
+- Task 8 (this note): authored hero/scenes total now 100 (98 + mullions/accents/landscaping meshes); expanded demo 289 render nodes; no camera or world-layout changes (verified: all instance origins unchanged except the two jet bridges, which stay within their original stand areas). Engine load/visuals/draw calls: NOT VERIFIED in sandbox — owner verification per checklist below.
