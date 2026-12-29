@@ -1,0 +1,134 @@
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scripts/aircraft.gd" id="1_script"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
+albedo_color = Color(0.94, 0.95, 0.97, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_blue"]
+albedo_color = Color(0.16, 0.32, 0.58, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_glass"]
+shading_mode = 0
+albedo_color = Color(0.1, 0.2, 0.36, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_engine"]
+albedo_color = Color(0.58, 0.61, 0.66, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gear"]
+albedo_color = Color(0.15, 0.16, 0.18, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_fuselage"]
+material = SubResource("StandardMaterial3D_body")
+top_radius = 0.42
+bottom_radius = 0.55
+height = 3.8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_nose"]
+material = SubResource("StandardMaterial3D_body")
+top_radius = 0.0
+bottom_radius = 0.42
+height = 0.8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_tail"]
+material = SubResource("StandardMaterial3D_body")
+top_radius = 0.16
+bottom_radius = 0.55
+height = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_wing"]
+material = SubResource("StandardMaterial3D_body")
+size = Vector3(4, 0.1, 1.15)
+
+[sub_resource type="BoxMesh" id="BoxMesh_winglet"]
+material = SubResource("StandardMaterial3D_blue")
+size = Vector3(0.1, 0.4, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_stabilizer"]
+material = SubResource("StandardMaterial3D_body")
+size = Vector3(1.7, 0.08, 0.55)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fin"]
+material = SubResource("StandardMaterial3D_blue")
+size = Vector3(0.12, 0.95, 0.72)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_engine"]
+material = SubResource("StandardMaterial3D_engine")
+top_radius = 0.26
+bottom_radius = 0.28
+height = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_windows"]
+material = SubResource("StandardMaterial3D_glass")
+size = Vector3(0.04, 0.14, 2.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gear_nose"]
+material = SubResource("StandardMaterial3D_gear")
+size = Vector3(0.1, 0.35, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gear_main"]
+material = SubResource("StandardMaterial3D_gear")
+size = Vector3(0.14, 0.35, 0.3)
+
+[node name="AircraftM2" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Fuselage" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.9, 0)
+mesh = SubResource("CylinderMesh_fuselage")
+
+[node name="NoseCone" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.9, -2.3)
+mesh = SubResource("CylinderMesh_nose")
+
+[node name="TailCone" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.9, 2.3)
+mesh = SubResource("CylinderMesh_tail")
+
+[node name="Wing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0.25)
+mesh = SubResource("BoxMesh_wing")
+
+[node name="WingletL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.96, 1.12, 0.55)
+mesh = SubResource("BoxMesh_winglet")
+
+[node name="WingletR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.96, 1.12, 0.55)
+mesh = SubResource("BoxMesh_winglet")
+
+[node name="Stabilizer" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 2.25)
+mesh = SubResource("BoxMesh_stabilizer")
+
+[node name="TailFin" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.68, 2.25)
+mesh = SubResource("BoxMesh_fin")
+
+[node name="EngineL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.95, 0.68, 0.15)
+mesh = SubResource("CylinderMesh_engine")
+
+[node name="EngineR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.95, 0.68, 0.15)
+mesh = SubResource("CylinderMesh_engine")
+
+[node name="WindowsL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 1.02, -0.15)
+mesh = SubResource("BoxMesh_windows")
+
+[node name="WindowsR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.52, 1.02, -0.15)
+mesh = SubResource("BoxMesh_windows")
+
+[node name="GearNose" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.175, -1.35)
+mesh = SubResource("BoxMesh_gear_nose")
+
+[node name="GearMainL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.175, 0.55)
+mesh = SubResource("BoxMesh_gear_main")
+
+[node name="GearMainR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.175, 0.55)
+mesh = SubResource("BoxMesh_gear_main")
