@@ -13,6 +13,7 @@ extends SceneTree
 ## world with [SampleAirport] and drives the public API only.
 
 const GateStateScript = preload("res://scripts/world/gate_state.gd")
+const LayoutScript = preload("res://data/world/airport_layout.gd")
 const LandRegistryScript = preload("res://scripts/world/land_registry.gd")
 const RunwayStateScript = preload("res://scripts/world/runway_state.gd")
 const SampleAirportScript = preload("res://scripts/world/sample_airport.gd")
@@ -25,6 +26,7 @@ func _init() -> void:
 	var world = SampleAirportScript.build_world()
 	_print_airport(world.state)
 	_print_parcels(world.registry)
+	_print_layout(world)
 	_print_selection(world)
 	_print_purchase_flow(world)
 	_print_boundary()
@@ -103,6 +105,48 @@ func _print_parcels(registry: Variant) -> void:
 		]
 	)
 	print("")
+
+
+func _print_layout(world: Variant) -> void:
+	print("-- World layout (1 unit = 1 m, airside +Z, runway along X) --------")
+	var core = world.registry.get_parcel(&"core_terminal")
+	print(
+		"   core parcel ...... x %.0f..%.0f, z %.0f..%.0f"
+		% [
+			core.position.x - core.size.x * 0.5,
+			core.position.x + core.size.x * 0.5,
+			core.position.z - core.size.y * 0.5,
+			core.position.z + core.size.y * 0.5,
+		]
+	)
+	for landmark in LayoutScript.landmarks():
+		var centre: Vector3 = landmark["position"]
+		var footprint: Vector2 = landmark["size"]
+		print(
+			"   %s %s at (%.0f, %.0f), %.0f x %.0f m, inside the core: %s"
+			% [
+				String(landmark["kind"]).rpad(9),
+				String(landmark["display_name"]),
+				centre.x,
+				centre.z,
+				footprint.x,
+				footprint.y,
+				str(_inside(centre, footprint, core)),
+			]
+		)
+	print("")
+
+
+func _inside(centre: Vector3, footprint: Vector2, parcel: Variant) -> bool:
+	var half: Vector2 = footprint * 0.5
+	var parcel_half: Vector2 = Vector2(parcel.size.x, parcel.size.y) * 0.5
+	var parcel_centre: Vector2 = Vector2(parcel.position.x, parcel.position.z)
+	return (
+		centre.x - half.x >= parcel_centre.x - parcel_half.x - 0.001
+		and centre.x + half.x <= parcel_centre.x + parcel_half.x + 0.001
+		and centre.z - half.y >= parcel_centre.y - parcel_half.y - 0.001
+		and centre.z + half.y <= parcel_centre.y + parcel_half.y + 0.001
+	)
 
 
 func _print_selection(world: Variant) -> void:

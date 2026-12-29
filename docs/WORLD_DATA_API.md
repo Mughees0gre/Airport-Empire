@@ -37,12 +37,32 @@ docs/
 the other agents' scripts are untouched. There is no new flight simulation and
 no second coin balance — see §6.
 
-Colours, architecture and environment come from the two official references
-only: a white-and-glass terminal with a control tower, four apron gates, a
-grey/blue apron and green land parcels marked with unlock prices. The sample
-data mirrors the four unlock regions from that reference (5,000 / 7,500 /
-10,000 / 12,000 credits) and adds `5,000`-free core land, a west fuel depot and
-a north runway strip.
+Colours, architecture and environment come from the official reference only: a
+white-and-glass terminal with a control tower, apron gates, a grey/blue apron
+and green land parcels marked with unlock prices. The sample data mirrors the
+unlock prices from that reference (5,000 / 7,500 / 10,000 / 12,000 credits).
+
+### Sample layout (all placeholders)
+
+World axes for every agent: **1 unit = 1 metre, terminal near the origin,
+airside is +Z, landside is -Z, runway along X at z ≈ +92.**
+
+| Parcel | Centre (x, z) | Footprint | Price | State |
+|---|---|---|---|---|
+| `core_terminal` | (0, 0) | 700 × 300 | 0 | owned |
+| `nw_apron` | (-620, 60) | 240 × 180 | 5,000 | owned |
+| `ne_cargo` | (620, 60) | 240 × 180 | 7,500 | available |
+| `west_fuel` | (-620, -200) | 240 × 180 | 3,200 | available |
+| `north_strip` | (0, 340) | 700 × 160 | 15,000 | available |
+| `sw_commercial` | (-200, -330) | 300 × 200 | 12,000 | locked |
+| `se_parking` | (200, -330) | 300 × 200 | 10,000 | locked |
+
+The core parcel contains the whole first target section: `terminal` at
+(0, -25) 240 × 80, `apron` at (0, 43) 320 × 46 and `runway_09_27` at (0, 92)
+620 × 44. The runway is on the airside inside the core parcel — it does **not**
+fall in the gap between the core and the landside parcels, which start at
+z = -230. No two footprints overlap; the suite asserts containment, the runway
+position and pairwise separation.
 
 ---
 

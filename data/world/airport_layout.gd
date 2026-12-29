@@ -7,9 +7,16 @@ extends RefCounted
 ## [Vector3] coordinates. [SampleAirport] turns it into [AirportState] and
 ## [LandParcel] objects, and reports anything it cannot parse.
 ##
-## Coordinates are placeholders for the visual world: the terminal sits at the
-## origin, the four expansion quadrants sit around it, and prices follow the
-## visual reference (5,000 / 7,500 / 10,000 / 12,000).
+## [b]World axes[/b] (all agents): 1 unit = 1 metre, terminal near the origin,
+## airside is +Z, landside is -Z, and the runway runs along X at about z = +92.
+##
+## The core parcel therefore has to contain the terminal, the apron and the
+## runway: it spans z from -150 to +150, while the landside expansion parcels
+## start at z = -230, well clear of the runway. The remaining parcels sit west,
+## east and north of the core; no two footprints overlap.
+##
+## Coordinates are placeholders for the visual world and prices follow the
+## visual reference (5,000 / 7,500 / 10,000 / 12,000), all still to be balanced.
 ##
 ## Everything here is a sample. Freebuff's flight simulation and the future
 ## economy service own the real numbers; replacing this file must not require a
@@ -50,6 +57,42 @@ static func runways() -> Array[Dictionary]:
 	return rows
 
 
+## Fixed structures inside the core parcel, as placeholder footprints.
+##
+## Arena 2 owns the meshes; this is the data the world containment test and the
+## camera framing need. `kind` is `terminal`, `apron` or `runway`.
+static func landmarks() -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	rows.append(
+		{
+			"id": "terminal",
+			"kind": "terminal",
+			"display_name": "Terminal section",
+			"position": Vector3(0.0, 0.0, -25.0),
+			"size": Vector2(240.0, 80.0),
+		}
+	)
+	rows.append(
+		{
+			"id": "apron",
+			"kind": "apron",
+			"display_name": "Apron and two stands",
+			"position": Vector3(0.0, 0.0, 43.0),
+			"size": Vector2(320.0, 46.0),
+		}
+	)
+	rows.append(
+		{
+			"id": "runway_09_27",
+			"kind": "runway",
+			"display_name": "Runway 09/27",
+			"position": Vector3(0.0, 0.0, 92.0),
+			"size": Vector2(620.0, 44.0),
+		}
+	)
+	return rows
+
+
 ## Land parcels: the core terminal plus six expansion parcels around it.
 ##
 ## `ownership` is `owned`, `available` or `locked`; `development` is one of the
@@ -62,14 +105,14 @@ static func parcels() -> Array[Dictionary]:
 		{
 			"id": "core_terminal",
 			"display_name": "International Terminal",
-			"description": "The original terminal, apron and control tower.",
+			"description": "Terminal, apron with two stands and the runway.",
 			"position": Vector3(0.0, 0.0, 0.0),
-			"size": Vector2(220.0, 140.0),
+			"size": Vector2(700.0, 300.0),
 			"price": 0,
 			"ownership": "owned",
 			"development": "terminal",
 			"core": true,
-			"neighbours": ["nw_apron", "ne_cargo", "se_parking", "sw_commercial"],
+			"neighbours": ["nw_apron", "ne_cargo", "se_parking", "sw_commercial", "north_strip"],
 			"min_expansion_level": 1,
 			"requires": [],
 		}
@@ -80,13 +123,13 @@ static func parcels() -> Array[Dictionary]:
 			"id": "nw_apron",
 			"display_name": "Northwest Apron",
 			"description": "Extra hardstanding for wide-body turnarounds.",
-			"position": Vector3(-260.0, 0.0, -170.0),
-			"size": Vector2(160.0, 120.0),
+			"position": Vector3(-620.0, 0.0, 60.0),
+			"size": Vector2(240.0, 180.0),
 			"price": 5000,
 			"ownership": "owned",
 			"development": "apron",
 			"core": false,
-			"neighbours": ["core_terminal", "west_fuel", "north_strip"],
+			"neighbours": ["core_terminal", "west_fuel"],
 			"min_expansion_level": 1,
 			"requires": [],
 		}
@@ -97,13 +140,13 @@ static func parcels() -> Array[Dictionary]:
 			"id": "ne_cargo",
 			"display_name": "Northeast Cargo Yard",
 			"description": "Freight apron and warehousing close to the taxiway.",
-			"position": Vector3(260.0, 0.0, -170.0),
-			"size": Vector2(160.0, 120.0),
+			"position": Vector3(620.0, 0.0, 60.0),
+			"size": Vector2(240.0, 180.0),
 			"price": 7500,
 			"ownership": "available",
 			"development": "cargo",
 			"core": false,
-			"neighbours": ["core_terminal", "north_strip"],
+			"neighbours": ["core_terminal"],
 			"min_expansion_level": 2,
 			"requires": [],
 		}
@@ -114,8 +157,8 @@ static func parcels() -> Array[Dictionary]:
 			"id": "se_parking",
 			"display_name": "Southeast Parking Fields",
 			"description": "Multi-storey car parking and the road network.",
-			"position": Vector3(260.0, 0.0, 170.0),
-			"size": Vector2(160.0, 120.0),
+			"position": Vector3(200.0, 0.0, -330.0),
+			"size": Vector2(300.0, 200.0),
 			"price": 10000,
 			"ownership": "locked",
 			"development": "parking",
@@ -131,13 +174,13 @@ static func parcels() -> Array[Dictionary]:
 			"id": "sw_commercial",
 			"display_name": "Southwest Commercial Plots",
 			"description": "Retail, hotel and office plots along the approach road.",
-			"position": Vector3(-260.0, 0.0, 170.0),
-			"size": Vector2(160.0, 120.0),
+			"position": Vector3(-200.0, 0.0, -330.0),
+			"size": Vector2(300.0, 200.0),
 			"price": 12000,
 			"ownership": "locked",
 			"development": "commercial",
 			"core": false,
-			"neighbours": ["core_terminal", "se_parking", "west_fuel"],
+			"neighbours": ["core_terminal", "se_parking"],
 			"min_expansion_level": 4,
 			"requires": [],
 		}
@@ -148,13 +191,13 @@ static func parcels() -> Array[Dictionary]:
 			"id": "west_fuel",
 			"display_name": "West Fuel Depot",
 			"description": "Fuel farm and bowser access behind the apron.",
-			"position": Vector3(-520.0, 0.0, 0.0),
-			"size": Vector2(120.0, 90.0),
+			"position": Vector3(-620.0, 0.0, -200.0),
+			"size": Vector2(240.0, 180.0),
 			"price": 3200,
 			"ownership": "available",
 			"development": "fuel_depot",
 			"core": false,
-			"neighbours": ["nw_apron", "sw_commercial"],
+			"neighbours": ["nw_apron"],
 			"min_expansion_level": 2,
 			"requires": [],
 		}
@@ -165,13 +208,13 @@ static func parcels() -> Array[Dictionary]:
 			"id": "north_strip",
 			"display_name": "North Runway Extension",
 			"description": "Extends the northern runway for long-haul departures.",
-			"position": Vector3(0.0, 0.0, -360.0),
-			"size": Vector2(300.0, 80.0),
+			"position": Vector3(0.0, 0.0, 340.0),
+			"size": Vector2(700.0, 160.0),
 			"price": 15000,
 			"ownership": "available",
 			"development": "runway_extension",
 			"core": false,
-			"neighbours": ["nw_apron", "ne_cargo"],
+			"neighbours": ["core_terminal"],
 			"min_expansion_level": 3,
 			"requires": ["ne_cargo"],
 		}

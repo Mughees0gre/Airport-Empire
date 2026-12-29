@@ -28,7 +28,7 @@ const RunwayStateScript = preload("res://scripts/world/runway_state.gd")
 const SampleAirportScript = preload("res://scripts/world/sample_airport.gd")
 
 ## Number of cases [_init] registers. A short run is a failure.
-const EXPECTED_CASES: int = 20
+const EXPECTED_CASES: int = 21
 
 var _checks: int = 0
 var _failures: int = 0
@@ -52,6 +52,7 @@ func _init() -> void:
 		_sample_world_built(), true, "the sample world builds before any case runs"
 	)
 
+	_run_case("parcel layout", _case_parcel_layout)
 	_run_case("sample data parses", _case_sample_data_parses)
 	_run_case("airport placeholder values", _case_airport_placeholder_values)
 	_run_case("state snapshot", _case_state_snapshot)
@@ -78,6 +79,50 @@ func _init() -> void:
 
 
 # --- Cases -------------------------------------------------------------------
+
+
+func _case_parcel_layout() -> void:
+	var registry = SampleAirportScript.build_registry()
+	var core = registry.get_parcel(_core_parcel_id(registry))
+	_check(core != null, "the core parcel exists")
+
+	var landmarks: Array[Dictionary] = LayoutScript.landmarks()
+	_check_equal(landmarks.size(), 3, "terminal, apron and runway are described")
+
+	var runway_z: float = 0.0
+	var terminal_z: float = 0.0
+	var apron_z: float = 0.0
+	for landmark in landmarks:
+		var kind: String = String(landmark["kind"])
+		var centre: Vector3 = landmark["position"]
+		var footprint: Vector2 = landmark["size"]
+		_check(_inside(centre, footprint, core), "%s lies inside the core parcel" % kind)
+		_check(footprint.x > 0.0 and footprint.y > 0.0, "%s has a footprint" % kind)
+		match kind:
+			"runway":
+				runway_z = centre.z
+			"terminal":
+				terminal_z = centre.z
+			"apron":
+				apron_z = centre.z
+
+	_check(absf(runway_z - 92.0) <= 2.0, "the runway is near z = +92 (got %.1f)" % runway_z)
+	_check(runway_z > 0.0, "the runway is on the airside (+Z)")
+	_check(terminal_z < apron_z, "the apron is airside of the terminal")
+	_check(apron_z < runway_z, "the runway is beyond the apron")
+
+	var ids: Array[StringName] = registry.parcel_ids()
+	for first in ids.size():
+		for second in range(first + 1, ids.size()):
+			var a = registry.get_parcel(ids[first])
+			var b = registry.get_parcel(ids[second])
+			_check(not _overlaps(a, b), "%s and %s do not overlap" % [String(a.id), String(b.id)])
+
+	for parcel_id in ids:
+		var parcel = registry.get_parcel(parcel_id)
+		if parcel.is_core:
+			continue
+		_check(not _overlaps(parcel, core), "%s stays outside the core" % String(parcel.id))
 
 
 func _case_sample_data_parses() -> void:
@@ -645,6 +690,19 @@ func _core_parcel_id(registry: Variant) -> StringName:
 		if registry.get_parcel(parcel_id).is_core:
 			return parcel_id
 	return &""
+
+
+## True when a landmark footprint lies completely inside a parcel footprint.
+func _inside(centre: Vector3, footprint: Vector2, parcel: Variant) -> bool:
+	var half: Vector2 = footprint * 0.5
+	var parcel_half: Vector2 = Vector2(parcel.size.x, parcel.size.y) * 0.5
+	var parcel_centre: Vector2 = Vector2(parcel.position.x, parcel.position.z)
+	return (
+		centre.x - half.x >= parcel_centre.x - parcel_half.x - 0.001
+		and centre.x + half.x <= parcel_centre.x + parcel_half.x + 0.001
+		and centre.z - half.y >= parcel_centre.y - parcel_half.y - 0.001
+		and centre.z + half.y <= parcel_centre.y + parcel_half.y + 0.001
+	)
 
 
 func _overlaps(a: Variant, b: Variant) -> bool:
