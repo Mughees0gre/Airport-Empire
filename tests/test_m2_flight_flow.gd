@@ -79,6 +79,7 @@ func _test_full_flow() -> void:
 	var seen_landing_while_parked: bool = false
 	var seen_waiting_for_runway: bool = false
 	var max_aircraft_on_runway: int = 0
+	var min_visible_pair_distance: float = INF
 	var frames: int = 0
 	var frame_problem: String = ""
 
@@ -101,6 +102,19 @@ func _test_full_flow() -> void:
 			frame_problem = "two aircraft on the runway strip at frame %d" % frames
 		if holder_count > 1 and frame_problem == "":
 			frame_problem = "two runway holders at frame %d" % frames
+
+		# Physical check: no two visible aircraft share a position (no stacking).
+		for i in ids.size():
+			for j in range(i + 1, ids.size()):
+				var first: Aircraft = fm.get_aircraft(ids[i])
+				var second: Aircraft = fm.get_aircraft(ids[j])
+				if first == null or second == null or not first.visible or not second.visible:
+					continue
+				var pair_distance: float = first.global_position.distance_to(second.global_position)
+				min_visible_pair_distance = minf(min_visible_pair_distance, pair_distance)
+				if pair_distance < 6.0 and frame_problem == "":
+					frame_problem = "visible aircraft stacked at frame %d: %s and %s %.2f m apart" % [
+						frames, ids[i], ids[j], pair_distance]
 
 		var any_holding_runway: bool = not mgr.is_runway_free()
 		var any_parked: bool = false
@@ -174,6 +188,7 @@ func _test_full_flow() -> void:
 	_check(frames < MAX_FRAMES, "full flow: no flight stuck (finished in %d frames)" % frames)
 	_check(frame_problem == "", "full flow invariants: %s" % frame_problem)
 	_check(max_aircraft_on_runway <= 1, "full flow: no two aircraft on the runway (max %d)" % max_aircraft_on_runway)
+	_check(min_visible_pair_distance >= 6.0, "full flow: no stacked aircraft (closest pair %.2f m)" % min_visible_pair_distance)
 	_check(fm.all_departed(), "full flow: all 4 flights DEPARTED")
 	_check(seen_waiting_for_runway, "full flow: a flight waited for the runway when another held it")
 	_check(seen_landing_while_parked, "full flow: a plane landed while another plane was at a gate (runway free during turnaround)")
