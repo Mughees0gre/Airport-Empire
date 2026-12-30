@@ -1,0 +1,46 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Material" path="res://environment/hero/materials/terminal_wall.tres" id="mat_1"]
+[ext_resource type="Material" path="res://environment/hero/materials/pavement_concrete.tres" id="mat_2"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_0"]
+material = ExtResource("mat_1")
+size = Vector3(6, 8.1, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+material = ExtResource("mat_2")
+size = Vector3(0.42, 8.1, 0.56)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+material = ExtResource("mat_2")
+size = Vector3(0.42, 8.1, 0.56)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3"]
+material = ExtResource("mat_2")
+size = Vector3(6, 0.5, 0.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4"]
+material = ExtResource("mat_1")
+size = Vector3(6, 0.5, 0.5)
+
+[node name="TerminalWall" type="Node3D"]
+
+[node name="WallPanel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.05, 0)
+mesh = SubResource("BoxMesh_0")
+
+[node name="ColumnL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.79, 4.05, 0.08)
+mesh = SubResource("BoxMesh_1")
+
+[node name="ColumnR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.79, 4.05, 0.08)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Plinth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.05)
+mesh = SubResource("BoxMesh_3")
+
+[node name="TopBeam" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.85, 0)
+mesh = SubResource("BoxMesh_4")
