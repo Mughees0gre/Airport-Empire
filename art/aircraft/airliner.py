@@ -93,8 +93,8 @@ for sx in (1, -1):
 # vertical fin: thickness along X. Build as slab rotated: use custom verts.
 def fin(pts_yz, x_half_root, x_half_tip, mat):
     """pts: 4 (y,z) corners: base_le, base_te, tip_le, tip_te."""
-    bl, bt, tl, tt = map(Vector, ((pts_yz[0][0], 0, pts_yz[0][1]), (pts_yz[1][0], 0, pts_yz[1][1]),
-                                  (pts_yz[2][0], 0, pts_yz[2][1]), (pts_yz[3][0], 0, pts_yz[3][1])))
+    bl, bt, tl, tt = map(Vector, ((0, pts_yz[0][0], pts_yz[0][1]), (0, pts_yz[1][0], pts_yz[1][1]),
+                                  (0, pts_yz[2][0], pts_yz[2][1]), (0, pts_yz[3][0], pts_yz[3][1])))
     r = Vector((x_half_root, 0, 0)); t = Vector((x_half_tip, 0, 0))
     vs = [bl + r, bt + r, tt + t, tl + t, bl - r, bt - r, tt - t, tl - t]
     fs = [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (3, 2, 6, 7), (0, 3, 7, 4), (1, 5, 6, 2)]
@@ -123,13 +123,20 @@ def cylinder(cx, cy, cz, r, depth, sides, mat, axis='Y', r2=None):
     fs.append(tuple(sides + s for s in range(sides)))
     b.add(vs, fs, mat)
 
+def box(x0, x1, y0, y1, z0, z1, mat):
+    vs = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
+          (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
+    fs = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (2, 3, 7, 6), (1, 2, 6, 5), (0, 4, 7, 3)]
+    b.add(vs, fs, mat)
+
 for sx in (1, -1):
-    # nacelle: blue cowl, white rear, dark intake
-    cylinder(sx * 6.3, -1.0, 1.25, 1.02, 3.4, 12, BLUE)
-    cylinder(sx * 6.3, 0.75, 1.25, 0.86, 0.12, 12, DARK)          # intake face
-    cylinder(sx * 6.3, -3.1, 1.25, 0.98, 0.8, 12, WHITE, r2=0.62)  # exhaust cone
-    # pylon
-    slab((sx * 6.3, 1.6, 1.75), (sx * 6.3, -2.0, 1.75), (sx * 6.3, 1.2, 2.25), (sx * 6.3, -1.6, 2.25), 0.3, 0.3, WHITE)
+    ex, ey, ez = sx * 6.3, 0.9, 0.66  # nacelle hangs forward and below the wing
+    # nacelle: blue cowl, dark intake, white exhaust cone
+    cylinder(ex, ey, ez, 0.62, 2.8, 12, BLUE)
+    cylinder(ex, ey + 1.13, ez, 0.52, 0.12, 12, DARK)              # intake face
+    cylinder(ex, ey - 1.75, ez, 0.40, 0.8, 12, WHITE, r2=0.56)     # exhaust cone
+    # pylon: white beam from nacelle top to wing leading edge
+    box(ex - 0.16, ex + 0.16, -2.0, -0.1, 0.95, 1.32, WHITE)
 
 # ---------------- landing gear ----------------
 # nose gear
@@ -215,30 +222,35 @@ fill_d = bpy.data.lights.new("Fill", 'SUN'); fill_d.energy = 1.6
 fill = bpy.data.objects.new("Fill", fill_d); scene.collection.objects.link(fill)
 fill.rotation_euler = (math.radians(-35), math.radians(20), math.radians(-140))
 
-cam_d = bpy.data.cameras.new("Cam"); cam_d.type = 'ORTHO'; cam_d.ortho_scale = 38.0
+cam_d = bpy.data.cameras.new("Cam"); cam_d.type = 'ORTHO'; cam_d.ortho_scale = 40.0
 cam = bpy.data.objects.new("Cam", cam_d); scene.collection.objects.link(cam)
 scene.camera = cam
-center = Vector((0, 0, 3.0))
+from mathutils import Matrix
+verts = [v.co.copy() for v in me.vertices]
 
-def look(pos, up, target, scale):
+def look(pos, up, target):
     cam.location = pos
     d = (Vector(target) - Vector(pos)).normalized()
     # build rotation: -Z looks along d, Y is up
     upv = Vector(up).normalized()
     right = d.cross(upv).normalized()
     up2 = right.cross(d).normalized()
-    from mathutils import Matrix
     m = Matrix(((right.x, up2.x, -d.x), (right.y, up2.y, -d.y), (right.z, up2.z, -d.z)))
     cam.rotation_euler = m.to_euler()
-    cam_d.ortho_scale = scale
+    # fit the whole aircraft in frame: project all vertices on the camera axes
+    tgt = Vector(target)
+    ex = max(abs((p - tgt).dot(right)) for p in verts)
+    ey = max(abs((p - tgt).dot(up2)) for p in verts)
+    aspect = scene.render.resolution_x / scene.render.resolution_y
+    cam_d.ortho_scale = max(ex * 2.0, ey * 2.0 * aspect) * 1.12
 
 views = {
-    "front": (Vector((0, 90, 3.0)), (0, 0, 1), center, 38),
-    "side": (Vector((90, 0, 3.0)), (0, 0, 1), center, 38),
-    "top": (Vector((0, 0, 100)), (0, 1, 0), Vector((0, 0, 0)), 38),
+    "front": (Vector((36, 52, 24)), (0, 0, 1), Vector((0, 0, 3.6))),
+    "side": (Vector((90, 0, 4.0)), (0, 0, 1), Vector((0, 0, 3.8))),
+    "top": (Vector((0, -0.001, 100)), (0, 1, 0), Vector((0, 0, 0))),
 }
-for name, (pos, up, tgt, sc) in views.items():
-    look(pos, up, tgt, sc)
+for name, (pos, up, tgt) in views.items():
+    look(pos, up, tgt)
     scene.render.filepath = os.path.join(RENDERS, name + ".png")
     bpy.ops.render.render(write_still=True)
-    print("RENDER", scene.render.filepath)
+    print("RENDER", scene.render.filepath, "ortho=%.1f" % cam_d.ortho_scale)
