@@ -23,11 +23,12 @@ scripts/world/
   airport_world.gd      AirportWorld (RefCounted)  state + registry, kept in step
   placeholder_economy.gd PlaceholderEconomy      demo/test stand-in, never shipped
   sample_airport.gd     SampleAirport            builds the sample world
+  hud_formatter.gd      HudFormatter             read-only display strings
   world_demo.gd         runnable walkthrough
 data/world/
   airport_layout.gd     the sample values, as plain data
 tests/
-  test_world_data.gd    20-case headless suite
+  test_world_data.gd    26-case headless suite
 docs/
   WORLD_DATA_API.md     this file
 ```
@@ -64,6 +65,13 @@ fall in the gap between the core and the landside parcels, which start at
 z = -230. No two footprints overlap; the suite asserts containment, the runway
 position and pairwise separation.
 
+The first airport is the hero slice: **six gates, two of them working.** Gates 0
+and 1 are `OCCUPIED` by flights `FL001` and `FL002`; gates 2-5 are `LOCKED`
+until the player expands. "Working" here means "not locked" — a working gate can
+still be free, occupied, reserved or in maintenance, so
+`working_gate_count()` and `occupied_gate_count()` are different questions.
+`AirportState.gate_summary()` reports the split and the suite asserts 2 of 6.
+
 ---
 
 ## 2. Quick start
@@ -74,7 +82,14 @@ var world = SampleAirport.build_world()          # state + registry + parcels
 print(world.state.airport_name)                  # International Airport
 print(world.state.balance)                       # 24500
 print(world.registry.parcel_count())             # 7
-print(world.state.gate_summary())                # {total: 6, free: 1, occupied: 2}
+print(world.state.gate_summary())
+# {total: 6, working: 2, free: 0, occupied: 2, locked: 4}
+
+# labels, already formatted - no hand-rolled number formatting in the UI
+print(HudFormatter.money_values(world.state))
+# {balance: "24,500", balance_label: "24,500 credits", net: "+24,500", ...}
+print(HudFormatter.gate_values(world.state))
+# {label: "2 of 6 gates working", detail_label: "0 free, 2 occupied, 4 locked", ...}
 
 # what a selection panel shows
 var view := world.parcel_view(&"ne_cargo", world.state.balance)
@@ -139,7 +154,8 @@ Signals: `state_changed`, `financials_changed(balance, total_income, total_expen
 
 Queries: `net_income()`, `can_afford(amount)` (advisory only), `gate(index)`,
 `runway(index)`, `gate_count()`, `free_gate_count()`, `occupied_gate_count()`,
-`operational_runway_count()`, `gate_summary()`, `runway_summary()`,
+`working_gate_count()`, `locked_gate_count()`, `operational_runway_count()`,
+`gate_summary()`, `runway_summary()`,
 `owned_land()`, `locked_land()`, `owned_land_count()`, `locked_land_count()`,
 `land_summary()`, `is_valid()`, `to_dictionary()`.
 
@@ -175,12 +191,19 @@ the data loader (unknown names are reported, never guessed).
 | `requires_parcels` | `Array[StringName]` | parcels that must already be owned |
 
 Helpers: `is_owned()`, `is_locked()`, `is_available()`, `is_expansion_parcel()`,
-`footprint_area()`, `requirements()`, `ownership_label()`,
-`development_label()`, `to_dictionary()`.
+`footprint_area()`, `outline_corners()`, `contains_point(x, z)`,
+`requirements()`, `ownership_label()`, `development_label()`, `to_dictionary()`.
 
 Position and size are **placeholders for the visual world**. Arena 2 owns the
 meshes and may re-place them; the data contract only promises a centre and a
 footprint.
+
+`outline_corners()` returns that footprint as four ground `Vector3` corners in
+order — `(min x, min z)`, `(max x, min z)`, `(max x, max z)`, `(min x, max z)`,
+all at the parcel's `y` — so a decal, selection ring or minimap outline can be
+drawn without re-deriving the maths. `contains_point(x, z)` answers whether a
+world ground position lies inside it, with the borders counted as inside.
+`to_dictionary()` exposes the same corners under `"outline"`.
 
 ---
 
@@ -189,6 +212,13 @@ footprint.
 Collection: `add_parcel`, `add_parcels`, `parcel_ids()`, `has_parcel`,
 `get_parcel`, `parcel_count()`. Duplicate ids, empty ids and non-`LandParcel`
 objects are refused.
+
+Lookup by position: `parcel_at(x, z)` returns the parcel whose footprint contains
+that ground point, or `null` for open ground. Borders are inclusive, so two
+parcels sharing an edge would both match and the **first registered** wins — the
+sample layout deliberately keeps a gap between neighbours, so no point is
+ambiguous. That is the call a map click needs: project the pointer onto the
+ground plane, then ask `parcel_at()`.
 
 Ownership queries: `ownership_of`, `is_owned`, `is_available`, `is_locked`,
 `owned_ids()`, `available_ids()`, `locked_ids()`, `owned_count()`,
@@ -214,6 +244,7 @@ an unknown id, otherwise:
 |---|---|---|
 | `id`, `display_name`, `description` | `String` | header |
 | `position`, `size` | `Vector3`, `Vector2` | map marker / camera focus |
+| `outline` | `Array[Vector3]` | four ground corners for a decal or selection ring |
 | `purchase_price` | `int` | price tag |
 | `ownership`, `ownership_label` | `int`, `String` | badge text and colour |
 | `is_owned`, `is_locked` | `bool` | selected vs blocked art |
@@ -311,7 +342,9 @@ signal and hiding it is a compile error.
 | `state.gate_count()` | `int` | `gates.size()` |
 | `state.free_gate_count()` | `int` | gates with status `FREE` |
 | `state.occupied_gate_count()` | `int` | gates with status `OCCUPIED` |
-| `state.gate_summary()` | `Dictionary` | `{"total": int, "free": int, "occupied": int}` |
+| `state.working_gate_count()` | `int` | gates that are not `LOCKED` (`total - locked`) |
+| `state.locked_gate_count()` | `int` | gates with status `LOCKED` |
+| `state.gate_summary()` | `Dictionary` | `{"total": int, "working": int, "free": int, "occupied": int, "locked": int}` |
 | `state.gate_changed` | signal | `gate_changed(gate_index: int, status: int)` |
 
 Per gate (`GateState`):
@@ -328,6 +361,12 @@ Per gate (`GateState`):
 
 `GateState.Status` values: `FREE = 0`, `OCCUPIED = 1`, `RESERVED = 2`,
 `MAINTENANCE = 3`, `LOCKED = 4`.
+
+The sample airport ships six gates: 0 and 1 `OCCUPIED`, 2-5 `LOCKED`, so
+`gate_summary()` is `{total: 6, working: 2, free: 0, occupied: 2, locked: 4}`.
+A locked gate is not usable and never counts as working; opening one is just
+`state.set_gate_status(index, GateState.Status.FREE)` (the simulation does that,
+the HUD never does).
 
 ### 6.3 Runways
 
@@ -392,6 +431,42 @@ the `LandParcel` object for direct reads (`position`, `size`, `display_name`,
 - `parcel_view()` needs the balance for `can_afford`; pass the number the HUD is
   showing, or `-1` and check `balance_known`.
 - Every price and every money figure in the sample data is a **placeholder**.
+
+### 6.6 Formatted values (`HudFormatter`)
+
+`scripts/world/hud_formatter.gd` — `class_name HudFormatter` — turns the numbers
+above into label strings. Everything is `static` and **read-only**: it reads
+through the public getters, returns fresh dictionaries and never stores, caches
+or writes anything, so it cannot become a second source of truth. It draws
+nothing: no scenes, no `Control` nodes, no theme — Arena 1 still owns the UI.
+
+Primitives, all `int` in and `String` out:
+
+| Call | Result |
+|---|---|
+| `HudFormatter.format_number(24500)` | `"24,500"` — comma grouping; negative-safe (`-1200` → `"-1,200"`) |
+| `HudFormatter.format_money(24500)` | same string as `format_number()`; the name states the intent at the call site |
+| `HudFormatter.format_signed_number(1200)` | `"+1,200"`; `-800` → `"-800"`; `0` → `"0"` (no sign on zero) |
+| `HudFormatter.format_count(1, "gate")` | `"1 gate"`; `format_count(3, "gate")` → `"3 gates"`; `format_count(1480, "passenger")` → `"1,480 passengers"`; pass an explicit plural for irregular words: `format_count(2, "parcel", "parcels")` |
+
+Rows, each a `Dictionary` of ready-to-display strings:
+
+| Call | Keys |
+|---|---|
+| `money_values(state)` | `balance`, `balance_label` (`"24,500 credits"`), `total_income`, `total_income_label` (`"86,300 earned"`), `total_expenses`, `total_expenses_label` (`"61,800 spent"`), `net` (`"+24,500"`, or `"-100"` when spending exceeds income), `net_is_negative` (`bool`, for colour) |
+| `gate_values(state)` | `total`, `working`, `free`, `occupied`, `locked`, `label` (`"2 of 6 gates working"`), `detail_label` (`"0 free, 2 occupied, 4 locked"`) |
+| `flight_values(state)` | `active`, `active_label` (`"3 flights active"`), `passengers` (`"1,480"`), `passenger_label` (`"1,480 passengers"`) |
+| `parcel_values(registry)` | `total`, `owned`, `available`, `locked`, `level`, `level_label` (`"Expansion level 2"`), `owned_label` (`"2 of 7 parcels owned"`), `available_value` (total price of the land on offer, `"25,700"`), `available_value_label` (`"25,700 credits of land on offer"`) |
+
+Counts are strings on purpose: a `Label` wants text, and returning the number as
+a string keeps "6" and "1,480" in the same format as the money. Values are
+grouped by thousands only and are deliberately ASCII — no currency symbol, no
+locale, no decimals. Prefix `"$"` or `"€"` at the call site if a design wants it;
+the numbers stay one format everywhere. Every figure fed in is a placeholder
+(§9), so these strings are for layout, not for balancing.
+
+`world_demo.gd` prints all four rows, so the exact strings are visible without a
+scene.
 
 ## 7. Economy boundary
 
@@ -459,12 +534,23 @@ state_label.text = String(view["ownership_label"])
 Read `world.state.to_dictionary()` for the top bar. Do not write to the state
 directly except through the setters listed in §3.
 
+For the text itself call `HudFormatter.money_values(world.state)`,
+`gate_values(...)`, `flight_values(...)` and `parcel_values(world.registry)`
+(§6.6) instead of formatting numbers by hand — one number format, one place to
+change it. For a click on the map, project the pointer onto the ground plane and
+ask `world.registry.parcel_at(x, z)`; `null` means open ground.
+
 ### Arena 2 — 3D parcel presentation
 
 Read `parcel.position`, `parcel.size`, `parcel.development_type` and
 `parcel.ownership` from `registry.get_parcel(id)` or from
 `registry.parcel_view(id)`. React to `ownership_changed` to swap a locked region
 for an owned one. Presentation never mutates the registry.
+
+For a ground decal or selection ring, `parcel.outline_corners()` gives the four
+corners in order (also available as `view["outline"]`); do not re-derive them
+from `position` and `size`, because the corner order is the contract. Hit
+testing a cursor against the parcels is `registry.parcel_at(x, z)`.
 
 ### Freebuff — flight simulation
 
@@ -490,13 +576,13 @@ must reconcile.
     "id": "ne_cargo",
     "display_name": "Northeast Cargo Yard",
     "description": "Freight apron and warehousing close to the taxiway.",
-    "position": Vector3(260.0, 0.0, -170.0),
-    "size": Vector2(160.0, 120.0),
+    "position": Vector3(620.0, 0.0, 60.0),
+    "size": Vector2(240.0, 180.0),
     "price": 7500,
     "ownership": "available",   # owned | available | locked
     "development": "cargo",     # see LandParcel.DevelopmentType
     "core": false,
-    "neighbours": ["core_terminal", "north_strip"],
+    "neighbours": ["core_terminal"],
     "min_expansion_level": 2,
     "requires": [],
 }
@@ -510,11 +596,18 @@ Add a parcel by adding an entry, listing the id in its neighbours' lists as well
 
 ## 10. Testing
 
-`tests/test_world_data.gd` — 22 cases: sample data parses, airport placeholder
+`tests/test_world_data.gd` — 26 cases: sample data parses, airport placeholder
 values, snapshot keys, refused bad values, gate and runway updates, parcel
-identification, parcel fields, initial ownership, locked vs available, selection
-view fields, parcel layout (landmarks inside the core parcel, runway near
-z = +92, no overlaps), bad input, successful purchase, duplicate purchase,
+identification, parcel fields, parcel outline (corner order, area, contained
+landmark, an outside point), parcel lookup by position (centre, corner, border,
+gap and open ground all answer correctly), initial ownership, locked vs
+available, selection view fields, parcel layout (landmarks inside the core
+parcel, runway near z = +92, no overlaps), gate layout (2 of 6 working, 4
+locked, locked gates not usable, summary keys), hud formatter (grouping at 0,
+999, 1,000, 24,500 and 1,234,567, negative and signed numbers, singular/plural,
+every row checked against exact strings, a deficit state, and that formatting
+changes neither the balance, the ownership nor the level), bad input, successful
+purchase, duplicate purchase,
 insufficient funds, missing economy service, invalid purchase requests (empty
 id, unknown id, locked, requirements, non-dictionary verdict, custom refusal),
 requirements gating, ownership changes, data consistency (symmetric neighbours,
@@ -539,9 +632,12 @@ looks like from outside), when the sample world does not build, when fewer cases
 ran than registered, or when nothing ran at all. A broken script can therefore
 never print `RESULT: PASS`.
 
-**Execution status:** written and statically checked (`gdparse`/`gdlint` clean),
-with the expected numbers cross-checked against a model of the registry rules,
-but **not executed in Godot** — no engine binary was obtainable in the
+**Execution status:** written and statically checked — `gdparse` is clean and
+`gdlint` reports only the repository-wide style notices (`class-definitions-order`
+on the `class_name` scripts and, now that the suite is past 1,000 lines,
+`max-file-lines`). The expected numbers were cross-checked against independent
+models of the registry rules, the parcel geometry and the number formatting, but
+the suite is **not executed in Godot** — no engine binary was obtainable in the
 development sandbox. No pass is claimed.
 
 ---
@@ -562,6 +658,13 @@ development sandbox. No pass is claimed.
   wants a hand-authored level curve must replace that rule.
 - `data/world/airport_layout.gd` is a sample, not a design document: every number
   in it is a placeholder for the first balancing pass.
+- **Formatting is basic on purpose.** `HudFormatter` groups thousands with
+  commas and does nothing else: no locale rules, no currency symbol, no
+  decimals, no compact forms ("24.5k"). A localisation pass replaces it
+  wholesale.
+- **`parcel_at()` is a linear scan over axis-aligned rectangles.** It is meant
+  for clicks, not for per-frame queries over hundreds of parcels, and a
+  non-rectangular parcel would need its own `contains_point()` override.
 
 ---
 
