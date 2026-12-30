@@ -27,6 +27,7 @@ extends SceneTree
 
 const AirportStateScript = preload("res://scripts/world/airport_state.gd")
 const AirportStateStoreScript = preload("res://scripts/world/airport_state_store.gd")
+const ExpansionRulesScript = preload("res://scripts/world/expansion_rules.gd")
 const GateStateScript = preload("res://scripts/world/gate_state.gd")
 const HudFormatterScript = preload("res://scripts/world/hud_formatter.gd")
 const LandParcelScript = preload("res://scripts/world/land_parcel.gd")
@@ -36,7 +37,7 @@ const RunwayStateScript = preload("res://scripts/world/runway_state.gd")
 const SampleAirportScript = preload("res://scripts/world/sample_airport.gd")
 
 ## Number of cases [_init] registers. A short run is a failure.
-const EXPECTED_CASES: int = 28
+const EXPECTED_CASES: int = 29
 
 var _checks: int = 0
 var _failures: int = 0
@@ -73,6 +74,7 @@ func _init() -> void:
 	_run_case("parcel fields", _case_parcel_fields)
 	_run_case("parcel outline", _case_parcel_outline)
 	_run_case("parcel lookup by position", _case_parcel_lookup)
+	_run_case("expansion rules", _case_expansion_rules)
 	_run_case("initial ownership", _case_initial_ownership)
 	_run_case("locked and available", _case_locked_and_available)
 	_run_case("selection view", _case_selection_view)
@@ -537,6 +539,170 @@ func _case_parcel_lookup() -> void:
 	_check(registry.parcel_at(0.0, 205.0) == null, "the gap north of the core is empty")
 	_check(registry.parcel_at(0.0, -1000.0) == null, "far away is empty")
 	_check(registry.parcel_at(-1000.0, 1000.0) == null, "far away diagonally is empty")
+	_done()
+
+
+func _case_expansion_rules() -> void:
+	var world = _make_world()
+	var registry = world.registry
+	var state = world.state
+
+	var rules = ExpansionRulesScript.build_sample()
+	_check_equal(rules.rule_count(), 7, "one expansion rule per parcel")
+	_check_equal(
+		rules.parcel_ids().size(), registry.parcel_count(), "every parcel has a rule"
+	)
+	_check_equal(rules.validate(registry, state.gate_count()).size(), 0, "the sample rules are valid")
+
+	# The airport starts with the core terminal and the northwest apron.
+	var initial: Array = registry.owned_ids()
+	_check(initial.has(&"nw_apron"), "the northwest apron is owned from the start")
+	_check_equal(str(rules.unlocked_gates(initial)), str([0, 1]), "only gates 0 and 1 start unlocked")
+	_check_equal(
+		str(rules.locked_gates(initial, state.gate_count())),
+		str([2, 3, 4, 5]),
+		"gates 2-5 start locked"
+	)
+	_check(rules.is_gate_unlocked(1, initial), "gate 1 is unlocked")
+	_check(not rules.is_gate_unlocked(2, initial), "gate 2 is not unlocked yet")
+	_check_equal(str(rules.gates_for(&"nw_apron")), str([]), "the apron unlocks no gates of its own")
+	_check_equal(str(rules.gates_for(&"ne_cargo")), str([2, 3]), "the cargo yard unlocks gates 2 and 3")
+	_check_equal(
+		str(rules.gates_for(&"north_strip")), str([4, 5]), "the northern strip unlocks gates 4 and 5"
+	)
+
+	# The rules and the gate list agree at the start of the game.
+	for gate_index in state.gate_count():
+		var gate = state.gate(gate_index)
+		_check_equal(
+			gate.is_locked(),
+			not rules.is_gate_unlocked(gate_index, initial),
+			"gate %d matches the expansion rules" % gate_index
+		)
+
+	# Buying the cargo yard opens its stands.
+	_check(
+		registry.set_ownership(&"ne_cargo", LandParcelScript.Ownership.OWNED),
+		"the cargo yard can be marked owned"
+	)
+	var after_cargo: Array = registry.owned_ids()
+	_check_equal(
+		str(rules.unlocked_gates(after_cargo)),
+		str([0, 1, 2, 3]),
+		"buying the cargo yard unlocks two more gates"
+	)
+	_check_equal(
+		str(rules.locked_gates(after_cargo, state.gate_count())), str([4, 5]), "gates 4 and 5 stay locked"
+	)
+
+	# Buying everything opens everything.
+	for parcel_id in registry.parcel_ids():
+		registry.set_ownership(parcel_id, LandParcelScript.Ownership.OWNED)
+	var all_owned: Array = registry.owned_ids()
+	_check_equal(
+		str(rules.unlocked_gates(all_owned)),
+		str([0, 1, 2, 3, 4, 5]),
+		"owning every parcel unlocks every gate"
+	)
+	_check_equal(
+		rules.locked_gates(all_owned, state.gate_count()).size(), 0, "no gate stays locked"
+	)
+	_check_equal(
+		rules.unlocked_areas(all_owned).size(),
+		rules.unlocked_areas(initial).size() + 8,
+		"each bought parcel adds its areas"
+	)
+
+	# Every gate is claimed exactly once and every area sits inside its parcel.
+	for gate_index in state.gate_count():
+		_check(rules.has_gate_rule(gate_index), "gate %d is claimed by a rule" % gate_index)
+		_check(
+			rules.gate_parcel(gate_index) != &"", "gate %d names its parcel" % gate_index
+		)
+	_check(not rules.has_gate_rule(state.gate_count()), "no rule claims a gate that does not exist")
+	_check_equal(str(rules.gate_parcel(0)), str(&"core_terminal"), "gate 0 belongs to the core")
+
+	for parcel_id in rules.parcel_ids():
+		var parcel = registry.get_parcel(parcel_id)
+		_check(parcel != null, "rule parcel %s exists" % String(parcel_id))
+		var areas: Array[Dictionary] = rules.areas_for(parcel_id)
+		_check(areas.size() > 0, "%s unlocks at least one area" % String(parcel_id))
+		for area in areas:
+			var size: Vector2 = area["size"]
+			_check(size.x > 0.0 and size.y > 0.0, "area %s has a footprint" % String(area["id"]))
+			for corner in ExpansionRulesScript.area_corners(area):
+				_check(
+					parcel.contains_point(corner.x, corner.z),
+					"area %s sits inside %s" % [String(area["id"]), String(parcel_id)]
+				)
+
+	# Kinds are the documented ones.
+	_check_equal(
+		rules.areas_of_kind(all_owned, "gate").size(), 3, "three gate areas are in the data"
+	)
+	_check_equal(
+		rules.areas_of_kind(all_owned, "terminal").size(), 2, "two terminal areas are in the data"
+	)
+	_check_equal(
+		rules.areas_of_kind(all_owned, "bogus").size(), 0, "an unknown kind matches nothing"
+	)
+
+	# Broken data is refused, not guessed at.
+	var broken = ExpansionRulesScript.new()
+	var problems: Array = []
+	broken.parse(
+		[
+			{
+				"id": "bad_area",
+				"parcel": "core_terminal",
+				"gates": [0],
+				"areas": [
+					{
+						"id": "outside",
+						"kind": "gate",
+						"label": "Outside the parcel",
+						"position": Vector3(5000.0, 0.0, 5000.0),
+						"size": Vector2(10.0, 10.0),
+					}
+				],
+			}
+		],
+		problems
+	)
+	_check_equal(problems.size(), 0, "the broken rule parses as data")
+	_check(broken.validate(registry).size() > 0, "an area outside its parcel is reported")
+	_check(broken.validate(registry, 1).size() > 0, "a missing gate is reported")
+
+	problems.clear()
+	broken.parse(
+		[
+			{"id": "a", "parcel": "core_terminal", "gates": [0], "areas": []},
+			{"id": "b", "parcel": "ne_cargo", "gates": [0], "areas": []},
+		],
+		problems
+	)
+	_check(problems.size() > 0, "a gate unlocked twice is refused")
+	problems.clear()
+	broken.parse(
+		[
+			{
+				"id": "bad_kind",
+				"parcel": "core_terminal",
+				"gates": [],
+				"areas": [
+					{
+						"id": "hall",
+						"kind": "nonsense",
+						"label": "Hall",
+						"position": Vector3(0.0, 0.0, 0.0),
+						"size": Vector2(10.0, 10.0),
+					}
+				],
+			}
+		],
+		problems
+	)
+	_check(problems.size() > 0, "an unknown area kind is refused")
 	_done()
 
 
@@ -1339,6 +1505,7 @@ func _preflight() -> void:
 	_current_case = "preflight"
 	_check_script("airport_state.gd", AirportStateScript)
 	_check_script("airport_state_store.gd", AirportStateStoreScript)
+	_check_script("expansion_rules.gd", ExpansionRulesScript)
 	_check_script("gate_state.gd", GateStateScript)
 	_check_script("land_parcel.gd", LandParcelScript)
 	_check_script("land_registry.gd", LandRegistryScript)

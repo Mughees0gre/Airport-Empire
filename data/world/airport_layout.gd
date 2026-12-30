@@ -238,3 +238,179 @@ static func parcels() -> Array[Dictionary]:
 	)
 
 	return rows
+
+
+## What owning a parcel unlocks: building areas and gate numbers.
+##
+## One rule per parcel. `gates` are the gate indices the parcel makes available
+## (each index may appear once, across all rules) and `areas` are the building
+## rectangles the parcel opens up. An area must lie fully inside its own parcel -
+## [method ExpansionRules.validate] checks that with
+## [method LandParcel.contains_point] - and `kind` is one of the area kinds in
+## [constant ExpansionRules.AREA_KINDS].
+##
+## The first airport owns the core terminal and the northwest apron, so exactly
+## gates 0 and 1 are unlocked at the start and gates 2-5 stay locked until the
+## cargo yard and the northern strip are bought. Prices are not involved here:
+## unlocking is ownership, spending belongs to the economy service.
+##
+## [b]PLACEHOLDER VALUES.[/b] The footprints are invented to fit the sample
+## parcels, not surveyed; the catalogue in `data/world/build_catalogue.gd`
+## prices what gets built in these areas.
+static func expansion() -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	rows.append(
+		{
+			"id": "core_stands",
+			"parcel": "core_terminal",
+			"gates": [0, 1],
+			"areas": [
+				{
+					"id": "terminal_hall_area",
+					"kind": "terminal",
+					"label": "Terminal hall",
+					"position": Vector3(0.0, 0.0, -25.0),
+					"size": Vector2(240.0, 80.0),
+				},
+				{
+					"id": "apron_stands_area",
+					"kind": "gate",
+					"label": "Apron stands",
+					"position": Vector3(0.0, 0.0, 43.0),
+					"size": Vector2(320.0, 46.0),
+				},
+				{
+					"id": "runway_strip_area",
+					"kind": "runway",
+					"label": "Runway 09/27 strip",
+					"position": Vector3(0.0, 0.0, 92.0),
+					"size": Vector2(620.0, 44.0),
+				},
+			],
+		}
+	)
+	rows.append(
+		{
+			"id": "nw_apron_hardstanding",
+			"parcel": "nw_apron",
+			"gates": [],
+			"areas": [
+				{
+					"id": "nw_hardstanding_area",
+					"kind": "support",
+					"label": "Wide-body hardstanding",
+					"position": Vector3(-620.0, 0.0, 40.0),
+					"size": Vector2(200.0, 120.0),
+				},
+				{
+					"id": "nw_taxiway_area",
+					"kind": "taxiway",
+					"label": "Northwest taxiway link",
+					"position": Vector3(-620.0, 0.0, 130.0),
+					"size": Vector2(200.0, 20.0),
+				},
+			],
+		}
+	)
+	rows.append(
+		{
+			"id": "ne_cargo_apron",
+			"parcel": "ne_cargo",
+			"gates": [2, 3],
+			"areas": [
+				{
+					"id": "cargo_taxiway_area",
+					"kind": "taxiway",
+					"label": "Cargo taxiway",
+					"position": Vector3(620.0, 0.0, -15.0),
+					"size": Vector2(200.0, 20.0),
+				},
+				{
+					"id": "cargo_stands_area",
+					"kind": "gate",
+					"label": "Cargo stands",
+					"position": Vector3(620.0, 0.0, 30.0),
+					"size": Vector2(200.0, 50.0),
+				},
+				{
+					"id": "cargo_terminal_area",
+					"kind": "terminal",
+					"label": "Cargo terminal section",
+					"position": Vector3(620.0, 0.0, 110.0),
+					"size": Vector2(200.0, 60.0),
+				},
+			],
+		}
+	)
+	rows.append(
+		{
+			"id": "north_strip_stands",
+			"parcel": "north_strip",
+			"gates": [4, 5],
+			"areas": [
+				{
+					"id": "north_taxiway_area",
+					"kind": "taxiway",
+					"label": "Northern taxiway",
+					"position": Vector3(0.0, 0.0, 280.0),
+					"size": Vector2(400.0, 20.0),
+				},
+				{
+					"id": "north_stands_area",
+					"kind": "gate",
+					"label": "Remote stands",
+					"position": Vector3(0.0, 0.0, 320.0),
+					"size": Vector2(300.0, 50.0),
+				},
+			],
+		}
+	)
+	rows.append(
+		{
+			"id": "west_fuel_road",
+			"parcel": "west_fuel",
+			"gates": [],
+			"areas": [
+				{
+					"id": "fuel_road_area",
+					"kind": "taxiway",
+					"label": "Fuel farm access road",
+					"position": Vector3(-620.0, 0.0, -140.0),
+					"size": Vector2(200.0, 20.0),
+				},
+			],
+		}
+	)
+	rows.append(
+		{
+			"id": "se_parking_deck",
+			"parcel": "se_parking",
+			"gates": [],
+			"areas": [
+				{
+					"id": "parking_deck_area",
+					"kind": "parking",
+					"label": "Parking deck",
+					"position": Vector3(200.0, 0.0, -330.0),
+					"size": Vector2(280.0, 180.0),
+				},
+			],
+		}
+	)
+	rows.append(
+		{
+			"id": "sw_commercial_plots",
+			"parcel": "sw_commercial",
+			"gates": [],
+			"areas": [
+				{
+					"id": "commercial_plots_area",
+					"kind": "commercial",
+					"label": "Commercial plots",
+					"position": Vector3(-200.0, 0.0, -330.0),
+					"size": Vector2(280.0, 180.0),
+				},
+			],
+		}
+	)
+	return rows
