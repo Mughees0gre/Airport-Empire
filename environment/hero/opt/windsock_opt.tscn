@@ -77,18 +77,22 @@ mesh = SubResource("sub3")
 
 [node name="SockSeg0" type="MeshInstance3D" parent="."]
 transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.55, 6.05, 0)
+cast_shadow = 0
 mesh = SubResource("sub4")
 
 [node name="SockSeg1" type="MeshInstance3D" parent="."]
 transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 1.67, 6.05, 0)
+cast_shadow = 0
 mesh = SubResource("sub5")
 
 [node name="SockSeg2" type="MeshInstance3D" parent="."]
 transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 2.79, 6.05, 0)
+cast_shadow = 0
 mesh = SubResource("sub6")
 
 [node name="SockSeg3" type="MeshInstance3D" parent="."]
 transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 3.91, 6.05, 0)
+cast_shadow = 0
 mesh = SubResource("sub7")
 
 [node name="SupportRing" type="MeshInstance3D" parent="."]

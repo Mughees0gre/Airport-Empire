@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3]
+[gd_scene load_steps=26 format=3]
 
 [ext_resource type="Material" path="res://environment/materials/concrete_mid.tres" id="ext1"]
 [ext_resource type="Material" path="res://environment/materials/grey_metal.tres" id="ext2"]
@@ -14,93 +14,85 @@
 material = ExtResource("ext1")
 size = Vector3(14, 0.18, 8.5)
 
-[sub_resource type="CylinderMesh" id="sub2"]
+[sub_resource type="CylinderMesh" id="subu1"]
 material = ExtResource("ext2")
-top_radius = 0.16
-bottom_radius = 0.2
-height = 3.3
+top_radius = 0.4
+bottom_radius = 0.5
+height = 1
 radial_segments = 12
+rings = 1
 
-[sub_resource type="BoxMesh" id="sub3"]
+[sub_resource type="BoxMesh" id="subu2"]
 material = ExtResource("ext3")
-size = Vector3(0.65, 0.22, 0.65)
+size = Vector3(1, 1, 1)
 
-[sub_resource type="BoxMesh" id="sub4"]
+[sub_resource type="BoxMesh" id="sub2"]
 material = ExtResource("ext4")
 size = Vector3(13.5, 0.32, 8.2)
 
-[sub_resource type="BoxMesh" id="sub5"]
+[sub_resource type="BoxMesh" id="sub3"]
 material = ExtResource("ext5")
 size = Vector3(13.7, 0.42, 0.28)
 
-[sub_resource type="BoxMesh" id="sub6"]
+[sub_resource type="BoxMesh" id="sub4"]
 material = ExtResource("ext6")
 size = Vector3(13.7, 0.42, 0.28)
 
-[sub_resource type="BoxMesh" id="sub7"]
+[sub_resource type="BoxMesh" id="subu3"]
 material = ExtResource("ext7")
-size = Vector3(3.5, 0.1, 2.6)
+size = Vector3(1, 1, 1)
 
-[sub_resource type="BoxMesh" id="sub8"]
+[sub_resource type="BoxMesh" id="subu4"]
 material = ExtResource("ext8")
-size = Vector3(1.5, 0.08, 0.24)
+size = Vector3(1, 1, 1)
 
-[sub_resource type="BoxMesh" id="sub9"]
+[sub_resource type="BoxMesh" id="subu5"]
 material = ExtResource("ext9")
-size = Vector3(0.45, 1.25, 0.32)
+size = Vector3(1, 1, 1)
 
-[sub_resource type="BoxMesh" id="sub10"]
-material = ExtResource("ext8")
-size = Vector3(0.28, 0.18, 0.05)
-
-[sub_resource type="CylinderMesh" id="sub11"]
+[sub_resource type="CylinderMesh" id="subu6"]
 material = ExtResource("ext2")
-top_radius = 0.035
-bottom_radius = 0.035
-height = 0.85
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1
 radial_segments = 8
+rings = 1
 
 [sub_resource type="MultiMesh" id="submm1"]
-mesh = SubResource("sub2")
+mesh = SubResource("subu1")
 transform_format = 1
 instance_count = 4
-buffer = PackedFloat32Array(1, 0, 0, -5.5, 0, 1, 0, 1.8, 0, 0, 1, -3.2, 1, 0, 0, 5.5, 0, 1, 0, 1.8, 0, 0, 1, -3.2, 1, 0, 0, -5.5, 0, 1, 0, 1.8, 0, 0, 1, 3.2, 1, 0, 0, 5.5, 0, 1, 0, 1.8, 0, 0, 1, 3.2)
+buffer = PackedFloat32Array(0.4, 0, 0, -5.5, 0, 3.3, 0, 1.8, 0, 0, 0.4, -3.2, 0.4, 0, 0, 5.5, 0, 3.3, 0, 1.8, 0, 0, 0.4, -3.2, 0.4, 0, 0, -5.5, 0, 3.3, 0, 1.8, 0, 0, 0.4, 3.2, 0.4, 0, 0, 5.5, 0, 3.3, 0, 1.8, 0, 0, 0.4, 3.2)
 
 [sub_resource type="MultiMesh" id="submm2"]
-mesh = SubResource("sub3")
+mesh = SubResource("subu2")
 transform_format = 1
 instance_count = 4
-buffer = PackedFloat32Array(1, 0, 0, -5.5, 0, 1, 0, 0.28, 0, 0, 1, -3.2, 1, 0, 0, 5.5, 0, 1, 0, 0.28, 0, 0, 1, -3.2, 1, 0, 0, -5.5, 0, 1, 0, 0.28, 0, 0, 1, 3.2, 1, 0, 0, 5.5, 0, 1, 0, 0.28, 0, 0, 1, 3.2)
+buffer = PackedFloat32Array(0.65, 0, 0, -5.5, 0, 0.22, 0, 0.28, 0, 0, 0.65, -3.2, 0.65, 0, 0, 5.5, 0, 0.22, 0, 0.28, 0, 0, 0.65, -3.2, 0.65, 0, 0, -5.5, 0, 0.22, 0, 0.28, 0, 0, 0.65, 3.2, 0.65, 0, 0, 5.5, 0, 0.22, 0, 0.28, 0, 0, 0.65, 3.2)
 
 [sub_resource type="MultiMesh" id="submm3"]
-mesh = SubResource("sub7")
+mesh = SubResource("subu3")
 transform_format = 1
 instance_count = 3
-buffer = PackedFloat32Array(1, 0, 0, -4.2, 0, 0.970296, -0.241922, 3.88, 0, 0.241922, 0.970296, -1.4, 1, 0, 0, 0, 0, 0.970296, -0.241922, 3.88, 0, 0.241922, 0.970296, -1.4, 1, 0, 0, 4.2, 0, 0.970296, -0.241922, 3.88, 0, 0.241922, 0.970296, -1.4)
+buffer = PackedFloat32Array(3.5, 0, 0, -4.2, 0, 0.0970296, 0.628997, 3.88, 0, -0.0241922, 2.52277, -1.4, 3.5, 0, 0, 0, 0, 0.0970296, 0.628997, 3.88, 0, -0.0241922, 2.52277, -1.4, 3.5, 0, 0, 4.2, 0, 0.0970296, 0.628997, 3.88, 0, -0.0241922, 2.52277, -1.4)
 
 [sub_resource type="MultiMesh" id="submm4"]
-mesh = SubResource("sub8")
+mesh = SubResource("subu4")
 transform_format = 1
-instance_count = 3
-buffer = PackedFloat32Array(1, 0, 0, -4.2, 0, 1, 0, 3.34, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 3.34, 0, 0, 1, 0, 1, 0, 0, 4.2, 0, 1, 0, 3.34, 0, 0, 1, 0)
+instance_count = 5
+buffer = PackedFloat32Array(1.5, 0, 0, -4.2, 0, 0.08, 0, 3.34, 0, 0, 0.24, 0, 1.5, 0, 0, 0, 0, 0.08, 0, 3.34, 0, 0, 0.24, 0, 1.5, 0, 0, 4.2, 0, 0.08, 0, 3.34, 0, 0, 0.24, 0, 1.5, 0, 0, -3.5, 0, 0.08, 0, 1.18, 0, 0, 0.24, 3.73, 1.5, 0, 0, 3.5, 0, 0.08, 0, 1.18, 0, 0, 0.24, 3.73)
 
 [sub_resource type="MultiMesh" id="submm5"]
-mesh = SubResource("sub9")
+mesh = SubResource("subu5")
 transform_format = 1
 instance_count = 2
-buffer = PackedFloat32Array(1, 0, 0, -3.5, 0, 1, 0, 0.78, 0, 0, 1, 3.55, 1, 0, 0, 3.5, 0, 1, 0, 0.78, 0, 0, 1, 3.55)
+buffer = PackedFloat32Array(0.45, 0, 0, -3.5, 0, 1.25, 0, 0.78, 0, 0, 0.32, 3.55, 0.45, 0, 0, 3.5, 0, 1.25, 0, 0.78, 0, 0, 0.32, 3.55)
 
 [sub_resource type="MultiMesh" id="submm6"]
-mesh = SubResource("sub10")
-transform_format = 1
-instance_count = 2
-buffer = PackedFloat32Array(1, 0, 0, -3.5, 0, 1, 0, 1.18, 0, 0, 1, 3.73, 1, 0, 0, 3.5, 0, 1, 0, 1.18, 0, 0, 1, 3.73)
-
-[sub_resource type="MultiMesh" id="submm7"]
-mesh = SubResource("sub11")
+mesh = SubResource("subu6")
 transform_format = 1
 instance_count = 4
-buffer = PackedFloat32Array(1, 0, 0, -5.8, 0, 1, 0, 0.55, 0, 0, 1, -3.85, 1, 0, 0, -5.25, 0, 1, 0, 0.55, 0, 0, 1, -3.85, 1, 0, 0, -4.7, 0, 1, 0, 0.55, 0, 0, 1, -3.85, 1, 0, 0, -4.15, 0, 1, 0, 0.55, 0, 0, 1, -3.85)
+buffer = PackedFloat32Array(0.07, 0, 0, -5.8, 0, 0.85, 0, 0.55, 0, 0, 0.07, -3.85, 0.07, 0, 0, -5.25, 0, 0.85, 0, 0.55, 0, 0, 0.07, -3.85, 0.07, 0, 0, -4.7, 0, 0.85, 0, 0.55, 0, 0, 0.07, -3.85, 0.07, 0, 0, -4.15, 0, 0.85, 0, 0.55, 0, 0, 0.07, -3.85)
 
 [node name="ParkingCanopy" type="Node3D"]
 
@@ -108,35 +100,33 @@ buffer = PackedFloat32Array(1, 0, 0, -5.8, 0, 1, 0, 0.55, 0, 0, 1, -3.85, 1, 0, 
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0)
 mesh = SubResource("sub1")
 
-[node name="MM_grey_metal_CylinderMesh_4" type="MultiMeshInstance3D" parent="."]
+[node name="MM_grey_metal_CylinderMesh_4_1" type="MultiMeshInstance3D" parent="."]
 multimesh = SubResource("submm1")
 
-[node name="MM_concrete_dark_BoxMesh_4" type="MultiMeshInstance3D" parent="."]
+[node name="MM_concrete_dark_BoxMesh_4_2" type="MultiMeshInstance3D" parent="."]
 multimesh = SubResource("submm2")
 
 [node name="Roof" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.55, 0)
-mesh = SubResource("sub4")
+mesh = SubResource("sub2")
 
 [node name="RoofEdgeFront" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.42, 4.15)
-mesh = SubResource("sub5")
+mesh = SubResource("sub3")
 
 [node name="RoofEdgeBack" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.42, -4.15)
-mesh = SubResource("sub6")
+mesh = SubResource("sub4")
 
-[node name="MM_solar_panel_BoxMesh_3" type="MultiMeshInstance3D" parent="."]
+[node name="MM_solar_panel_BoxMesh_3_3" type="MultiMeshInstance3D" parent="."]
 multimesh = SubResource("submm3")
 
-[node name="MM_lamp_lens_BoxMesh_3" type="MultiMeshInstance3D" parent="."]
+[node name="MM_lamp_lens_BoxMesh_5_4" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm4")
 
-[node name="MM_blue_grey_panel_BoxMesh_2" type="MultiMeshInstance3D" parent="."]
+[node name="MM_blue_grey_panel_BoxMesh_2_5" type="MultiMeshInstance3D" parent="."]
 multimesh = SubResource("submm5")
 
-[node name="MM_lamp_lens_BoxMesh_2" type="MultiMeshInstance3D" parent="."]
+[node name="MM_grey_metal_CylinderMesh_4_6" type="MultiMeshInstance3D" parent="."]
 multimesh = SubResource("submm6")
-
-[node name="MM_grey_metal_CylinderMesh_4" type="MultiMeshInstance3D" parent="."]
-multimesh = SubResource("submm7")

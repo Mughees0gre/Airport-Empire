@@ -97,3 +97,23 @@ run `environment/hero/tools/merge_hero_and_save.gd` in the Godot 4.8 editor (Sur
 ResourceSaver; instructions in the script header). It writes a flattened, engine-encoded
 `hero_terminal_demo_merged.tscn`. NOT VERIFIED until run in Godot 4.8 (sandbox has no engine;
 the script only passed a GDScript syntax parse via gdtoolkit).
+
+## CORRECTION 2 (rendering bugs at d5b844b) — fix in this commit
+Owner report: d5b844b loads but renders wrong in Godot 4.8.
+1. Duplicate sibling node names (e.g. several `MM_hero_aircraft_white_BoxMesh_2`) caused lost
+   wings/roof segments. Fixed: every node in every hero/opt scene now has a unique name
+   (grouper enforces a per-scene unique-name pass; expanded-instance collisions included).
+2. MultiMesh buffer basis was transposed. Fixed to row layout
+   (xx,xy,xz,ox, yx,yy,yz,oy, zx,zy,zz,oz in tscn text naming) — off-diagonals swapped.
+3. Static check added and committed: `environment/hero/tools/validate_hero_scenes.py`
+   (fails on duplicate sibling names, buffer-length mismatches, unresolved refs,
+   load_steps errors, ArrayMesh/literal-quote/bare-line defects). PASS (21 scenes).
+4. Draw calls: owner measured 775 with 1+2 fixed on their copy; target <300. This commit
+   groups repeats harder — unit Box/Cylinder/Sphere primitives per (material, class) with
+   instance-scale baked into MultiMesh transforms (engine primitives only, no mesh bytes
+   hand-written; segment counts/tapers preserved) — and sets cast_shadow=0 on small-detail
+   materials (markings, glass, lamps, cones, grass stripes, gravel, hedges).
+   Static counts: authored hero/scenes 258 -> 138 render nodes; expanded demo 670 -> 374
+   (289 still shadow-casting). Actual draw calls: NOT VERIFIED here (no engine in sandbox);
+   owner re-measure required. If still >300, run tools/merge_hero_and_save.gd for the
+   flattened demo (expected ~40 nodes).
