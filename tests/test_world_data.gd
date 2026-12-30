@@ -575,7 +575,9 @@ func _case_expansion_rules() -> void:
 	_check(rules.is_gate_unlocked(1, initial), "gate 1 is unlocked")
 	_check(not rules.is_gate_unlocked(2, initial), "gate 2 is not unlocked yet")
 	_check_equal(str(rules.gates_for(&"nw_apron")), str([]), "the apron unlocks no gates of its own")
-	_check_equal(str(rules.gates_for(&"ne_cargo")), str([2, 3]), "the cargo yard unlocks gates 2 and 3")
+	_check_equal(
+		str(rules.gates_for(&"ne_cargo")), str([2, 3]), "the cargo yard unlocks gates 2 and 3"
+	)
 	_check_equal(
 		str(rules.gates_for(&"north_strip")), str([4, 5]), "the northern strip unlocks gates 4 and 5"
 	)
@@ -1078,7 +1080,10 @@ func _case_terminal_capacity() -> void:
 		"and leaves 430 spare seats"
 	)
 	var ratio: float = capacity.occupancy_ratio(schedule, [], catalogue)
-	_check(absf(ratio - 1.04) < 0.001, "the peak fills 104% of the base terminal (got %s)" % str(ratio))
+	_check(
+		absf(ratio - 1.04) < 0.001,
+		"the peak fills 104% of the base terminal (got %s)" % str(ratio)
+	)
 	var calm: float = capacity.occupancy_ratio(
 		schedule, [&"terminal_section_basic"], catalogue
 	)
