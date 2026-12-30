@@ -29,6 +29,7 @@ const AirportStateScript = preload("res://scripts/world/airport_state.gd")
 const AirportStateStoreScript = preload("res://scripts/world/airport_state_store.gd")
 const BuildCatalogueScript = preload("res://scripts/world/build_catalogue.gd")
 const ExpansionRulesScript = preload("res://scripts/world/expansion_rules.gd")
+const FlightScheduleScript = preload("res://scripts/world/flight_schedule.gd")
 const GateStateScript = preload("res://scripts/world/gate_state.gd")
 const HudFormatterScript = preload("res://scripts/world/hud_formatter.gd")
 const LandParcelScript = preload("res://scripts/world/land_parcel.gd")
@@ -38,7 +39,7 @@ const RunwayStateScript = preload("res://scripts/world/runway_state.gd")
 const SampleAirportScript = preload("res://scripts/world/sample_airport.gd")
 
 ## Number of cases [_init] registers. A short run is a failure.
-const EXPECTED_CASES: int = 30
+const EXPECTED_CASES: int = 31
 
 var _checks: int = 0
 var _failures: int = 0
@@ -77,6 +78,7 @@ func _init() -> void:
 	_run_case("parcel lookup by position", _case_parcel_lookup)
 	_run_case("expansion rules", _case_expansion_rules)
 	_run_case("build catalogue", _case_build_catalogue)
+	_run_case("flight schedule", _case_flight_schedule)
 	_run_case("initial ownership", _case_initial_ownership)
 	_run_case("locked and available", _case_locked_and_available)
 	_run_case("selection view", _case_selection_view)
@@ -899,6 +901,112 @@ func _case_build_catalogue() -> void:
 	_done()
 
 
+func _case_flight_schedule() -> void:
+	var world = _make_world()
+	var state = world.state
+	var rules = ExpansionRulesScript.build_sample()
+	var schedule = FlightScheduleScript.build_sample()
+
+	_check_equal(schedule.flight_count(), 8, "eight flights in the day")
+	_check_equal(schedule.ids().size(), 8, "every flight has an id")
+	_check_equal(schedule.validate(state.gate_count()).size(), 0, "the sample schedule is valid")
+	_check_equal(schedule.gate_conflicts().size(), 0, "no two flights share a gate at once")
+
+	var first: Dictionary = schedule.flight(&"FL001")
+	_check_equal(String(first["airline"]), "Northwind Air", "the airline is in the data")
+	_check_equal(String(first["aircraft"]), "small", "the aircraft type is in the data")
+	_check_equal(int(first["gate"]), 0, "FL001 is assigned to gate 0")
+	_check_equal(int(first["arrival"]), 420, "FL001 arrives at minute 420")
+	_check_equal(int(first["departure"]), 495, "FL001 leaves at minute 495")
+	_check_equal(schedule.gate_of(&"FL001"), 0, "gate_of agrees with the row")
+	_check_equal(schedule.duration_minutes(&"FL001"), 75, "FL001 is on the ground for 75 minutes")
+	_check_equal(schedule.duration_minutes(&"nope"), 0, "an unknown flight has no duration")
+	_check(not schedule.has_flight(&"nope"), "an unknown flight is not found")
+	_check_equal(schedule.flight(&"nope").size(), 0, "an unknown flight returns nothing")
+	_check_equal(schedule.flight_at(99).size(), 0, "an out-of-range index returns nothing")
+
+	# Times are minutes after midnight, printed as a clock.
+	_check_equal(FlightScheduleScript.time_label(420), "07:00", "420 is 07:00")
+	_check_equal(FlightScheduleScript.time_label(495), "08:15", "495 is 08:15")
+	_check_equal(FlightScheduleScript.time_label(0), "00:00", "0 is midnight")
+	_check_equal(FlightScheduleScript.time_label(1505), "01:05", "past midnight wraps")
+	_check_equal(FlightScheduleScript.time_label(-1), "23:59", "before midnight wraps backwards")
+
+	# Queries the interface needs.
+	_check_equal(schedule.flights_at_gate(0).size(), 2, "gate 0 is used twice")
+	_check_equal(schedule.flights_at_gate(3).size(), 2, "gate 3 is used twice")
+	_check_equal(schedule.flights_at_gate(9).size(), 0, "an unused gate has no flights")
+	_check_equal(schedule.flights_between(420, 560).size(), 3, "three flights arrive in the morning")
+	_check_equal(schedule.flights_between(0, 420).size(), 0, "nothing arrives before the first flight")
+	_check_equal(schedule.flights_between(1030, 1440).size(), 0, "nothing arrives after the last")
+	_check(schedule.is_gate_free(3, 800, 930), "gate 3 is free between its two flights")
+	_check(not schedule.is_gate_free(3, 750, 800), "gate 3 is busy while FL005 is there")
+	_check(schedule.is_gate_free(9, 0, 1440), "an unused gate is free all day")
+
+	# The two working gates are the two flights already standing there, and the
+	# rest of the day needs expansion.
+	_check_equal(String(state.gate(0).flight_id), "FL001", "gate 0 holds FL001")
+	_check_equal(String(state.gate(1).flight_id), "FL002", "gate 1 holds FL002")
+	var initial: Array = world.registry.owned_ids()
+	var locked_gates: Array[int] = rules.locked_gates(initial, state.gate_count())
+	var unlocked_gates: Array[int] = rules.unlocked_gates(initial)
+	_check_equal(str(locked_gates), str([2, 3, 4, 5]), "gates 2-5 start locked")
+	_check_equal(
+		schedule.flights_at_gates(locked_gates).size(),
+		5,
+		"five of the day's flights are on locked gates"
+	)
+	_check_equal(
+		schedule.flights_at_gates(unlocked_gates).size(),
+		3,
+		"three of them are on the two working gates"
+	)
+
+	# Broken rows are refused, and overlapping gate use is reported.
+	var broken = FlightScheduleScript.new()
+	var problems: Array = []
+	broken.parse(
+		[{"flight_id": "X1", "aircraft": "small", "arrival": 100, "departure": 90, "gate": 0}],
+		problems
+	)
+	_check(problems.size() > 0, "a departure before arrival is refused")
+	problems.clear()
+	broken.parse(
+		[{"flight_id": "X2", "aircraft": "balloon", "arrival": 10, "departure": 20, "gate": 0}],
+		problems
+	)
+	_check(problems.size() > 0, "an unknown aircraft is refused")
+	problems.clear()
+	broken.parse(
+		[{"flight_id": "X3", "aircraft": "small", "arrival": -5, "departure": 20, "gate": 0}],
+		problems
+	)
+	_check(problems.size() > 0, "a negative arrival is refused")
+	problems.clear()
+	broken.parse(
+		[
+			{"flight_id": "X4", "aircraft": "small", "arrival": 10, "departure": 20, "gate": 0},
+			{"flight_id": "X4", "aircraft": "small", "arrival": 30, "departure": 40, "gate": 0},
+		],
+		problems
+	)
+	_check(problems.size() > 0, "a duplicate flight id is refused")
+	problems.clear()
+	broken.parse(
+		[
+			{"flight_id": "A1", "aircraft": "small", "arrival": 100, "departure": 200, "gate": 0},
+			{"flight_id": "A2", "aircraft": "small", "arrival": 150, "departure": 250, "gate": 0},
+		],
+		problems
+	)
+	_check_equal(problems.size(), 0, "overlapping rows still parse")
+	_check_equal(broken.gate_conflicts().size(), 1, "the overlap is reported as a conflict")
+	_check(broken.validate().size() > 0, "and validate() reports it")
+	_check(broken.validate(1).size() > 0, "a gate past the gate list is reported")
+	_check_equal(broken.to_rows().size(), 2, "rows round trip out of the schedule")
+	_done()
+
+
 func _case_initial_ownership() -> void:
 	var registry = SampleAirportScript.build_registry()
 	var owned: Array[StringName] = registry.owned_ids()
@@ -1700,6 +1808,7 @@ func _preflight() -> void:
 	_check_script("airport_state_store.gd", AirportStateStoreScript)
 	_check_script("expansion_rules.gd", ExpansionRulesScript)
 	_check_script("build_catalogue.gd", BuildCatalogueScript)
+	_check_script("flight_schedule.gd", FlightScheduleScript)
 	_check_script("gate_state.gd", GateStateScript)
 	_check_script("land_parcel.gd", LandParcelScript)
 	_check_script("land_registry.gd", LandRegistryScript)
