@@ -11,7 +11,7 @@ integrator owns all state changes.
 ```
 ui/
   theme/ui_theme.tres          The Theme resource (one file, all tokens)
-  hud.tscn / hud.gd            Gameplay HUD (top bar, flight list, gates, bottom bar)
+  hud.tscn / hud.gd            Gameplay HUD (top bar, Flights/Gates/Land side panels, bottom bar)
   components/
     top_bar.tscn/.gd           Money / Passengers / Flights chips + pause button
     stat_chip.tscn/.gd         Label + value chip (gold money variant)
@@ -24,7 +24,7 @@ ui/
     land_purchase_panel.tscn/.gd  Parcel purchase panel (4 display states)
   demo/ui_demo.tscn/.gd        Demo scene: state switcher + sample data
   tools/                       Headless checkers (dev only, not in main scene)
-  screenshots/                 Captured renders at 1280x720 and 2400x1080
+  screenshots/                 Captured demo renders (ui_1280x720_*, ui_2400x1080_*)
 ```
 
 World note (from the current brief): terminal near origin, airside +Z,
@@ -97,6 +97,7 @@ bar in the gate panel).
 
 ### Land panel (`LandPurchasePanel.set_parcel_view`)
 
+The land panel is part of the HUD: `hud.get_land_panel()` returns it.
 Consumes a `LandRegistry.parcel_view(id, balance)` dictionary (API §5.1):
 `id:StringName`, `display_name`, `description`, `development_label`,
 `purchase_price:int`, `ownership_label`, `is_owned:bool`, `is_locked:bool`,
@@ -115,7 +116,8 @@ Emitted by this package:
 | Signal | From | Args | Meaning |
 |---|---|---|---|
 | `flight_selected` | `hud.gd` | `flight_id: StringName` | Flight row tapped; HUD already updated its detail block |
-| `land_requested` | `hud.gd` | — | Bottom-bar "Land" button |
+| `land_requested` | `hud.gd` | — | Bottom-bar "Land" button tapped (HUD then opens the land panel) |
+| `panel_changed` | `hud.gd` | `panel: StringName` | Open side panel changed; `""` = all closed |
 | `pause_requested` | `hud.gd` | — | Top-bar pause button (component-internal, re-emitted) |
 | `selected` | `flight_row.gd` | `flight_id: StringName` | Row tapped / `ui_accept` |
 | `purchase_requested` | `land_purchase_panel.gd` | `parcel_id: StringName` | Buy pressed **and** confirm dialog accepted |
@@ -149,34 +151,71 @@ economy validator (API §6.1); refresh the panel from a fresh `parcel_view`.
 
 Anchors + containers only (no fixed positions). Project stretch is
 `canvas_items` + `expand` from the engine-default 1152×648 base, so wider
-windows grow the centre (verified: logical centre 476px at 1280×720 →
-764px at 2400×1080). Flight and gate panels collapse to a 64px rail
-(`set_flight_panel_collapsed(bool)` / `set_gate_panel_collapsed(bool)`, also
-via their Hide buttons and the bottom bar). Minimum touch target 48px.
+windows grow the centre.
+
+- **Side panels start closed** (Flights, Gates, Land). The centre shows the
+  3D airport full width.
+- **Open from the bottom bar, one at a time.** Bottom-bar buttons Flights /
+  Gates / Land call `hud.toggle_panel(name)`; pressing it again closes it.
+  Opening one panel closes the other two. The "Hide" button in a panel
+  header closes it. `hud.get_open_panel()` returns `"flights"`, `"gates"`,
+  `"land"` or `""`; `hud.panel_changed(panel)` fires on every change.
+- **Panel width: 252 canvas units = 280 px on a 1280×720 window**
+  (`hud.PANEL_WIDTH`). The rest of the width (~70%) stays clear.
+- **Land panel lives inside the HUD** (`hud.get_land_panel()` /
+  `%LandPanel`), in the same right-hand slot as the Gate panel. Because only
+  one panel is open at a time, the Land panel and the Gate panel are never
+  both visible, so they cannot overlap. (The old demo overlay that floated
+  over the Gate panel is removed.)
+- **Slim bars:** top bar and bottom bar are 56 canvas units tall (about
+  62 px at 1280×720), down from 72 (80 px). Chips are 32 units tall. Bar
+  buttons keep the 48 px touch target.
+- **Panel widths:** 252 units. "about 280 px at 1280x720" exact.
+- Flight rows use three compact lines (code + gate, status, aircraft ·
+  route) so they fit 252 units without overflow. Gate rows wrap.
+- Compatibility helpers `set_flight_panel_collapsed(bool)` /
+  `set_gate_panel_collapsed(bool)` still exist: `true` closes that panel,
+  `false` opens it (closing the others).
 
 ## Verification (what was actually run)
 
-Run in this sandbox with **Godot 4.5.1-stable** (headless + Xvfb/OpenGL3) —
-a 4.8 binary was not obtainable here, so **behaviour on Godot 4.8 exactly,
-and on Android hardware, is NOT VERIFIED**. All resources use plain
-format-3 scenes/themes with no 4.8-only APIs, but re-run the tools below on
-4.8 before shipping.
+Run on **Godot 4.8-stable** (win64) on 2026-12-30. Android hardware is
+NOT VERIFIED.
 
 ```bash
-godot --headless --path . --script res://ui/tools/check_resources.gd -- res://ui/theme/ui_theme.tres
-godot --headless --path . --script res://ui/tools/smoke_components.gd   # 8 components instantiate + APIs
-godot --headless --path . --script res://ui/tools/smoke_hud.gd          # sample state -> panels/centre rects
-godot --headless --path . --script res://ui/tools/smoke_land.gd         # 4 land states + buy flow
-godot --headless --path . --script res://ui/tools/smoke_demo.gd         # demo state switching + mock purchase
-xvfb-run -a godot --path . --resolution 1280x720  --script res://ui/tools/layout_check.gd -- 1280x720   # 15 PASS
-xvfb-run -a godot --path . --resolution 2400x1080 --script res://ui/tools/layout_check.gd -- 2400x1080  # 15 PASS
-xvfb-run -a godot --path . --resolution 1280x720  --script res://ui/tools/capture.gd -- res://ui/demo/ui_demo.tscn ui/screenshots/demo_1280x720.png
+godot --headless --path . --script res://ui/tools/check_resources.gd -- res://ui/theme/ui_theme.tres res://ui/hud.tscn res://ui/demo/ui_demo.tscn
+godot --headless --path . --script res://ui/tools/smoke_components.gd   # 9 components instantiate + APIs, failures=0
+godot --headless --path . --script res://ui/tools/smoke_hud.gd          # sample state -> panel rects OK
+godot --headless --path . --script res://ui/tools/smoke_land.gd         # 4 land states + buy flow, failures=0
+godot --headless --path . --script res://ui/tools/smoke_demo.gd         # panels closed/one-at-a-time, gate sample, 4 land states, mock purchase, failures=0
+godot --path . --resolution 1280x720 --script res://ui/tools/layout_check.gd -- 1280x720      # 0 failures
+godot --headless --path . --script res://ui/tools/layout_check.gd -- 2400x1080 offscreen      # 0 failures
+godot --path . --resolution 1280x720 --script res://ui/tools/capture.gd -- res://ui/demo/ui_demo.tscn ui/screenshots/ui_1280x720_gates.png gates
+godot --path . --resolution 1280x720 --script res://ui/tools/capture.gd -- res://ui/demo/ui_demo.tscn ui/screenshots/ui_1280x720_land.png affordable
+godot --path . --resolution 400x300  --script res://ui/tools/capture.gd -- res://ui/demo/ui_demo.tscn ui/screenshots/ui_2400x1080_gates.png gates 2400x1080
+godot --path . --resolution 400x300  --script res://ui/tools/capture.gd -- res://ui/demo/ui_demo.tscn ui/screenshots/ui_2400x1080_land.png affordable 2400x1080
 ```
 
-A harmless `ERR_CANT_OPEN` audio warning appears under Xvfb (no audio
-device in sandbox); it does not affect UI rendering. Known cosmetic: the
-flight list's scrollbar can show while content just fits (ScrollContainer
-auto mode) — functional, unfixed.
+Notes:
+
+- 1280x720 layout check ran in a real 1280x720 window. 2400x1080 could not
+  open as a window on this desktop (it was clamped to ~1924x1055), so it ran
+  `offscreen`: a SubViewport of the 2400x1080 canvas size (1440x648 at the
+  project's `canvas_items`/`expand` stretch). Same layout math as the window.
+- 2400x1080 screenshots use the same offscreen method (target 2400x1080
+  px, canvas 1440x648 scaled by 1.667). 1280x720 screenshots are window
+  captures.
+- Backdrop for the demo is a flat mid-grey `Color(0.5, 0.5, 0.5)` (no hero
+  slice in this branch). It is not the 3D world.
+- Layout check verifies: panels closed at start, one open at a time from
+  the bottom bar, panel width 252 canvas / 280 px at 1280x720, bars 56
+  units, Land and Gate never both visible and same right slot, centre
+  clear, contents inside panels, touch targets >= 48, demo sample has 4
+  gates with gates 1-2 working and 3-4 locked.
+- Screenshots in `ui/screenshots/`: `ui_1280x720_gates.png`,
+  `ui_1280x720_land.png`, `ui_2400x1080_gates.png`, `ui_2400x1080_land.png`
+  (the older `demo_*.png` files were removed; they showed the old always-open
+  panels).
 
 ## Choices made (overnight log)
 
@@ -197,3 +236,14 @@ auto mode) — functional, unfixed.
    uses "Hide" / ">" / "<" text buttons (no icon font dependency).
 7. Centre placeholder label "Airport" exists so the clear centre reads in
    the demo; delete it when the 3D view is behind the HUD.
+8. Side panels are now 252 canvas units (280 px at 1280x720) and closed by
+   default. Flight rows were re-laid out to three lines to fit 252 units
+   without overflow. The confirm dialog panel min width was reduced to 220
+   units so it fits inside the 252-unit land panel.
+9. The land panel moved into the HUD (same right slot as the gate panel).
+   The demo no longer overlays a separate land panel, so land and gate can
+   never overlap.
+10. Demo gates: Gate 1 Occupied (FL001), Gate 2 Free; Gates 3 and 4 locked.
+   Gate summary counts working gates only and adds the locked count.
+11. Demo backdrop is mid-grey; a real hero slice was not added to this
+   branch.
