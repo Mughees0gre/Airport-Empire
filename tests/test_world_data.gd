@@ -16,6 +16,12 @@ extends SceneTree
 ## print PASS. The run also fails when the sample world does not build or when
 ## fewer cases ran than expected.
 ##
+## [b]A case that dies fails the run.[/b] Every case ends with `_done()`; if a
+## script error stops a case before that marker, the harness records a failure
+## instead of letting the rest of the case be skipped silently. Dictionary keys
+## are read through `_value()` / `_require_keys()`, so a missing key is a normal
+## failing check rather than an engine error.
+##
 ## The suite uses the public API only and takes its expected values from the
 ## sample layout, never from magic numbers where the data can answer.
 
@@ -35,6 +41,7 @@ var _checks: int = 0
 var _failures: int = 0
 var _cases: int = 0
 var _current_case: String = ""
+var _case_completions: int = 0
 var _scripts_ok: bool = true
 
 var _purchase_events: Array = []
@@ -129,6 +136,7 @@ func _case_parcel_layout() -> void:
 		if parcel.is_core:
 			continue
 		_check(not _overlaps(parcel, core), "%s stays outside the core" % String(parcel.id))
+	_done()
 
 
 func _case_bad_input() -> void:
@@ -206,6 +214,7 @@ func _case_bad_input() -> void:
 	var parsed: Array = SampleAirportScript.parse_parcels(specs, problems)
 	_check_equal(parsed.size(), LayoutScript.parcels().size(), "the duplicate parcel was dropped")
 	_check(_mentions(problems, "duplicate id"), "the duplicate id was reported")
+	_done()
 
 
 func _case_sample_data_parses() -> void:
@@ -230,6 +239,7 @@ func _case_sample_data_parses() -> void:
 	for problem in data_problems:
 		_check(false, "data problem: %s" % problem)
 	_check_equal(data_problems.size(), 0, "sample data is consistent")
+	_done()
 
 
 func _case_airport_placeholder_values() -> void:
@@ -271,6 +281,7 @@ func _case_airport_placeholder_values() -> void:
 	_check_equal(state.working_gate_count(), 2, "two working gates")
 	_check_equal(state.locked_gate_count(), 4, "four locked gates")
 	_check_equal(state.operational_runway_count(), 1, "one operational runway")
+	_done()
 
 
 func _case_state_snapshot() -> void:
@@ -309,6 +320,7 @@ func _case_state_snapshot() -> void:
 		world.registry.parcel_count(),
 		"owned plus locked covers every parcel"
 	)
+	_done()
 
 
 func _case_state_rejects_bad_values() -> void:
@@ -334,6 +346,7 @@ func _case_state_rejects_bad_values() -> void:
 	_check(not state.set_gate_status(0, 99), "unknown gate status refused")
 	_check(not state.set_runway_status(0, 99), "unknown runway status refused")
 	_check_equal(state.gate_count(), LayoutScript.gates().size(), "gates unchanged")
+	_done()
 
 
 func _case_gate_layout() -> void:
@@ -359,6 +372,7 @@ func _case_gate_layout() -> void:
 	_check_equal(int(summary["free"]), 0, "summary free")
 	_check_equal(int(summary["occupied"]), 2, "summary occupied")
 	_check_equal(int(summary["locked"]), 4, "summary locked")
+	_done()
 
 
 func _case_gate_and_runway_updates() -> void:
@@ -385,6 +399,7 @@ func _case_gate_and_runway_updates() -> void:
 	_check(state.set_runway_status(1, RunwayStateScript.Status.OPEN), "runway 1 can open")
 	_check(bool(state.runway(1).is_operational()), "runway 1 is operational again")
 	_check_equal(state.operational_runway_count(), 2, "both runways operational")
+	_done()
 
 
 func _case_parcel_identification() -> void:
@@ -405,6 +420,7 @@ func _case_parcel_identification() -> void:
 	_check(registry.get_parcel(&"parcel_moon") == null, "unknown id returns null")
 	_check(not registry.has_parcel(&"parcel_moon"), "unknown id is not registered")
 	_check_equal(registry.ownership_of(&"parcel_moon"), -1, "unknown ownership is -1")
+	_done()
 
 
 func _case_parcel_fields() -> void:
@@ -434,6 +450,7 @@ func _case_parcel_fields() -> void:
 		else:
 			_check(parcel.purchase_price > 0, "expansion land has a price")
 	_check_equal(core_count, 1, "exactly one core parcel")
+	_done()
 
 
 func _case_parcel_outline() -> void:
@@ -457,7 +474,12 @@ func _case_parcel_outline() -> void:
 		for corner in corners:
 			_check_equal(corner.y, 0.0, "corner sits on the ground plane")
 			_check(parcel.contains_point(corner.x, corner.z), "a corner is inside its parcel")
-		_check_equal(int(parcel.to_dictionary()["outline"].size()), 4, "outline is in the data")
+		var data: Dictionary = parcel.to_dictionary()
+		var outline = _value(data, "outline", "%s.to_dictionary()" % String(parcel_id))
+		_check(outline is Array, "%s outline is an array" % String(parcel_id))
+		if outline is Array:
+			_check_equal(int(outline.size()), 4, "outline is in the data")
+			_check_equal(outline[0], corners[0], "outline starts at the first corner")
 
 	var core = registry.get_parcel(&"core_terminal")
 	for landmark in LayoutScript.landmarks():
@@ -470,6 +492,18 @@ func _case_parcel_outline() -> void:
 	# Outside points.
 	_check(not core.contains_point(0.0, 151.0), "a point beyond the core is outside it")
 	_check(not core.contains_point(-351.0, 0.0), "a point west of the core is outside it")
+
+	# The outline belongs to to_dictionary(); requirements() stays as documented.
+	var requirements: Dictionary = core.requirements()
+	_check_equal(requirements.size(), 2, "requirements() has its two keys")
+	_check(not requirements.has("outline"), "requirements() does not carry the outline")
+
+	var view: Dictionary = registry.parcel_view(&"ne_cargo")
+	var view_outline = _value(view, "outline", "parcel_view()")
+	_check(view_outline is Array, "the selection view carries an outline")
+	if view_outline is Array:
+		_check_equal(int(view_outline.size()), 4, "the selection view outline has four corners")
+	_done()
 
 
 func _case_parcel_lookup() -> void:
@@ -500,6 +534,7 @@ func _case_parcel_lookup() -> void:
 	_check(registry.parcel_at(0.0, 205.0) == null, "the gap north of the core is empty")
 	_check(registry.parcel_at(0.0, -1000.0) == null, "far away is empty")
 	_check(registry.parcel_at(-1000.0, 1000.0) == null, "far away diagonally is empty")
+	_done()
 
 
 func _case_initial_ownership() -> void:
@@ -514,6 +549,7 @@ func _case_initial_ownership() -> void:
 	_check_equal(registry.expansion_level(), 2, "one owned expansion parcel gives level 2")
 	_check(not registry.is_owned(&"ne_cargo"), "cargo yard is not owned")
 	_check_equal(registry.ownership_of(&"core_terminal"), LandParcelScript.Ownership.OWNED, "enum")
+	_done()
 
 
 func _case_locked_and_available() -> void:
@@ -533,6 +569,7 @@ func _case_locked_and_available() -> void:
 	_check(available.has(&"west_fuel"), "fuel depot on offer")
 	_check(available.has(&"north_strip"), "runway strip on offer")
 	_check_equal(registry.locked_ids().size(), 5, "locked list holds every unowned parcel")
+	_done()
 
 
 func _case_selection_view() -> void:
@@ -572,6 +609,7 @@ func _case_selection_view() -> void:
 
 	var missing: Dictionary = registry.parcel_view(&"parcel_moon", balance)
 	_check(missing.is_empty(), "unknown parcel gives an empty view")
+	_done()
 
 
 func _case_purchase_success() -> void:
@@ -593,6 +631,7 @@ func _case_purchase_success() -> void:
 	_check_equal(registry.owned_count(), 3, "three parcels owned")
 	_check_equal(_expansion_events.size(), 1, "one expansion signal")
 	_check_equal(int(_expansion_events[0]), level_before + 1, "expansion signal value")
+	_done()
 
 
 func _case_duplicate_purchase() -> void:
@@ -613,6 +652,7 @@ func _case_duplicate_purchase() -> void:
 	)
 	_check(not economy.purchase_log.is_empty(), "the economy only saw the real purchase")
 	_check_equal(economy.purchase_log.size(), 1, "one charge in the economy log")
+	_done()
 
 
 func _case_insufficient_funds() -> void:
@@ -631,6 +671,7 @@ func _case_insufficient_funds() -> void:
 	_check(
 		not String(_rejection_events[0]["message"]).is_empty(), "rejection carries a message"
 	)
+	_done()
 
 
 func _case_no_economy_service() -> void:
@@ -649,6 +690,7 @@ func _case_no_economy_service() -> void:
 	_check_equal(
 		registry.request_purchase(&"west_fuel"), LandRegistryScript.PurchaseResult.OK, "now works"
 	)
+	_done()
 
 
 func _case_invalid_purchase_requests() -> void:
@@ -703,6 +745,7 @@ func _case_invalid_purchase_requests() -> void:
 	)
 	_check_equal(String(_rejection_events[-1]["message"]), "The bank says no.", "custom message")
 	_check(not registry.is_owned(&"ne_cargo"), "still not owned")
+	_done()
 
 
 func _case_requirements_gate_purchase() -> void:
@@ -724,6 +767,7 @@ func _case_requirements_gate_purchase() -> void:
 		registry.request_purchase(&"north_strip"), LandRegistryScript.PurchaseResult.OK, "strip"
 	)
 	_check_equal(registry.expansion_level(), 4, "level 4 after two expansion parcels")
+	_done()
 
 
 func _case_ownership_changes() -> void:
@@ -756,6 +800,7 @@ func _case_ownership_changes() -> void:
 		"empty id"
 	)
 	_check_equal(registry.ownership_of(&"ne_cargo"), LandParcelScript.Ownership.AVAILABLE, "unchanged")
+	_done()
 
 
 func _case_data_consistency() -> void:
@@ -794,6 +839,7 @@ func _case_data_consistency() -> void:
 			var a = registry.get_parcel(ids[first])
 			var b = registry.get_parcel(ids[second])
 			_check(not _overlaps(a, b), "%s and %s do not overlap" % [String(a.id), String(b.id)])
+	_done()
 
 
 func _case_expansion_level_tracking() -> void:
@@ -817,6 +863,7 @@ func _case_expansion_level_tracking() -> void:
 	_check_equal(world.state.owned_land_count(), 4, "state land list grew")
 	_check_equal(world.state.locked_land_count(), 3, "state locked list shrank")
 	_check(_expansion_events.size() >= 2, "expansion changes were signalled")
+	_done()
 
 
 func _case_summary_counters() -> void:
@@ -839,6 +886,7 @@ func _case_summary_counters() -> void:
 
 	var purchases: Array = world.economy.purchase_log
 	_check_equal(purchases.size(), 0, "nothing bought yet")
+	_done()
 
 
 # --- Harness -----------------------------------------------------------------
@@ -912,7 +960,28 @@ func _mentions(problems: Array, text: String) -> bool:
 func _run_case(case_name: String, test: Callable) -> void:
 	_current_case = case_name
 	_cases += 1
+	var completions_before: int = _case_completions
+	var checks_before: int = _checks
 	test.call()
+	# Every case ends with _done(). A case killed by a script error never reaches
+	# that call, so an engine error in a case fails the whole run loudly instead
+	# of skipping the rest of the case and reporting success.
+	if _case_completions == completions_before:
+		_checks += 1
+		_failures += 1
+		printerr(
+			"FAIL [%s] the case was aborted before it finished - a script error stopped it"
+			% case_name
+		)
+	elif _checks == checks_before:
+		_checks += 1
+		_failures += 1
+		printerr("FAIL [%s] the case ran but made no checks" % case_name)
+
+
+## Marks the end of a case. [_run_case] fails the run when a case never gets here.
+func _done() -> void:
+	_case_completions += 1
 
 
 func _check(condition: bool, message: String) -> void:
@@ -924,6 +993,21 @@ func _check(condition: bool, message: String) -> void:
 
 func _check_equal(actual: Variant, expected: Variant, message: String) -> void:
 	_check(actual == expected, "%s (expected %s, got %s)" % [message, str(expected), str(actual)])
+
+
+## Reads [param key] out of [param data]. A missing key is a failing check with a
+## readable message, never a raw engine script error that aborts the case.
+func _value(data: Dictionary, key: String, where: String) -> Variant:
+	if not data.has(key):
+		_check(false, "missing key '%s' in %s" % [key, where])
+		return null
+	return data[key]
+
+
+## Fails loudly when a row dictionary is missing any of [param keys].
+func _require_keys(data: Dictionary, keys: Array, where: String) -> void:
+	for key in keys:
+		_check(data.has(key), "%s has key '%s'" % [where, String(key)])
 
 
 func _case_hud_formatter() -> void:
@@ -950,6 +1034,20 @@ func _case_hud_formatter() -> void:
 	var state = world.state
 
 	var money: Dictionary = HudFormatterScript.money_values(state)
+	_require_keys(
+		money,
+		[
+			"balance",
+			"balance_label",
+			"total_income",
+			"total_income_label",
+			"total_expenses",
+			"total_expenses_label",
+			"net",
+			"net_is_negative",
+		],
+		"money_values()"
+	)
 	_check_equal(String(money["balance"]), "24,500", "formatted balance")
 	_check_equal(String(money["balance_label"]), "24,500 credits", "balance label")
 	_check_equal(String(money["total_income"]), "86,300", "formatted income")
@@ -960,6 +1058,11 @@ func _case_hud_formatter() -> void:
 	_check(not bool(money["net_is_negative"]), "the sample airport is in surplus")
 
 	var gates: Dictionary = HudFormatterScript.gate_values(state)
+	_require_keys(
+		gates,
+		["total", "working", "free", "occupied", "locked", "label", "detail_label"],
+		"gate_values()"
+	)
 	_check_equal(String(gates["total"]), "6", "gate total")
 	_check_equal(String(gates["working"]), "2", "working gates")
 	_check_equal(String(gates["free"]), "0", "free gates")
@@ -969,12 +1072,30 @@ func _case_hud_formatter() -> void:
 	_check_equal(String(gates["detail_label"]), "0 free, 2 occupied, 4 locked", "gate detail")
 
 	var flights: Dictionary = HudFormatterScript.flight_values(state)
+	_require_keys(
+		flights, ["active", "active_label", "passengers", "passenger_label"], "flight_values()"
+	)
 	_check_equal(String(flights["active"]), "3", "active flights")
 	_check_equal(String(flights["active_label"]), "3 flights active", "flight label")
 	_check_equal(String(flights["passengers"]), "1,480", "passenger count is grouped")
 	_check_equal(String(flights["passenger_label"]), "1,480 passengers", "passenger label")
 
 	var parcels: Dictionary = HudFormatterScript.parcel_values(world.registry)
+	_require_keys(
+		parcels,
+		[
+			"total",
+			"owned",
+			"available",
+			"locked",
+			"level",
+			"level_label",
+			"owned_label",
+			"available_value",
+			"available_value_label",
+		],
+		"parcel_values()"
+	)
 	_check_equal(String(parcels["total"]), "7", "parcel total")
 	_check_equal(String(parcels["owned"]), "2", "owned parcels")
 	_check_equal(String(parcels["available"]), "3", "parcels on offer")
@@ -983,6 +1104,16 @@ func _case_hud_formatter() -> void:
 	_check_equal(String(parcels["level_label"]), "Expansion level 2", "level label")
 	_check_equal(String(parcels["owned_label"]), "2 of 7 parcels owned", "owned label")
 	_check_equal(String(parcels["available_value"]), "25,700", "value of land on offer")
+	# owned + available + locked must be the total: three disjoint buckets.
+	var owned_count: int = int(parcels["owned"])
+	var available_count: int = int(parcels["available"])
+	var locked_count: int = int(parcels["locked"])
+	_check_equal(available_count, 3, "three parcels are on offer")
+	_check_equal(
+		owned_count + available_count + locked_count,
+		int(parcels["total"]),
+		"owned + available + locked is the parcel total"
+	)
 
 	# A deficit reads as a negative net.
 	var deficit_state = SampleAirportScript.build_state()
@@ -1003,6 +1134,7 @@ func _case_hud_formatter() -> void:
 	_check_equal(state.balance, balance_before, "formatting changed no money")
 	_check_equal(world.registry.owned_count(), owned_before, "formatting changed no ownership")
 	_check_equal(world.registry.expansion_level(), level_before, "formatting changed no level")
+	_done()
 
 
 func _report() -> void:
