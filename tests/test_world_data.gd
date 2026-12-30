@@ -26,6 +26,7 @@ extends SceneTree
 ## sample layout, never from magic numbers where the data can answer.
 
 const AirportStateScript = preload("res://scripts/world/airport_state.gd")
+const AirportStateStoreScript = preload("res://scripts/world/airport_state_store.gd")
 const GateStateScript = preload("res://scripts/world/gate_state.gd")
 const HudFormatterScript = preload("res://scripts/world/hud_formatter.gd")
 const LandParcelScript = preload("res://scripts/world/land_parcel.gd")
@@ -35,7 +36,7 @@ const RunwayStateScript = preload("res://scripts/world/runway_state.gd")
 const SampleAirportScript = preload("res://scripts/world/sample_airport.gd")
 
 ## Number of cases [_init] registers. A short run is a failure.
-const EXPECTED_CASES: int = 26
+const EXPECTED_CASES: int = 28
 
 var _checks: int = 0
 var _failures: int = 0
@@ -86,6 +87,8 @@ func _init() -> void:
 	_run_case("expansion level tracks ownership", _case_expansion_level_tracking)
 	_run_case("summary counters", _case_summary_counters)
 	_run_case("hud formatter", _case_hud_formatter)
+	_run_case("state save and load", _case_state_save_round_trip)
+	_run_case("state load failures", _case_state_load_failures)
 
 	_report()
 	quit(_exit_code())
@@ -1137,6 +1140,172 @@ func _case_hud_formatter() -> void:
 	_done()
 
 
+func _case_state_save_round_trip() -> void:
+	var path: String = "user://test_airport_state.save"
+	AirportStateStoreScript.erase(path)
+	_check(not AirportStateStoreScript.has_save(path), "there is no save file yet")
+
+	var source = SampleAirportScript.build_state()
+	_check(source.set_financials(12345, 67890, 1000), "source money is stored")
+	_check(source.set_flight_activity(4, 987), "source flight activity is stored")
+	_check(
+		source.set_gate_status(2, GateStateScript.Status.MAINTENANCE),
+		"gate 2 goes to maintenance"
+	)
+	_check(source.set_runway_status(0, RunwayStateScript.Status.BUSY, &"FL009"), "runway 0 is busy")
+	_check(
+		source.set_land([&"core_terminal", &"nw_apron"], [&"ne_cargo"], 3),
+		"source land is stored"
+	)
+	source.airport_name = "Test Field"
+
+	_check_equal(
+		AirportStateStoreScript.save_state(source, path),
+		AirportStateStoreScript.Status.SAVED,
+		"the save is written"
+	)
+	_check(AirportStateStoreScript.has_save(path), "the save file exists")
+	_check(
+		not FileAccess.file_exists(path + ".tmp"), "the temporary file was renamed, not left behind"
+	)
+
+	var target = AirportStateScript.new()
+	_check_equal(
+		AirportStateStoreScript.load_state(target, path),
+		AirportStateStoreScript.Status.LOADED,
+		"the save loads"
+	)
+
+	_check_equal(target.balance, 12345, "balance round trips")
+	_check_equal(target.total_income, 67890, "income round trips")
+	_check_equal(target.total_expenses, 1000, "expenses round trips")
+	_check_equal(target.net_income(), 66890, "net is derived from the loaded values")
+	_check_equal(target.active_flights, 4, "flights round trip")
+	_check_equal(target.passenger_count, 987, "passengers round trip")
+	_check_equal(target.expansion_level, 3, "expansion level round trips")
+	_check_equal(target.airport_name, "Test Field", "the name round trips")
+	_check_equal(String(target.airport_id), "apt_main", "the id round trips")
+
+	_check_equal(target.gates.size(), source.gates.size(), "every gate round trips")
+	_check_equal(target.gates.size(), 6, "the sample has six gates")
+	_check_equal(
+		int(target.gates[0].status), GateStateScript.Status.OCCUPIED, "gate 0 is still occupied"
+	)
+	_check_equal(String(target.gates[0].flight_id), "FL001", "gate 0 keeps its flight")
+	_check_equal(
+		int(target.gates[2].status),
+		GateStateScript.Status.MAINTENANCE,
+		"gate 2 is still in maintenance"
+	)
+
+	_check_equal(target.runways.size(), source.runways.size(), "every runway round trips")
+	_check_equal(
+		int(target.runways[0].status), RunwayStateScript.Status.BUSY, "runway 0 is still busy"
+	)
+	_check_equal(
+		String(target.runways[0].active_flight_id), "FL009", "runway 0 keeps its flight"
+	)
+	_check_equal(
+		target.runways[0].display_name,
+		source.runways[0].display_name,
+		"the runway name round trips"
+	)
+
+	_check_equal(target.owned_land().size(), 2, "owned land round trips")
+	_check(target.owned_land().has(&"nw_apron"), "the owned apron comes back")
+	_check_equal(target.locked_land().size(), 1, "not-owned land round trips")
+	_check(target.locked_land().has(&"ne_cargo"), "the not-owned parcel comes back")
+	_check_equal(
+		int(target.gate_summary()["occupied"]), 2, "the loaded summary agrees with the gates"
+	)
+
+	_check(AirportStateStoreScript.erase(path), "the test save is removed")
+	_check(not AirportStateStoreScript.has_save(path), "the save is gone")
+	_done()
+
+
+func _case_state_load_failures() -> void:
+	var path: String = "user://test_airport_state_bad.save"
+	AirportStateStoreScript.erase(path)
+
+	var target = SampleAirportScript.build_state()
+	var balance_before: int = target.balance
+	var name_before: String = target.airport_name
+	var gates_before: int = target.gates.size()
+
+	_check_equal(
+		AirportStateStoreScript.load_state(target, path),
+		AirportStateStoreScript.Status.MISSING,
+		"a missing file reports MISSING"
+	)
+	_check_equal(target.balance, balance_before, "a missing file changes nothing")
+
+	_write_text(path, "this is not a save file")
+	_check_equal(
+		AirportStateStoreScript.load_state(target, path),
+		AirportStateStoreScript.Status.CORRUPT,
+		"garbage reports CORRUPT"
+	)
+	_check_equal(target.balance, balance_before, "a corrupt file changes nothing")
+
+	_write_text(path, "")
+	_check_equal(
+		AirportStateStoreScript.load_state(target, path),
+		AirportStateStoreScript.Status.CORRUPT,
+		"an empty file reports CORRUPT"
+	)
+
+	_write_text(path, var_to_str({"version": 99}))
+	_check_equal(
+		AirportStateStoreScript.load_state(target, path),
+		AirportStateStoreScript.Status.VERSION_MISMATCH,
+		"another version reports VERSION_MISMATCH"
+	)
+	_check_equal(target.balance, balance_before, "a version mismatch changes nothing")
+
+	var negative_money: Dictionary = AirportStateStoreScript.to_payload(target)
+	negative_money["balance"] = -5
+	_write_text(path, var_to_str(negative_money))
+	_check_equal(
+		AirportStateStoreScript.load_state(target, path),
+		AirportStateStoreScript.Status.INVALID_STATE,
+		"negative money reports INVALID_STATE"
+	)
+	_check_equal(target.balance, balance_before, "invalid values change nothing")
+
+	var bad_gate: Dictionary = AirportStateStoreScript.to_payload(target)
+	bad_gate["gates"][0]["status"] = 42
+	_write_text(path, var_to_str(bad_gate))
+	_check_equal(
+		AirportStateStoreScript.load_state(target, path),
+		AirportStateStoreScript.Status.INVALID_STATE,
+		"an unknown gate status reports INVALID_STATE"
+	)
+
+	_write_text(path, var_to_str({"version": 1, "balance": 1}))
+	_check_equal(
+		AirportStateStoreScript.load_state(target, path),
+		AirportStateStoreScript.Status.CORRUPT,
+		"a missing field reports CORRUPT"
+	)
+	_check_equal(target.gates.size(), gates_before, "the gate list is untouched")
+	_check_equal(target.airport_name, name_before, "the name is untouched")
+
+	AirportStateStoreScript.erase(path)
+	_check(not AirportStateStoreScript.has_save(path), "the bad save is removed")
+	_done()
+
+
+## Writes raw text to a `user://` path for the failure cases.
+func _write_text(path: String, text: String) -> void:
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		_check(false, "could not write %s" % path)
+		return
+	file.store_string(text)
+	file.close()
+
+
 func _report() -> void:
 	_check_equal(_cases, EXPECTED_CASES, "every registered case ran")
 	_check(_checks > 0, "the suite ran at least one check")
@@ -1169,6 +1338,7 @@ func _exit_code() -> int:
 func _preflight() -> void:
 	_current_case = "preflight"
 	_check_script("airport_state.gd", AirportStateScript)
+	_check_script("airport_state_store.gd", AirportStateStoreScript)
 	_check_script("gate_state.gd", GateStateScript)
 	_check_script("land_parcel.gd", LandParcelScript)
 	_check_script("land_registry.gd", LandRegistryScript)
