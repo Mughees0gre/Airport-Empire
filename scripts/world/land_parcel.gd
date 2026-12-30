@@ -123,7 +123,6 @@ func requirements() -> Dictionary:
 	return {
 		"min_expansion_level": min_expansion_level,
 		"requires_parcels": requires_parcels.duplicate(),
-		"outline": outline_corners(),
 	}
 
 
@@ -146,6 +145,7 @@ func to_dictionary() -> Dictionary:
 		"description": description,
 		"position": position,
 		"size": size,
+		"outline": outline_corners(),
 		"purchase_price": purchase_price,
 		"ownership": ownership,
 		"ownership_label": ownership_label(),

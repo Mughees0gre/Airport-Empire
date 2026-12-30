@@ -116,13 +116,20 @@ static func flight_values(state: Variant) -> Dictionary:
 
 ## Parcel row: how much land is owned, on offer and locked, plus the level.
 ##
+## `owned + available + locked` always equals `total`: the three counts are
+## disjoint. Do not read `locked` as `LandRegistry.locked_count()` - that counts
+## everything not owned, on offer included.
+##
 ## Reads [method LandRegistry.summary].
 static func parcel_values(registry: Variant) -> Dictionary:
 	var summary: Dictionary = registry.summary()
 	var parcels: int = int(summary["parcels"])
 	var owned: int = int(summary["owned"])
 	var available: int = int(summary["available"])
-	var locked: int = int(summary["locked"])
+	# LandRegistry.locked_ids() means "not owned yet" (available + locked), which
+	# would double-count here. The row wants the three disjoint buckets, so the
+	# strict count is what is left after owned and available.
+	var locked: int = maxi(0, parcels - owned - available)
 	var level: int = int(summary["expansion_level"])
 	var price: int = int(summary["available_price_total"])
 	return {
