@@ -67,3 +67,33 @@ engine-related in this pass is therefore marked NOT VERIFIED.
 - Task 6 (74c8245): stand markings verified present (lead-in, stop bars, ticks, safety boundary, equipment box, chocks/cones/GPU/carts); added painted stand number + nose-gear stop box.
 - Task 7 (be84b32): kerbs added (main road, drop-off, connectors); grass mowing stripes (light/dark) on two lawns; six trees in clear lawn gaps; two extra hedges.
 - Task 8 (this note): authored hero/scenes total now 100 (98 + mullions/accents/landscaping meshes); expanded demo 289 render nodes; no camera or world-layout changes (verified: all instance origins unchanged except the two jet bridges, which stay within their original stand areas). Engine load/visuals/draw calls: NOT VERIFIED in sandbox — owner verification per checklist below.
+
+## CORRECTION (post-63714fc crash) — supersedes Task 2/8 merged-scene numbers above
+Owner report: commit 63714fc crashes Godot 4.8 on load (`malloc: invalid size`). Causes found:
+1. Hand-written ArrayMesh `_surfaces` declared format 19 (vertex+normal+UV) but stored only
+   positions (12 bytes/vertex) in `vertex_data` with normals/UVs as floats in `attribute_data`.
+   That is not Godot 4's layout. **Lesson: never hand-write mesh bytes.**
+2. Several added `_surfaces` blocks (terminal, landside, airliner, stand) contained literal
+   `\"` instead of `"`.
+
+Fix (commit 1b2a382): all hand-written ArrayMesh data removed from the hero scenes. Scenes are
+restored to ordinary MeshInstance3D primitive nodes — the format the originals loaded with —
+with identical (mesh, material) repeats grouped into MultiMeshInstance3D (PackedFloat32Array
+buffers, same encoding as the original package scenes; no _surfaces bytes anywhere).
+All Task 3-7 improvements kept as plain nodes/material edits (lighting values, livery accents,
+mullions, jet-bridge anchoring, stand paint, kerbs/stripes/trees/hedges).
+
+Counts after fix (static parse): authored hero/scenes render nodes = 258 (90 Mesh + 168
+MultiMesh; pre-merge baseline 751 — the crashed version's "100" was unloadable and is void).
+Expanded demo = 670 render nodes (baseline 1,588). Static validation PASS (21 scenes).
+
+Item 3 done in same commit: apron lightened to mid grey `hero_apron_concrete`
+(0.50, 0.51, 0.53); runway slab now uses new `hero_runway_asphalt` (0.34, 0.35, 0.37)
+instead of near-black `asphalt` (0.16) — that slab only.
+
+Draw calls: owner measured 412 on a repaired copy of the crashed merged version; target <300.
+The restored MultiMesh scenes have NOT been measured in-engine. To reach <300 legitimately,
+run `environment/hero/tools/merge_hero_and_save.gd` in the Godot 4.8 editor (SurfaceTool +
+ResourceSaver; instructions in the script header). It writes a flattened, engine-encoded
+`hero_terminal_demo_merged.tscn`. NOT VERIFIED until run in Godot 4.8 (sandbox has no engine;
+the script only passed a GDScript syntax parse via gdtoolkit).
