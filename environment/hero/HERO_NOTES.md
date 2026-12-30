@@ -11,13 +11,14 @@ demo and the isolated repairs.
 ## Run it (Godot 4.8, Compatibility renderer)
 
 Open `environment/hero/scenes/hero_terminal_demo.tscn` and play the
-scene (F6). Three cameras are included; `HeroCamera` is current:
+scene (F6). Three camera presets are included; `OverviewCamera` is current:
 
-- **HeroCamera** `(58, 27, 92) -> (-12, 3, -4)` — south-east elevated
-  three-quarter matching the reference board: runway foreground,
-  two angled stands with aircraft/jet bridges, terminal behind.
-- **ApronCamera** `(20, 6, 52) -> (-16, 4, 14)` — apron-level view
-  toward the west stand and terminal airside facade.
+- **OverviewCamera** `(105, 68, 128) -> (0, 2, 8)` — high wide view of
+  the whole slice: terminal, both stands with aircraft/jet bridges,
+  apron and runway.
+- **StandCloseupCamera** `(44, 5.5, 8) -> (27, 3, 23)` — close-up of
+  the east stand: nose, forward fuselage, engine under the wing and
+  jet bridge at the door.
 - **LandsideCamera** `(-34, 9, -84) -> (8, 3, -24)` — from the main
   access road toward the landside facade, canopy and tower.
 
