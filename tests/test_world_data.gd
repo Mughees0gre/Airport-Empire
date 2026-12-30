@@ -27,6 +27,7 @@ extends SceneTree
 
 const AirportStateScript = preload("res://scripts/world/airport_state.gd")
 const AirportStateStoreScript = preload("res://scripts/world/airport_state_store.gd")
+const BuildCatalogueScript = preload("res://scripts/world/build_catalogue.gd")
 const ExpansionRulesScript = preload("res://scripts/world/expansion_rules.gd")
 const GateStateScript = preload("res://scripts/world/gate_state.gd")
 const HudFormatterScript = preload("res://scripts/world/hud_formatter.gd")
@@ -37,7 +38,7 @@ const RunwayStateScript = preload("res://scripts/world/runway_state.gd")
 const SampleAirportScript = preload("res://scripts/world/sample_airport.gd")
 
 ## Number of cases [_init] registers. A short run is a failure.
-const EXPECTED_CASES: int = 29
+const EXPECTED_CASES: int = 30
 
 var _checks: int = 0
 var _failures: int = 0
@@ -75,6 +76,7 @@ func _init() -> void:
 	_run_case("parcel outline", _case_parcel_outline)
 	_run_case("parcel lookup by position", _case_parcel_lookup)
 	_run_case("expansion rules", _case_expansion_rules)
+	_run_case("build catalogue", _case_build_catalogue)
 	_run_case("initial ownership", _case_initial_ownership)
 	_run_case("locked and available", _case_locked_and_available)
 	_run_case("selection view", _case_selection_view)
@@ -703,6 +705,197 @@ func _case_expansion_rules() -> void:
 		problems
 	)
 	_check(problems.size() > 0, "an unknown area kind is refused")
+	_done()
+
+
+func _case_build_catalogue() -> void:
+	var world = _make_world()
+	var registry = world.registry
+	var state = world.state
+	var rules = ExpansionRulesScript.build_sample()
+	var catalogue = BuildCatalogueScript.build_sample()
+
+	_check_equal(catalogue.item_count(), 6, "six buildable items")
+	_check_equal(catalogue.ids().size(), 6, "every item has an id")
+	_check_equal(catalogue.items_of_kind("gate").size(), 2, "two gate stands")
+	_check_equal(catalogue.items_of_kind("taxiway").size(), 2, "two taxiway items")
+	_check_equal(catalogue.items_of_kind("terminal_section").size(), 2, "two terminal sections")
+	_check_equal(catalogue.items_of_kind("nonsense").size(), 0, "an unknown kind matches nothing")
+	_check_equal(catalogue.validate(registry).size(), 0, "the sample catalogue is valid")
+
+	_check_equal(catalogue.price_of(&"gate_stand_small"), 5000, "small stand price")
+	_check_equal(catalogue.price_of(&"gate_stand_wide"), 7500, "wide stand price")
+	_check_equal(catalogue.price_of(&"taxiway_link"), 3200, "taxiway link price")
+	_check_equal(catalogue.price_of(&"terminal_section_basic"), 12000, "terminal section price")
+	_check_equal(catalogue.price_of(&"nope"), -1, "an unknown item has no price")
+	_check_equal(catalogue.seats_of(&"terminal_section_basic"), 450, "the basic hall seats 450")
+	_check_equal(catalogue.seats_of(&"terminal_section_cargo"), 300, "the cargo hall seats 300")
+	_check_equal(catalogue.seats_of(&"gate_stand_small"), 0, "a stand has no seats")
+
+	var requirements: Dictionary = catalogue.requirements_of(&"gate_stand_wide")
+	_check_equal(int(requirements["min_expansion_level"]), 3, "the wide stand needs level 3")
+	_check_equal(
+		str(requirements["requires_parcels"]), str([&"ne_cargo"]), "and the cargo yard"
+	)
+	_check_equal(String(requirements["area_kind"]), "gate", "and a gate area")
+	_check_equal(catalogue.requirements_of(&"nope").size(), 0, "an unknown item has no requirements")
+
+	# Starting land: the core and the northwest apron, level 2.
+	var owned: Array = registry.owned_ids()
+	var level: int = state.expansion_level
+	_check_equal(level, 2, "the sample starts at level 2")
+	_check(
+		catalogue.can_build(&"gate_stand_small", owned, level, rules),
+		"a small stand fits the first apron"
+	)
+	_check(
+		catalogue.can_build(&"taxiway_link", owned, level, rules),
+		"the northwest taxiway link is available"
+	)
+	_check(
+		catalogue.can_build(&"terminal_section_basic", owned, level, rules),
+		"the first terminal section is available"
+	)
+	_check(
+		not catalogue.can_build(&"gate_stand_wide", owned, level, rules),
+		"the wide stand is blocked"
+	)
+	var wide_missing: Array[String] = catalogue.missing_requirements(
+		&"gate_stand_wide", owned, level, rules
+	)
+	_check_equal(wide_missing.size(), 2, "two reasons block the wide stand")
+	_check_equal(String(wide_missing[0]), "Requires expansion level 3", "the level is named first")
+	_check_equal(String(wide_missing[1]), "Requires parcel ne_cargo", "the parcel is named second")
+	_check(
+		not catalogue.can_build(&"taxiway_extension", owned, level, rules),
+		"the northern extension is blocked"
+	)
+	_check(
+		not catalogue.can_build(&"unknown_item", owned, level, rules), "an unknown item cannot be built"
+	)
+	_check_equal(
+		catalogue.missing_requirements(&"unknown_item", owned, level).size(),
+		1,
+		"an unknown item says so"
+	)
+
+	# The area check is real, not decoration.
+	var empty_rules = ExpansionRulesScript.new()
+	_check(
+		catalogue.can_build(&"gate_stand_small", owned, level),
+		"without rules only level and parcels are checked"
+	)
+	_check(
+		not catalogue.can_build(&"gate_stand_small", owned, level, empty_rules),
+		"without an unlocked gate area it is blocked"
+	)
+	_check_equal(
+		str(catalogue.missing_requirements(&"gate_stand_small", owned, level, empty_rules)),
+		str(["No unlocked gate area"]),
+		"the missing area is reported"
+	)
+
+	# Everything is buildable once every parcel is owned and the level is high.
+	for parcel_id in registry.parcel_ids():
+		registry.set_ownership(parcel_id, LandParcelScript.Ownership.OWNED)
+	var all_owned: Array = registry.owned_ids()
+	for item_id in catalogue.ids():
+		_check(
+			catalogue.can_build(item_id, all_owned, 5, rules),
+			"%s builds after expansion" % String(item_id)
+		)
+		var item: Dictionary = catalogue.entry(item_id)
+		_check(
+			rules.areas_of_kind(all_owned, String(item["area_kind"])).size() > 0,
+			"%s has an area kind that the rules unlock" % String(item_id)
+		)
+
+	# Broken catalogue data is refused, not guessed at.
+	var broken = BuildCatalogueScript.new()
+	var problems: Array = []
+	broken.parse(
+		[
+			{
+				"id": "cheap",
+				"kind": "gate",
+				"price": -1,
+				"min_expansion_level": 1,
+				"requires": [],
+				"area_kind": "gate",
+			}
+		],
+		problems
+	)
+	_check(problems.size() > 0, "a negative price is refused")
+	problems.clear()
+	broken.parse(
+		[
+			{
+				"id": "teleporter",
+				"kind": "teleporter",
+				"price": 1,
+				"min_expansion_level": 1,
+				"requires": [],
+				"area_kind": "gate",
+			}
+		],
+		problems
+	)
+	_check(problems.size() > 0, "an unknown kind is refused")
+	problems.clear()
+	broken.parse(
+		[
+			{
+				"id": "hall",
+				"kind": "terminal_section",
+				"price": 1,
+				"min_expansion_level": 1,
+				"requires": [],
+				"area_kind": "terminal",
+			}
+		],
+		problems
+	)
+	_check(problems.size() > 0, "a terminal section without seats is refused")
+	problems.clear()
+	broken.parse(
+		[
+			{
+				"id": "twice",
+				"kind": "gate",
+				"price": 1,
+				"min_expansion_level": 1,
+				"requires": [],
+				"area_kind": "gate",
+			},
+			{
+				"id": "twice",
+				"kind": "gate",
+				"price": 1,
+				"min_expansion_level": 1,
+				"requires": [],
+				"area_kind": "gate",
+			},
+		],
+		problems
+	)
+	_check(problems.size() > 0, "a duplicate id is refused")
+	problems.clear()
+	broken.parse(
+		[
+			{
+				"id": "nowhere",
+				"kind": "gate",
+				"price": 1,
+				"min_expansion_level": 1,
+				"requires": ["atlantis"],
+				"area_kind": "gate",
+			}
+		],
+		problems
+	)
+	_check_equal(problems.size(), 0, "the unknown parcel is not a parse problem")
+	_check(broken.validate(registry).size() > 0, "an unknown required parcel is reported")
 	_done()
 
 
@@ -1506,6 +1699,7 @@ func _preflight() -> void:
 	_check_script("airport_state.gd", AirportStateScript)
 	_check_script("airport_state_store.gd", AirportStateStoreScript)
 	_check_script("expansion_rules.gd", ExpansionRulesScript)
+	_check_script("build_catalogue.gd", BuildCatalogueScript)
 	_check_script("gate_state.gd", GateStateScript)
 	_check_script("land_parcel.gd", LandParcelScript)
 	_check_script("land_registry.gd", LandRegistryScript)
