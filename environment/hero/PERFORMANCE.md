@@ -117,3 +117,22 @@ Owner report: d5b844b loads but renders wrong in Godot 4.8.
    (289 still shadow-casting). Actual draw calls: NOT VERIFIED here (no engine in sandbox);
    owner re-measure required. If still >300, run tools/merge_hero_and_save.gd for the
    flattened demo (expected ~40 nodes).
+
+## Round 2 (Tasks 1-6 after dbe86ac; commits 615b910..30bed1e + this note)
+1. Terminal depth (615b910): facade glass recessed 0.8 m behind proud columns, recessed
+   end glass and entrance doors, roof overhang strips with edge lips, landside portico.
+2. Aircraft (86435ad): nose/tail segment counts raised; cumulative wing sweep strengthened
+   on outer segments with winglets repositioned; engines/intakes/pylons moved forward under
+   the leading edges; single airliner scene for both stands (consistent livery).
+3. Apron life (ed4fb1f): fuel truck, pushback tug, third baggage cart, six extra cones in
+   the stand scene (shared MultiMesh groups for wheels/parts). Existing GPU/carts/markings kept.
+4. Landscaping (eb9f4b7): paths, 12 shrubs, pine / flat-top / multi-stem tree shapes.
+5. Cameras (30bed1e): OverviewCamera (current), StandCloseupCamera, LandsideCamera presets.
+6. Budgets (static parse, NOT VERIFIED in engine): authored hero/scenes = 153 render nodes
+   (27 Mesh + 126 MultiMesh); expanded demo = 394 render nodes (124 Mesh + 270 MultiMesh,
+   303 shadow-casting); estimated primitives ~87,900 (< 300,000 target by static estimate).
+   Draw calls: NOT VERIFIED (no Godot in sandbox; owner measured 775 pre-fix at 670 nodes).
+   394 expanded nodes means <300 draws is NOT assured by culling alone; run
+   tools/merge_hero_and_save.gd for the flattened demo if a hard <300 is required.
+Validator: PASS (21 scenes) at every task commit. No NPCs, no new areas, no hand-written
+mesh data; all node names unique per scene.
