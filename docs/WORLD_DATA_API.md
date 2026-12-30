@@ -24,11 +24,12 @@ scripts/world/
   placeholder_economy.gd PlaceholderEconomy      demo/test stand-in, never shipped
   sample_airport.gd     SampleAirport            builds the sample world
   hud_formatter.gd      HudFormatter             read-only display strings
+  airport_state_store.gd AirportStateStore        save/load the mirror to user://
   world_demo.gd         runnable walkthrough
 data/world/
   airport_layout.gd     the sample values, as plain data
 tests/
-  test_world_data.gd    26-case headless suite
+  test_world_data.gd    28-case headless suite
 docs/
   WORLD_DATA_API.md     this file
 ```
@@ -99,9 +100,14 @@ var view := world.parcel_view(&"ne_cargo", world.state.balance)
 var code := world.request_purchase(&"ne_cargo")   # LandRegistry.PurchaseResult.OK
 print(world.state.balance)                        # 17000
 print(world.state.expansion_level)                # 3
+
+# persistence of the mirror only (see §6.7)
+AirportStateStore.save_state(world.state)         # -> Status.SAVED
+AirportStateStore.load_state(world.state)         # -> Status.MISSING on a new install
 ```
 
 Runnable demo and tests:
+
 
 ```bash
 godot --headless --path . --script scripts/world/world_demo.gd
@@ -402,6 +408,12 @@ The same land figures are mirrored on `world.state`: `owned_land()`,
 `locked_land_count()` and `land_summary()` →
 `{"owned": int, "locked": int, "total": int, "expansion_level": int}`.
 
+**`locked` here means "not owned yet"** (available land included), matching
+[method LandRegistry.locked_ids]. `HudFormatter.parcel_values()["locked"]` means
+strictly `LandParcel.Ownership.LOCKED`, so that `owned + available + locked`
+equals `total`. Use the formatter for the three-way split and these mirrors for
+"what is still unavailable".
+
 One parcel: `registry.parcel_view(parcel_id, available_funds := -1)` returns the
 dictionary in §5.1 (empty for an unknown id); `registry.get_parcel(id)` returns
 the `LandParcel` object for direct reads (`position`, `size`, `display_name`,
@@ -458,6 +470,11 @@ Rows, each a `Dictionary` of ready-to-display strings:
 | `flight_values(state)` | `active`, `active_label` (`"3 flights active"`), `passengers` (`"1,480"`), `passenger_label` (`"1,480 passengers"`) |
 | `parcel_values(registry)` | `total`, `owned`, `available`, `locked`, `level`, `level_label` (`"Expansion level 2"`), `owned_label` (`"2 of 7 parcels owned"`), `available_value` (total price of the land on offer, `"25,700"`), `available_value_label` (`"25,700 credits of land on offer"`) |
 
+In that row `owned + available + locked == total`: the three counts are
+disjoint, and `locked` is strictly `Ownership.LOCKED` (2 in the sample). It is
+**not** `LandRegistry.locked_count()`, which counts every parcel not owned yet
+(5) — that is the mirror's "unavailable" bucket, useful for a different label.
+
 Counts are strings on purpose: a `Label` wants text, and returning the number as
 a string keeps "6" and "1,480" in the same format as the money. Values are
 grouped by thousands only and are deliberately ASCII — no currency symbol, no
@@ -467,6 +484,35 @@ the numbers stay one format everywhere. Every figure fed in is a placeholder
 
 `world_demo.gd` prints all four rows, so the exact strings are visible without a
 scene.
+
+### 6.7 Save and load (`AirportStateStore`)
+
+`scripts/world/airport_state_store.gd` — `class_name AirportStateStore`, all
+`static` — writes the mirror to `user://airport_state.save` and reads it back.
+It saves the **mirror only**: money, flight counters, gates, runways, land ids
+and the expansion level. It does not save the economy, the parcels, the purchase
+log or any simulation state.
+
+| Member | Result |
+|---|---|
+| `save_state(state, path := DEFAULT_PATH)` | `Status.SAVED` or `Status.WRITE_FAILED`; written to a temporary file and renamed, so a failed write cannot destroy a good save |
+| `load_state(state, path := DEFAULT_PATH)` | `Status.LOADED`, `MISSING`, `CORRUPT`, `VERSION_MISMATCH`, `INVALID_STATE` |
+| `status_to_string(code)` | player-facing sentence, e.g. `"Save file is damaged"` |
+| `has_save(path)`, `erase(path)`, `default_path()` | file housekeeping |
+| `to_payload(state)`, `load_from_text(state, text)` | the same conversion and validation without the disk, for tools and tests |
+
+A failed load **never half-applies**: the payload is parsed and validated in a
+scratch [AirportState] first and copied into the target only when every setter
+accepts it, so a truncated or hand-edited file leaves the running state exactly
+as it was. `MISSING` is not an error — a new install has no file. Bump
+`SAVE_VERSION` when the payload shape changes; older and newer files are refused
+with `VERSION_MISMATCH` rather than guessed at.
+
+```gdscript
+var code: int = AirportStateStore.load_state(world.state)
+if code != AirportStateStore.Status.LOADED:
+	print(AirportStateStore.status_to_string(code))   # "No save file"
+```
 
 ## 7. Economy boundary
 
@@ -596,7 +642,7 @@ Add a parcel by adding an entry, listing the id in its neighbours' lists as well
 
 ## 10. Testing
 
-`tests/test_world_data.gd` — 26 cases: sample data parses, airport placeholder
+`tests/test_world_data.gd` — 28 cases: sample data parses, airport placeholder
 values, snapshot keys, refused bad values, gate and runway updates, parcel
 identification, parcel fields, parcel outline (corner order, area, contained
 landmark, an outside point), parcel lookup by position (centre, corner, border,
@@ -607,8 +653,12 @@ locked, locked gates not usable, summary keys), hud formatter (grouping at 0,
 999, 1,000, 24,500 and 1,234,567, negative and signed numbers, singular/plural,
 every row checked against exact strings, a deficit state, and that formatting
 changes neither the balance, the ownership nor the level), bad input, successful
-purchase, duplicate purchase,
-insufficient funds, missing economy service, invalid purchase requests (empty
+purchase, duplicate purchase, state save and load (money, flights, a
+maintenance gate, a busy runway with its flight, explicit land lists and the
+name all round-trip through `user://`, and the loaded summary agrees), state
+load failures (missing, garbage, empty, wrong version, negative money, unknown
+gate status and a missing field are each refused with the right status and the
+state is unchanged), insufficient funds, missing economy service, invalid purchase requests (empty
 id, unknown id, locked, requirements, non-dictionary verdict, custom refusal),
 requirements gating, ownership changes, data consistency (symmetric neighbours,
 connectivity, no overlaps) and expansion-level tracking.
@@ -632,6 +682,13 @@ looks like from outside), when the sample world does not build, when fewer cases
 ran than registered, or when nothing ran at all. A broken script can therefore
 never print `RESULT: PASS`.
 
+**A dead case fails the run.** Every case ends with `_done()`; if a script
+error stops a case before that marker, the harness records a failure instead of
+letting the rest of the case be skipped silently, and a case that registers no
+checks also fails. Dictionary keys are read through `_value()` and
+`_require_keys()`, so a missing key is a readable failing check rather than an
+engine error.
+
 **Execution status:** written and statically checked — `gdparse` is clean and
 `gdlint` reports only the repository-wide style notices (`class-definitions-order`
 on the `class_name` scripts and, now that the suite is past 1,000 lines,
@@ -644,8 +701,11 @@ development sandbox. No pass is claimed.
 
 ## 11. Limitations
 
-- **No persistence.** `to_dictionary()` exists for debugging; there is no
-  `from_dict()` and no save format yet.
+- **Persistence covers the mirror only.** [AirportStateStore] saves the values
+  the HUD shows, in one versioned `user://` file. There is no save of the
+  economy, the parcels, the purchase history or the flight simulation, and no
+  slot system, autosave timer or migration path beyond refusing another
+  `SAVE_VERSION`.
 - **Placeholder numbers.** Balance, income, passengers and flight activity are
   invented sample values; the flight simulation and economy service own the real
   ones.
