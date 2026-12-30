@@ -52,8 +52,8 @@ static func format_signed_number(value: int) -> String:
 static func format_count(value: int, singular: String, plural: String = "") -> String:
 	var word: String = plural if not plural.is_empty() else singular + "s"
 	if value == 1:
-		return "%d %s" % [value, singular]
-	return "%d %s" % [value, word]
+		word = singular
+	return "%s %s" % [format_number(value), word]
 
 
 ## Money row: balance, lifetime totals and the net result, all formatted.

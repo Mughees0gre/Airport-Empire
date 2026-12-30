@@ -978,7 +978,7 @@ func _case_hud_formatter() -> void:
 	_check_equal(String(parcels["total"]), "7", "parcel total")
 	_check_equal(String(parcels["owned"]), "2", "owned parcels")
 	_check_equal(String(parcels["available"]), "3", "parcels on offer")
-	_check_equal(String(parcels["locked"]), "5", "parcels not owned")
+	_check_equal(String(parcels["locked"]), "2", "locked parcels")
 	_check_equal(String(parcels["level"]), "2", "expansion level")
 	_check_equal(String(parcels["level_label"]), "Expansion level 2", "level label")
 	_check_equal(String(parcels["owned_label"]), "2 of 7 parcels owned", "owned label")
