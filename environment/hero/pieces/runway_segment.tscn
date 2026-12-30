@@ -1,0 +1,46 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Material" path="res://environment/materials/hero_runway_asphalt.tres" id="mat_1"]
+[ext_resource type="Material" path="res://environment/materials/marking_white.tres" id="mat_2"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_0"]
+material = ExtResource("mat_1")
+size = Vector3(40, 0.2, 16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+material = ExtResource("mat_2")
+size = Vector3(6, 0.045, 0.55)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+material = ExtResource("mat_2")
+size = Vector3(6, 0.045, 0.55)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3"]
+material = ExtResource("mat_2")
+size = Vector3(40, 0.045, 0.35)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4"]
+material = ExtResource("mat_2")
+size = Vector3(40, 0.045, 0.35)
+
+[node name="RunwaySegment" type="Node3D"]
+
+[node name="Slab" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("BoxMesh_0")
+
+[node name="CentreDash" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.22, 0)
+mesh = SubResource("BoxMesh_1")
+
+[node name="CentreDash2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.22, 0)
+mesh = SubResource("BoxMesh_2")
+
+[node name="EdgeLineN" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, -7.4)
+mesh = SubResource("BoxMesh_3")
+
+[node name="EdgeLineS" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 7.4)
+mesh = SubResource("BoxMesh_4")

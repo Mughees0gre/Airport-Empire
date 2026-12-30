@@ -1,0 +1,54 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Material" path="res://environment/materials/asphalt_light.tres" id="mat_1"]
+[ext_resource type="Material" path="res://environment/materials/marking_yellow.tres" id="mat_2"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_0"]
+material = ExtResource("mat_1")
+size = Vector3(40, 0.2, 10)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+material = ExtResource("mat_2")
+size = Vector3(40, 0.045, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+material = ExtResource("mat_2")
+size = Vector3(40, 0.045, 0.15)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3"]
+material = ExtResource("mat_2")
+size = Vector3(40, 0.045, 0.15)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4"]
+material = ExtResource("mat_2")
+size = Vector3(40, 0.045, 0.15)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5"]
+material = ExtResource("mat_2")
+size = Vector3(40, 0.045, 0.15)
+
+[node name="TaxiwaySegment" type="Node3D"]
+
+[node name="Slab" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("BoxMesh_0")
+
+[node name="CentreLine" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+mesh = SubResource("BoxMesh_1")
+
+[node name="EdgeNL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, -4.55)
+mesh = SubResource("BoxMesh_2")
+
+[node name="EdgeNR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, -4.8)
+mesh = SubResource("BoxMesh_3")
+
+[node name="EdgeSL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 4.55)
+mesh = SubResource("BoxMesh_4")
+
+[node name="EdgeSR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 4.8)
+mesh = SubResource("BoxMesh_5")
