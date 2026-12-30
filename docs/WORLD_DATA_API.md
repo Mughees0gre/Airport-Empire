@@ -244,7 +244,8 @@ sentence, empty when nothing is missing), `blocked_code(id)` (`OK` when a purcha
 would reach the economy service), `can_request_purchase(id)`.
 
 Admin: `set_ownership(id, ownership)` puts land on offer or marks it owned when
-loading data; `validate_data()` returns a list of data problems;
+loading data and returns a `LandRegistry.PurchaseResult` (`OK` is `0`, so compare
+it — never use it as a bool); `validate_data()` returns a list of data problems;
 `is_consistent()`; `summary()`.
 
 ### 5.1 Selection contract (what Arena 1 binds to)

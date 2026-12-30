@@ -591,9 +591,11 @@ func _case_expansion_rules() -> void:
 			"gate %d matches the expansion rules" % gate_index
 		)
 
-	# Buying the cargo yard opens its stands.
-	_check(
+	# Buying the cargo yard opens its stands. set_ownership() returns a
+	# PurchaseResult, and OK is 0 - so it must be compared, never used as a bool.
+	_check_equal(
 		registry.set_ownership(&"ne_cargo", LandParcelScript.Ownership.OWNED),
+		LandRegistryScript.PurchaseResult.OK,
 		"the cargo yard can be marked owned"
 	)
 	var after_cargo: Array = registry.owned_ids()
@@ -1570,8 +1572,20 @@ func _done() -> void:
 	_case_completions += 1
 
 
-func _check(condition: bool, message: String) -> void:
+func _check(condition: Variant, message: String) -> void:
 	_checks += 1
+	# An int in a bool slot reads as `false` when it is 0 - which is exactly how
+	# PurchaseResult.OK used to turn a passing call into a failing check. Refuse
+	# it loudly instead of coercing.
+	if not (condition is bool):
+		_failures += 1
+		printerr(
+			(
+				"FAIL [%s] %s (the condition was %s, not a bool)"
+				% [_current_case, message, type_string(typeof(condition))]
+			)
+		)
+		return
 	if not condition:
 		_failures += 1
 		printerr("FAIL [%s] %s" % [_current_case, message])
