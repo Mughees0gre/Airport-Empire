@@ -37,6 +37,9 @@ signal flights_changed(active_flights: int, passenger_count: int)
 signal land_changed(owned: Array, locked: Array, expansion_level: int)
 ## Emitted when the expansion level changed on its own.
 signal expansion_level_changed(expansion_level: int)
+## Emitted when the list of built catalogue items changed. [param built_items]
+## holds [StringName] catalogue ids.
+signal construction_changed(built_items: Array)
 ## Emitted when a gate changed status. [param status] is a [enum GateState.Status].
 signal gate_changed(gate_index: int, status: int)
 ## Emitted when a runway changed status. [param status] is a
@@ -66,6 +69,7 @@ signal runway_changed(runway_index: int, status: int)
 
 var _owned_land: Array[StringName] = []
 var _locked_land: Array[StringName] = []
+var _built_items: Array[StringName] = []
 
 
 # --- Money (written by the economy service only) -----------------------------
@@ -325,6 +329,46 @@ func land_summary() -> Dictionary:
 	}
 
 
+# --- Built items -------------------------------------------------------------
+
+
+## Stores the catalogue ids of everything that has been built.
+##
+## The build side (a future build mode) is authoritative; this is the mirror the
+## HUD and the terminal capacity read. Returns `false` and changes nothing when
+## an element is not a [String] or [StringName].
+func set_built_items(list: Array) -> bool:
+	var items: Array[StringName] = []
+	for element in list:
+		if not (element is String or element is StringName):
+			return false
+		var item_id: String = String(element)
+		if item_id.strip_edges().is_empty():
+			return false
+		items.append(StringName(item_id))
+	if items == _built_items:
+		return true
+	_built_items = items
+	construction_changed.emit(built_items())
+	state_changed.emit()
+	return true
+
+
+## Catalogue ids of everything built, in the order they were recorded.
+func built_items() -> Array[StringName]:
+	return _built_items.duplicate()
+
+
+## How many items have been built.
+func built_item_count() -> int:
+	return _built_items.size()
+
+
+## True when [param item_id] has been built.
+func has_built_item(item_id: Variant) -> bool:
+	return _built_items.has(StringName(item_id))
+
+
 ## Stores a new expansion level. Returns `false` for a level below 1.
 func set_expansion_level(p_level: int) -> bool:
 	if p_level < 1:
@@ -373,6 +417,7 @@ func to_dictionary() -> Dictionary:
 		"expansion_level": expansion_level,
 		"owned_land": _owned_land.duplicate(),
 		"locked_land": _locked_land.duplicate(),
+		"built_items": _built_items.duplicate(),
 		"gate_summary": gate_summary(),
 		"runway_summary": runway_summary(),
 		"land_summary": land_summary(),

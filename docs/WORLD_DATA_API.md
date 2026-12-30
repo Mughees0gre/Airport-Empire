@@ -25,11 +25,17 @@ scripts/world/
   sample_airport.gd     SampleAirport            builds the sample world
   hud_formatter.gd      HudFormatter             read-only display strings
   airport_state_store.gd AirportStateStore        save/load the mirror to user://
+  expansion_rules.gd    ExpansionRules           owned land -> areas and gates
+  build_catalogue.gd    BuildCatalogue           the price list and requirements
+  flight_schedule.gd    FlightSchedule           a day of flights, gates and pax
+  terminal_capacity.gd  TerminalCapacity         seats vs. peak demand
   world_demo.gd         runnable walkthrough
 data/world/
   airport_layout.gd     the sample values, as plain data
+  build_items.gd        the build catalogue rows
+  flight_schedule.gd    the day's flights
 tests/
-  test_world_data.gd    28-case headless suite
+  test_world_data.gd    33-case headless suite
 docs/
   WORLD_DATA_API.md     this file
 ```
@@ -101,7 +107,7 @@ var code := world.request_purchase(&"ne_cargo")   # LandRegistry.PurchaseResult.
 print(world.state.balance)                        # 17000
 print(world.state.expansion_level)                # 3
 
-# persistence of the mirror only (see §6.7)
+# persistence of the mirror and the schedule (see §6.8)
 AirportStateStore.save_state(world.state)         # -> Status.SAVED
 AirportStateStore.load_state(world.state)         # -> Status.MISSING on a new install
 ```
@@ -485,17 +491,86 @@ the numbers stay one format everywhere. Every figure fed in is a placeholder
 `world_demo.gd` prints all four rows, so the exact strings are visible without a
 scene.
 
-### 6.7 Save and load (`AirportStateStore`)
+### 6.7 Expansion, building, flights and capacity
+
+Four small read-only modules sit on top of the land and gate data. All of them
+are data: nothing here builds, charges, moves an aircraft or touches the scene,
+and nothing is connected to M2.
+
+**[ExpansionRules]** (`scripts/world/expansion_rules.gd`, data in
+`airport_layout.gd` → `expansion()`): owning a parcel is what unlocks building
+areas and gate numbers.
+
+| Member | Result |
+|---|---|
+| `unlocked_gates(owned)` / `locked_gates(owned, gate_count)` | sorted gate indices |
+| `is_gate_unlocked(gate_index, owned)` | `bool` |
+| `gates_for(parcel_id)` / `gate_parcel(gate_index)` | which parcel unlocks what |
+| `unlocked_areas(owned)` / `areas_of_kind(owned, kind)` | `{id, kind, label, position, size}` rows |
+| `validate(registry, gate_count)` | duplicate gate claims, unknown kinds, areas outside their parcel |
+
+The sample owns the core terminal and the northwest apron at the start, so
+gates 0-1 are unlocked and 2-5 are not: the rules match the gate list exactly.
+
+**[BuildCatalogue]** (`scripts/world/build_catalogue.gd`, data in
+`data/world/build_items.gd`): six placeholder-priced items in three kinds —
+`gate`, `taxiway`, `terminal_section`.
+
+| Member | Result |
+|---|---|
+| `price_of(id)` / `seats_of(id)` | placeholder price; seats for a terminal section |
+| `requirements_of(id)` | `{min_expansion_level, requires_parcels, area_kind}` |
+| `items_of_kind(kind)` / `entry(id)` / `ids()` | the rows |
+| `can_build(id, owned, expansion_level, rules := null)` | level, owned parcels and — with rules — an unlocked area of the right kind |
+| `missing_requirements(...)` | the player-facing reasons, e.g. `"Requires expansion level 3"` |
+| `validate(registry)` | duplicate ids, unknown kinds, negative prices, unknown parcels |
+
+Affordability is deliberately **not** checked: money belongs to the economy
+service, not the catalogue.
+
+**[FlightSchedule]** (`scripts/world/flight_schedule.gd`, data in
+`data/world/flight_schedule.gd`): a day of flights, times as minutes after
+midnight.
+
+| Member | Result |
+|---|---|
+| `flight(id)` / `flight_at(index)` / `flights()` | rows: id, airline, aircraft, arrival, departure, gate, passengers |
+| `gate_of(id)` / `duration_minutes(id)` / `passengers_of(id)` | single values |
+| `flights_at_gate(gate)` / `flights_at_gates(gates)` / `flights_between(from, to)` | filtered rows |
+| `is_gate_free(gate, from, to)` / `gate_conflicts()` | gate occupancy |
+| `passengers_on_ground(minute)` / `peak_load()` / `total_passengers()` | demand |
+| `validate(gate_count)` | unknown gate, departure before arrival, overlapping gate use |
+| `FlightSchedule.time_label(420)` | `"07:00"`, wrapping outside one day |
+
+**[TerminalCapacity]** (`scripts/world/terminal_capacity.gd`): seats vs. demand.
+
+| Member | Result |
+|---|---|
+| `capacity_for(built_items, catalogue := null)` | base seats (500 in the sample) plus the seats of every built terminal section |
+| `section_seats(built_items, catalogue)` | seats the built sections add |
+| `demand_at(schedule, minute)` / `peak_demand(schedule)` | passengers in the terminal |
+| `is_over_capacity(...)` / `spare_seats(...)` / `occupancy_ratio(...)` | the build question |
+| `validate(catalogue)` | negative base, terminal section without seats |
+
+In the sample the 500-seat terminal is 20 seats short at the 09:30 peak (520
+passengers, 104%); one terminal section (450 seats) takes it to 55% with 430
+spare.
+
+### 6.8 Save and load (`AirportStateStore`)
 
 `scripts/world/airport_state_store.gd` — `class_name AirportStateStore`, all
 `static` — writes the mirror to `user://airport_state.save` and reads it back.
-It saves the **mirror only**: money, flight counters, gates, runways, land ids
-and the expansion level. It does not save the economy, the parcels, the purchase
-log or any simulation state.
+It saves the **mirror only**: money, flight counters, gates, runways, land ids,
+built catalogue items (`AirportState.built_items`) and the expansion level, plus
+a second file with the flight schedule rows. It does not save the economy, the
+parcels, the purchase log or any simulation state. `SAVE_VERSION` is `2`;
+version 1 files (without built items) are refused with `VERSION_MISMATCH`.
 
 | Member | Result |
 |---|---|
 | `save_state(state, path := DEFAULT_PATH)` | `Status.SAVED` or `Status.WRITE_FAILED`; written to a temporary file and renamed, so a failed write cannot destroy a good save |
+| `save_schedule(schedule, path := SCHEDULE_PATH)` | writes the flight schedule (`user://flight_schedule.save` by default) |
+| `load_schedule(schedule, path := SCHEDULE_PATH)` | same statuses as `load_state`; the schedule is only replaced when every row parses |
 | `load_state(state, path := DEFAULT_PATH)` | `Status.LOADED`, `MISSING`, `CORRUPT`, `VERSION_MISMATCH`, `INVALID_STATE` |
 | `status_to_string(code)` | player-facing sentence, e.g. `"Save file is damaged"` |
 | `has_save(path)`, `erase(path)`, `default_path()` | file housekeeping |
@@ -642,7 +717,7 @@ Add a parcel by adding an entry, listing the id in its neighbours' lists as well
 
 ## 10. Testing
 
-`tests/test_world_data.gd` — 28 cases: sample data parses, airport placeholder
+`tests/test_world_data.gd` — 33 cases: sample data parses, airport placeholder
 values, snapshot keys, refused bad values, gate and runway updates, parcel
 identification, parcel fields, parcel outline (corner order, area, contained
 landmark, an outside point), parcel lookup by position (centre, corner, border,
@@ -658,7 +733,19 @@ maintenance gate, a busy runway with its flight, explicit land lists and the
 name all round-trip through `user://`, and the loaded summary agrees), state
 load failures (missing, garbage, empty, wrong version, negative money, unknown
 gate status and a missing field are each refused with the right status and the
-state is unchanged), insufficient funds, missing economy service, invalid purchase requests (empty
+state is unchanged), expansion rules (the starting split matches the gate list,
+buying the cargo yard opens gates 2-3, owning everything opens all six, every
+gate is claimed once and every area sits inside its parcel, broken rules are
+reported), build catalogue (counts, placeholder prices and seats, what is
+buildable at the start, the area check blocking a stand, everything buildable
+after expansion, bad entries refused), flight schedule (row data, clock labels,
+window queries, the two working gates holding the two standing flights, five
+flights on still-locked gates, overlaps reported), terminal capacity (per-minute
+demand, the 520 peak, 500/950/1250 seats, 20 short at the start and 430 spare
+after one section, empty and missing schedules, bad counts refused), schedule
+save and load (every flight's gate, times, aircraft and passengers round-trip,
+missing/garbage/old-version/impossible files refused with the schedule
+untouched), insufficient funds, missing economy service, invalid purchase requests (empty
 id, unknown id, locked, requirements, non-dictionary verdict, custom refusal),
 requirements gating, ownership changes, data consistency (symmetric neighbours,
 connectivity, no overlaps) and expansion-level tracking.
@@ -716,8 +803,17 @@ development sandbox. No pass is claimed.
   gating.
 - **`expansion_level` is derived** from owned expansion parcels; a milestone that
   wants a hand-authored level curve must replace that rule.
-- `data/world/airport_layout.gd` is a sample, not a design document: every number
-  in it is a placeholder for the first balancing pass.
+- `data/world/airport_layout.gd`, `build_items.gd` and `flight_schedule.gd` are
+  samples, not design documents: every price, seat count, passenger count, time
+  and footprint is a placeholder for the first balancing pass.
+- **Nothing is built or flown.** The catalogue prices items and the schedule
+  lists flights; no build action spends money, no builder places geometry and no
+  simulation moves an aircraft. Those are later milestones and belong to the
+  economy service and to Freebuff.
+- **Gate availability is derived, not enforced.** Expansion rules say which
+  gates land unlocks; a schedule row may still name a gate that is locked until
+  the airport expands. Filter with `flights_at_gates(rules.unlocked_gates(...))`
+  instead of assuming the data was pruned.
 - **Formatting is basic on purpose.** `HudFormatter` groups thousands with
   commas and does nothing else: no locale rules, no currency symbol, no
   decimals, no compact forms ("24.5k"). A localisation pass replaces it

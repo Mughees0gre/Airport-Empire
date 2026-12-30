@@ -1,14 +1,16 @@
 extends RefCounted
 class_name AirportStateStore
 
-## Saves and loads [AirportState] to `user://` as plain data.
+## Saves and loads [AirportState] and [FlightSchedule] to `user://` as plain
+## data.
 ##
 ## [b]This is a snapshot of the mirror, nothing more.[/b] It stores the values
-## the HUD shows - money, flight activity, gates, runways, land ids and the
-## expansion level - so a session can be restored without an economy service or
-## a flight simulation existing yet. It does not save the economy, the parcels,
-## the purchase log or any simulation state: those owners re-push their values
-## through the setters in [AirportState] after a load.
+## the HUD shows - money, flight activity, gates, runways, land ids, built
+## catalogue items and the expansion level - so a session can be restored without
+## an economy service or a flight simulation existing yet. A second file stores
+## the [FlightSchedule] rows, so a day's traffic survives a restart. It does not
+## save the economy, the parcels or the purchase log: those owners re-push their
+## values through the setters in [AirportState] after a load.
 ##
 ## [b]Failures never half-apply.[/b] A missing, corrupt, wrong-version or invalid
 ## file leaves the target [AirportState] exactly as it was and returns a
@@ -21,13 +23,17 @@ class_name AirportStateStore
 ## changes; an older or newer file is refused instead of being guessed at.
 
 const AirportStateScript = preload("res://scripts/world/airport_state.gd")
+const FlightScheduleScript = preload("res://scripts/world/flight_schedule.gd")
 const GateStateScript = preload("res://scripts/world/gate_state.gd")
 const RunwayStateScript = preload("res://scripts/world/runway_state.gd")
 
-## Version of the payload written by [method save_state].
-const SAVE_VERSION: int = 1
-## Where a save goes unless the caller passes another `user://` path.
+## Version of the payloads written by [method save_state] and
+## [method save_schedule]. Version 2 added the built-items list.
+const SAVE_VERSION: int = 2
+## Where an airport save goes unless the caller passes another `user://` path.
 const DEFAULT_PATH: String = "user://airport_state.save"
+## Where a flight schedule goes unless the caller passes another path.
+const SCHEDULE_PATH: String = "user://flight_schedule.save"
 ## Refuse absurdly large files instead of reading them into memory.
 const MAX_FILE_BYTES: int = 1048576
 
@@ -111,6 +117,9 @@ static func to_payload(state: Variant) -> Dictionary:
 	var locked: Array = []
 	for parcel_id in state.locked_land():
 		locked.append(String(parcel_id))
+	var built: Array = []
+	for item_id in state.built_items():
+		built.append(String(item_id))
 	return {
 		"version": SAVE_VERSION,
 		"airport_id": String(state.airport_id),
@@ -123,6 +132,7 @@ static func to_payload(state: Variant) -> Dictionary:
 		"expansion_level": int(state.expansion_level),
 		"owned_land": owned,
 		"locked_land": locked,
+		"built_items": built,
 		"gates": gate_rows,
 		"runways": runway_rows,
 	}
@@ -130,30 +140,12 @@ static func to_payload(state: Variant) -> Dictionary:
 
 ## Writes [param state] to [param path].
 ##
-## The payload is written to a temporary file and then renamed over the old save,
-## so a crash mid-write cannot leave a half-written file where a good save used
-## to be. Returns [constant Status.SAVED] or [constant Status.WRITE_FAILED]; an
+## Returns [constant Status.SAVED] or [constant Status.WRITE_FAILED]; an
 ## unwritable path is reported, never thrown.
 static func save_state(state: Variant, path: String = DEFAULT_PATH) -> int:
 	if state == null:
 		return Status.WRITE_FAILED
-	var payload: Dictionary = to_payload(state)
-	var temp_path: String = path + ".tmp"
-	var file: FileAccess = FileAccess.open(temp_path, FileAccess.WRITE)
-	if file == null:
-		return Status.WRITE_FAILED
-	file.store_string(var_to_str(payload))
-	file.close()
-	if not FileAccess.file_exists(temp_path):
-		return Status.WRITE_FAILED
-	if has_save(path):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
-	var renamed: int = DirAccess.rename_absolute(
-		ProjectSettings.globalize_path(temp_path), ProjectSettings.globalize_path(path)
-	)
-	if renamed != OK:
-		return Status.WRITE_FAILED
-	return Status.SAVED
+	return _write_payload(to_payload(state), path)
 
 
 ## Reads [param path] into [param state].
@@ -185,18 +177,16 @@ static func load_state(state: Variant, path: String = DEFAULT_PATH) -> int:
 static func load_from_text(state: Variant, text: String) -> int:
 	if state == null:
 		return Status.INVALID_STATE
-	var parsed: Variant = str_to_var(text)
-	if not (parsed is Dictionary):
+	var payload: Variant = _parse_saved_text(text)
+	if payload == null:
 		return Status.CORRUPT
-	return _apply_payload(state, parsed)
+	return _apply_payload(state, payload)
 
 
 static func _apply_payload(state: Variant, payload: Dictionary) -> int:
-	var version: Variant = _as_int(payload.get("version"))
-	if version == null:
-		return Status.CORRUPT
-	if int(version) != SAVE_VERSION:
-		return Status.VERSION_MISMATCH
+	var version_status: int = _check_version(payload)
+	if version_status != Status.SAVED:
+		return version_status
 	var values: Variant = _read_payload(payload)
 	if values == null:
 		return Status.CORRUPT
@@ -224,6 +214,7 @@ static func _read_payload(payload: Dictionary) -> Variant:
 		"expansion_level",
 		"owned_land",
 		"locked_land",
+		"built_items",
 		"gates",
 		"runways",
 	]:
@@ -240,6 +231,7 @@ static func _read_payload(payload: Dictionary) -> Variant:
 	var level: Variant = _as_int(payload["expansion_level"])
 	var owned: Variant = _as_id_list(payload["owned_land"])
 	var locked: Variant = _as_id_list(payload["locked_land"])
+	var built: Variant = _as_id_list(payload["built_items"])
 	var gates: Variant = _as_gates(payload["gates"])
 	var runways: Variant = _as_runways(payload["runways"])
 
@@ -254,6 +246,7 @@ static func _read_payload(payload: Dictionary) -> Variant:
 		level,
 		owned,
 		locked,
+		built,
 		gates,
 		runways,
 	]:
@@ -281,6 +274,7 @@ static func _read_payload(payload: Dictionary) -> Variant:
 		"expansion_level": level,
 		"owned_land": owned,
 		"locked_land": locked,
+		"built_items": built,
 		"gates": gates,
 		"runways": runways,
 	}
@@ -315,6 +309,7 @@ static func _build_state(values: Dictionary) -> Variant:
 		and scratch.set_flight_activity(
 			int(values["active_flights"]), int(values["passenger_count"])
 		)
+		and scratch.set_built_items(values["built_items"])
 		and scratch.set_gates(values["gates"])
 		and scratch.set_runways(values["runways"])
 		and scratch.set_land(values["owned_land"], values["locked_land"], int(values["expansion_level"]))
@@ -330,9 +325,106 @@ static func _copy_into(scratch: Variant, state: Variant) -> void:
 	state.airport_name = scratch.airport_name
 	state.set_financials(scratch.balance, scratch.total_income, scratch.total_expenses)
 	state.set_flight_activity(scratch.active_flights, scratch.passenger_count)
+	state.set_built_items(scratch.built_items())
 	state.set_gates(scratch.gates)
 	state.set_runways(scratch.runways)
 	state.set_land(scratch.owned_land(), scratch.locked_land(), scratch.expansion_level)
+
+
+# --- Flight schedule ---------------------------------------------------------
+
+
+## Payload for a [FlightSchedule]. Same version marker as the airport payload.
+static func schedule_payload(schedule: Variant) -> Dictionary:
+	return {"version": SAVE_VERSION, "flights": schedule.to_rows()}
+
+
+## Writes [param schedule] to [param path].
+static func save_schedule(schedule: Variant, path: String = SCHEDULE_PATH) -> int:
+	if schedule == null:
+		return Status.WRITE_FAILED
+	return _write_payload(schedule_payload(schedule), path)
+
+
+## Reads a saved schedule into [param schedule], with the same statuses as
+## [method load_state]. The target schedule is only replaced when every row
+## parses and validates.
+static func load_schedule(schedule: Variant, path: String = SCHEDULE_PATH) -> int:
+	if schedule == null:
+		return Status.INVALID_STATE
+	if not FileAccess.file_exists(path):
+		return Status.MISSING
+	var file: FileAccess = FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return Status.CORRUPT
+	if file.get_length() > MAX_FILE_BYTES:
+		file.close()
+		return Status.CORRUPT
+	var text: String = file.get_as_text()
+	file.close()
+	return load_schedule_from_text(schedule, text)
+
+
+## Same as [method load_schedule] but takes the file contents directly.
+static func load_schedule_from_text(schedule: Variant, text: String) -> int:
+	if schedule == null:
+		return Status.INVALID_STATE
+	var payload: Variant = _parse_saved_text(text)
+	if payload == null:
+		return Status.CORRUPT
+	var version_status: int = _check_version(payload)
+	if version_status != Status.SAVED:
+		return version_status
+	if not (payload.get("flights") is Array):
+		return Status.CORRUPT
+	var scratch = FlightScheduleScript.new()
+	var problems: Array = []
+	var accepted: bool = (
+		scratch.parse(payload["flights"], problems) and schedule.parse(scratch.to_rows(), problems)
+	)
+	if not accepted:
+		return Status.INVALID_STATE
+	return Status.LOADED
+
+
+## Parses saved text into a payload dictionary, `null` when it is not one.
+static func _parse_saved_text(text: String) -> Variant:
+	var parsed: Variant = str_to_var(text)
+	if not (parsed is Dictionary):
+		return null
+	return parsed
+
+
+## [constant Status.SAVED] when the payload version is the one this build writes,
+## otherwise [constant Status.CORRUPT] or [constant Status.VERSION_MISMATCH].
+static func _check_version(payload: Dictionary) -> int:
+	var version: Variant = _as_int(payload.get("version"))
+	if version == null:
+		return Status.CORRUPT
+	if int(version) != SAVE_VERSION:
+		return Status.VERSION_MISMATCH
+	return Status.SAVED
+
+
+## Writes [param payload] to [param path] through a temporary file that is
+## renamed over the old save, so a crash mid-write cannot destroy a good file.
+static func _write_payload(payload: Dictionary, path: String) -> int:
+	var temp_path: String = path + ".tmp"
+	var file: FileAccess = FileAccess.open(temp_path, FileAccess.WRITE)
+	if file == null:
+		return Status.WRITE_FAILED
+	file.store_string(var_to_str(payload))
+	file.close()
+	if not FileAccess.file_exists(temp_path):
+		return Status.WRITE_FAILED
+	if has_save(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var renamed: int = DirAccess.rename_absolute(
+		ProjectSettings.globalize_path(temp_path), ProjectSettings.globalize_path(path)
+	)
+	if renamed != OK:
+		return Status.WRITE_FAILED
+	return Status.SAVED
 
 
 ## Integers only: `var_to_str` keeps them, but a hand-edited file may hold a

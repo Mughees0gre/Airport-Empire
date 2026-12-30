@@ -40,7 +40,7 @@ const RunwayStateScript = preload("res://scripts/world/runway_state.gd")
 const SampleAirportScript = preload("res://scripts/world/sample_airport.gd")
 
 ## Number of cases [_init] registers. A short run is a failure.
-const EXPECTED_CASES: int = 32
+const EXPECTED_CASES: int = 33
 
 var _checks: int = 0
 var _failures: int = 0
@@ -97,6 +97,7 @@ func _init() -> void:
 	_run_case("hud formatter", _case_hud_formatter)
 	_run_case("state save and load", _case_state_save_round_trip)
 	_run_case("state load failures", _case_state_load_failures)
+	_run_case("schedule save and load", _case_schedule_save_and_load)
 
 	_report()
 	quit(_exit_code())
@@ -311,6 +312,7 @@ func _case_state_snapshot() -> void:
 		"expansion_level",
 		"owned_land",
 		"locked_land",
+		"built_items",
 		"gate_summary",
 		"runway_summary",
 		"land_summary",
@@ -325,6 +327,7 @@ func _case_state_snapshot() -> void:
 	_check_equal(gates.size(), world.state.gate_count(), "snapshot gates")
 	var runways: Array = snapshot["runways"]
 	_check_equal(runways.size(), world.state.runway_count(), "snapshot runways")
+	_check_equal(snapshot["built_items"].size(), 0, "nothing is built at the start")
 	var land: Dictionary = snapshot["land_summary"]
 	_check_equal(
 		int(land["owned"]) + int(land["locked"]),
@@ -1733,6 +1736,17 @@ func _case_state_save_round_trip() -> void:
 		"source land is stored"
 	)
 	source.airport_name = "Test Field"
+	_check(
+		source.set_built_items([&"terminal_section_basic", &"gate_stand_small"]),
+		"the source records two built items"
+	)
+	_check(not source.set_built_items([42]), "a non-id built item is refused")
+	_check_equal(source.built_item_count(), 2, "the refused update changed nothing")
+	_check_equal(
+		int(AirportStateStoreScript.to_payload(source)["version"]),
+		AirportStateStoreScript.SAVE_VERSION,
+		"the payload uses the current save version"
+	)
 
 	_check_equal(
 		AirportStateStoreScript.save_state(source, path),
@@ -1792,6 +1806,22 @@ func _case_state_save_round_trip() -> void:
 	_check(target.locked_land().has(&"ne_cargo"), "the not-owned parcel comes back")
 	_check_equal(
 		int(target.gate_summary()["occupied"]), 2, "the loaded summary agrees with the gates"
+	)
+
+	_check_equal(target.built_item_count(), 2, "built items round trip")
+	_check(target.has_built_item(&"terminal_section_basic"), "the built section comes back")
+	_check(target.has_built_item(&"gate_stand_small"), "the built stand comes back")
+	_check_equal(
+		str(target.built_items()),
+		str([&"terminal_section_basic", &"gate_stand_small"]),
+		"and keeps their order"
+	)
+	var catalogue = BuildCatalogueScript.build_sample()
+	var capacity = TerminalCapacityScript.build_sample()
+	_check_equal(
+		capacity.capacity_for(target.built_items(), catalogue),
+		950,
+		"the loaded build state raises the terminal capacity"
 	)
 
 	_check(AirportStateStoreScript.erase(path), "the test save is removed")
@@ -1860,8 +1890,24 @@ func _case_state_load_failures() -> void:
 	_write_text(path, var_to_str({"version": 1, "balance": 1}))
 	_check_equal(
 		AirportStateStoreScript.load_state(target, path),
+		AirportStateStoreScript.Status.VERSION_MISMATCH,
+		"a version 1 save is refused with VERSION_MISMATCH"
+	)
+	_write_text(
+		path, var_to_str({"version": AirportStateStoreScript.SAVE_VERSION, "balance": 1})
+	)
+	_check_equal(
+		AirportStateStoreScript.load_state(target, path),
 		AirportStateStoreScript.Status.CORRUPT,
 		"a missing field reports CORRUPT"
+	)
+	var bad_built: Dictionary = AirportStateStoreScript.to_payload(target)
+	bad_built["built_items"] = "not a list"
+	_write_text(path, var_to_str(bad_built))
+	_check_equal(
+		AirportStateStoreScript.load_state(target, path),
+		AirportStateStoreScript.Status.CORRUPT,
+		"a malformed built-items list reports CORRUPT"
 	)
 	_check_equal(target.gates.size(), gates_before, "the gate list is untouched")
 	_check_equal(target.airport_name, name_before, "the name is untouched")
@@ -1879,6 +1925,111 @@ func _write_text(path: String, text: String) -> void:
 		return
 	file.store_string(text)
 	file.close()
+
+
+func _case_schedule_save_and_load() -> void:
+	var path: String = "user://test_flight_schedule.save"
+	AirportStateStoreScript.erase(path)
+	var source = FlightScheduleScript.build_sample()
+	_check_equal(
+		AirportStateStoreScript.save_schedule(source, path),
+		AirportStateStoreScript.Status.SAVED,
+		"the schedule is written"
+	)
+	_check(AirportStateStoreScript.has_save(path), "the schedule file exists")
+	_check_equal(
+		int(AirportStateStoreScript.schedule_payload(source)["version"]),
+		AirportStateStoreScript.SAVE_VERSION,
+		"the schedule payload uses the current version"
+	)
+
+	var target = FlightScheduleScript.new()
+	_check_equal(
+		AirportStateStoreScript.load_schedule(target, path),
+		AirportStateStoreScript.Status.LOADED,
+		"the schedule loads"
+	)
+	_check_equal(target.flight_count(), source.flight_count(), "every flight round trips")
+	_check_equal(target.flight_count(), 8, "eight flights in the file")
+	for flight_id in source.ids():
+		var before: Dictionary = source.flight(flight_id)
+		var after: Dictionary = target.flight(flight_id)
+		_check_equal(int(after["gate"]), int(before["gate"]), "%s keeps its gate" % String(flight_id))
+		_check_equal(
+			int(after["arrival"]), int(before["arrival"]), "%s keeps its arrival" % String(flight_id)
+		)
+		_check_equal(
+			int(after["departure"]),
+			int(before["departure"]),
+			"%s keeps its departure" % String(flight_id)
+		)
+		_check_equal(
+			int(after["passengers"]),
+			int(before["passengers"]),
+			"%s keeps its passengers" % String(flight_id)
+		)
+		_check_equal(
+			String(after["aircraft"]),
+			String(before["aircraft"]),
+			"%s keeps its aircraft" % String(flight_id)
+		)
+	_check_equal(target.total_passengers(), 1610, "the day's passengers round trip")
+	_check_equal(str(target.peak_load()), str(source.peak_load()), "the peak round trips")
+	_check_equal(target.validate(6).size(), 0, "the loaded schedule is valid")
+
+	# Failures leave the schedule alone.
+	var untouched = FlightScheduleScript.build_sample()
+	var before_rows: String = str(untouched.to_rows())
+	AirportStateStoreScript.erase(path)
+	_check_equal(
+		AirportStateStoreScript.load_schedule(untouched, path),
+		AirportStateStoreScript.Status.MISSING,
+		"a missing schedule reports MISSING"
+	)
+	_check_equal(str(untouched.to_rows()), before_rows, "a missing file changes nothing")
+	_write_text(path, "not a schedule")
+	_check_equal(
+		AirportStateStoreScript.load_schedule(untouched, path),
+		AirportStateStoreScript.Status.CORRUPT,
+		"garbage reports CORRUPT"
+	)
+	_check_equal(str(untouched.to_rows()), before_rows, "a corrupt file changes nothing")
+	_write_text(path, var_to_str({"version": 1, "flights": []}))
+	_check_equal(
+		AirportStateStoreScript.load_schedule(untouched, path),
+		AirportStateStoreScript.Status.VERSION_MISMATCH,
+		"another version is refused"
+	)
+	_write_text(path, var_to_str({"version": AirportStateStoreScript.SAVE_VERSION}))
+	_check_equal(
+		AirportStateStoreScript.load_schedule(untouched, path),
+		AirportStateStoreScript.Status.CORRUPT,
+		"a payload without flights is corrupt"
+	)
+	var bad_flights: Array = source.to_rows()
+	bad_flights[0]["departure"] = 1
+	_write_text(
+		path,
+		var_to_str({"version": AirportStateStoreScript.SAVE_VERSION, "flights": bad_flights})
+	)
+	_check_equal(
+		AirportStateStoreScript.load_schedule(untouched, path),
+		AirportStateStoreScript.Status.INVALID_STATE,
+		"an impossible flight is refused"
+	)
+	_check_equal(str(untouched.to_rows()), before_rows, "an invalid file changes nothing")
+
+	# The text helpers work without the disk.
+	_check_equal(
+		AirportStateStoreScript.load_schedule_from_text(
+			target, var_to_str(AirportStateStoreScript.schedule_payload(source))
+		),
+		AirportStateStoreScript.Status.LOADED,
+		"a schedule loads from text"
+	)
+	AirportStateStoreScript.erase(path)
+	_check(not AirportStateStoreScript.has_save(path), "the test schedule file is removed")
+	_done()
 
 
 func _report() -> void:
