@@ -1,7 +1,7 @@
 # M2 Integration Plan
 
-Status: plan only. No code from other branches is merged by this document.
-Branch: `m2-gates`. Base at time of writing: `123fc99`.
+Status: plan only. No integration started. No code from other branches is in the world yet.
+Branch: `m2-gates`. Base at time of writing: `5656e5a` (merged into `main`).
 
 ## 1. Goal
 
@@ -14,16 +14,47 @@ One M2 world scene with:
 
 Current facts on `m2-gates`:
 
-- `scenes/AirportM2.tscn` is one flat scene. It holds the meshes, `Stand1`, `Stand2`,
-  `Paths`, `Flights`, and `FlightManager`.
+- `scenes/AirportM2.tscn` is one flat test scene. It holds the meshes, `Stand1`,
+  `Stand2`, `Paths`, `Flights`, and `FlightManager`.
 - `scripts/m2/flight_manager.gd` reads path nodes by name from `Paths` and stand
   positions from `GATE_POSITIONS` constants.
-- Branch `world-foundation` already splits the scene into modules (`World.tscn` with
+- Branch `world-foundation` splits the scene into modules (`World.tscn` with
   `Terrain`, `Airfield`, `Terminal`, `Landside`, `LandParcels`, `Traffic`, `Simulation`,
-  `CameraRig`, `UI`). It is not merged into `m2-gates`.
+  `CameraRig`, `UI`). It is pushed to `origin/world-foundation` but not merged.
 - Arena branches exist on `origin`. Their files are not merged here.
 
-## 2. Target world scene tree
+## 2. Scale and layout rules
+
+These rules hold for the whole world:
+
+- 1 unit = 1 metre. Distance is metres, speed is metres per second (m/s).
+- A plane is about 35 m long (about 35 units). Use the real model size for the
+  wingspan.
+- The terminal is near the origin. Airside is +Z. Landside is -Z.
+- The runway runs along X. Its long axis is the X axis.
+- Both stands are on the terminal side (the +Z side of the runway):
+  `Stand1` at `(18, 0.7, 12)` and `Stand2` at `(-18, 0.7, 12)`.
+
+Size check for a 35 m plane:
+
+- Between `Stand1` and `Stand2` there is 36 m centre to centre. Check the
+  clearance between two parked planes.
+- Check the clearance from a parked plane to the terminal and to the runway strip.
+- A 35 m plane cannot turn as tight as a 5 m test plane. Check every path curve
+  (`Landing`, `RunwayExit1/2`, `TaxiIn1/2`, `TaxiOut1/2`, `Takeoff`).
+
+Current test scene does not meet all of these rules yet:
+
+- The test plane in `scenes/AircraftM2.tscn` is about 5 m long.
+- The runway mesh in `scenes/AirportM2.tscn` is 12 m wide and 70 m long, and its
+  long axis runs along Z, not X.
+- The runway strip and the runway edges must fit a 35 m plane.
+
+Fix these in the `Airfield` and model work (section 6, step 3), before
+`flight_manager.gd` switches to markers. Keep the rules above; do not change the
+units.
+
+## 3. Target world scene tree
 
 ```text
 World (scenes/world/World.tscn)
@@ -51,7 +82,7 @@ World (scenes/world/World.tscn)
 `scenes/AirportM2.tscn` becomes a thin wrapper that instances `World.tscn`, so the
 existing test path and scene path stay the same.
 
-## 3. Marker3D names and the flight manager contract
+## 4. Marker3D names and the flight manager contract
 
 The flight manager must read positions from `Marker3D` nodes, not from constants.
 The constants stay in `flight_manager.gd` as fallback defaults until the markers pass
@@ -76,7 +107,7 @@ Flight manager read order in `_load_paths()`:
 2. Find `Airfield/Paths`, and read the 8 `Path3D` nodes by name as today.
 3. Read `LandingStart`, `RunwayClear1`, `RunwayClear2`, and `TakeoffEnd` markers.
 4. Spawn position = `LandingStart.global_position`.
-5. Runway release test = aircraft is past `RunwayClear` marker (used to keep the
+5. Runway release test = aircraft is past the `RunwayClear` marker (used to keep the
    runway clean of visible aircraft).
 6. If a marker is missing, fall back to the current constant and report one warning.
 
@@ -90,7 +121,7 @@ Tests to add before the flight manager reads markers:
 
 Do not rename existing `Paths/*` nodes. Pad parents only (`Stands`).
 
-## 4. Speed at 1 unit = 1 metre
+## 5. Speed at 1 unit = 1 metre
 
 Rules:
 
@@ -102,10 +133,14 @@ Rules:
 Current `flight_manager.gd`:
 
 - `SPEED = 10.0` means 10 m/s = 36 km/h for every step.
-- Example: `Landing` is about 55 m, so it takes about 5.5 s. `TaxiIn1` is 10 m, about 1.0 s.
+- The test path lengths match the small test plane. Example: `Landing` is about
+  55 m, so it takes about 5.5 s. `TaxiIn1` is 10 m, about 1.0 s.
 - Turnaround is `DEFAULT_TURNAROUND_SECONDS = 5.0`.
 
-No rescale is needed: M1 and M2 already use 1 unit = 1 m.
+The unit is already the metre in M1 and M2. The problem is the sizes: the test
+plane is about 5 m long, not 35 m. When the `Airfield` is rebuilt for a 35 m plane,
+the runway length, the taxiway lengths, and the path curves grow. Recheck every
+step time and every speed value after that rebuild.
 
 When real aircraft speeds are added (Arena 3 data, M4), use one speed per step, not one
 global value:
@@ -127,14 +162,16 @@ Effects to check when speed changes:
   move in the same time.
 - `RunwayClear` marker must still sit outside the runway strip (`abs(x) > 8`) so a
   new plane is never granted the runway while another visible plane is on the strip.
+- With a 35 m plane, check that the `RunwayClear` point also clears the wings and
+  the tail of the leaving plane.
 - Camera framing and path curves must still look correct at the new speed.
 - Tests use fixed values (`SPEED = 10.0`) unless a test sets a speed on purpose.
 
-## 5. Integration order
+## 6. Integration order
 
-Do one step at a time. Run the tests after each step. Do not merge into `main`.
+Do one step at a time. Run the tests after each step.
 
-1. **Core M2 (`m2-gates`, this branch).** Keep the hidden-until-runway rule, the
+1. **Core M2 (`m2-gates`, now on `main`).** Keep the hidden-until-runway rule, the
    overlap test, the 4-flight and 8-flight tests, and the screenshots. Freeze them
    as the baseline.
 2. **Arena 3: world data and reservation manager.** Review `ReservationManager`
@@ -142,26 +179,29 @@ Do one step at a time. Run the tests after each step. Do not merge into `main`.
    (`docs/WORLD_DATA_API.md`). Run `tests/test_reservation_manager.gd` and
    `tests/test_world_data.gd` on a review branch. Merge only after they pass and the
    API matches this plan. Do not edit Arena 3 files.
-3. **World split and camera (`world-foundation`).** Bring in `scenes/world/*`,
-   `CameraRig`, and `scenes/simulation/Simulation.tscn`. Run
-   `tests/test_world_structure.gd`, `tests/test_camera_rig.gd`, and the full M2
-   flight tests. Then add the `Marker3D` nodes and change `flight_manager.gd` to read
-   them (section 3).
-4. **Environment visuals (visual-upgrade kit and Arena 2).** Bring approved assets
-   into the matching module only: `Terminal`, `Airfield`, `Landside`, `LandParcels`,
-   `Traffic`, vegetation. Check draw calls (under 300), visible triangles (under
-   300,000), and frame rate on the named phone (30 FPS target) after each asset group.
-   Do not edit another agent's asset files to make them fit.
+3. **World split and scale (`world-foundation`).** Bring in `scenes/world/*`,
+   `CameraRig`, and `scenes/simulation/Simulation.tscn`. Rebuild the `Airfield` to
+   the rules in section 2: runway along X, both stands on the terminal side at
+   +Z, and a 35 m airliner. Run `tests/test_world_structure.gd`,
+   `tests/test_camera_rig.gd`, and the full M2 flight tests. Then add the
+   `Marker3D` nodes and change `flight_manager.gd` to read them (section 4).
+4. **Environment visuals (Arena 2).** Bring approved assets into the matching
+   module only: `Terminal`, `Airfield`, `Landside`, `LandParcels`, `Traffic`,
+   vegetation. Check draw calls (under 300), visible triangles (under 300,000),
+   and frame rate on the named phone (30 FPS target) after each asset group. Do
+   not edit another agent's asset files to make them fit.
 5. **Arena 1 UI.** Put approved UI scenes under `World/UI`. Keep the flight rules in
    the flight manager; the UI only calls it and shows state.
 6. **Final QA.** Run all tests at `--fixed-fps 60`, confirm M1 prints `M1 complete`,
    capture screenshots, test on Android, then ask the owner before any merge to `main`.
 
-## 6. Risks and open items
+## 7. Risks and open items
 
 - `world-foundation` moved `FlightManager` into `Simulation.tscn`, so tests must find
   it with `find_child("FlightManager", true, false)`.
+- The flat M2 test scene is not at the 35 m plane scale yet: the test plane is about
+  5 m long, and the runway is 12 m wide, 70 m long, and runs along Z (section 2).
 - Marker coordinates and path coordinates must stay in one place. If a designer moves
   a stand mesh, the marker must move with it.
-- The Android export and frame-rate target are not verified on `m2-gates` yet.
+- The Android export and frame-rate target are not verified yet.
 - Arena 1, 2, and 3 deliverables are not approved for merge yet.
