@@ -28,7 +28,7 @@ const RunwayStateScript = preload("res://scripts/world/runway_state.gd")
 const SampleAirportScript = preload("res://scripts/world/sample_airport.gd")
 
 ## Number of cases [_init] registers. A short run is a failure.
-const EXPECTED_CASES: int = 23
+const EXPECTED_CASES: int = 25
 
 var _checks: int = 0
 var _failures: int = 0
@@ -62,6 +62,8 @@ func _init() -> void:
 	_run_case("gate and runway updates", _case_gate_and_runway_updates)
 	_run_case("parcel identification", _case_parcel_identification)
 	_run_case("parcel fields", _case_parcel_fields)
+	_run_case("parcel outline", _case_parcel_outline)
+	_run_case("parcel lookup by position", _case_parcel_lookup)
 	_run_case("initial ownership", _case_initial_ownership)
 	_run_case("locked and available", _case_locked_and_available)
 	_run_case("selection view", _case_selection_view)
@@ -430,6 +432,72 @@ func _case_parcel_fields() -> void:
 		else:
 			_check(parcel.purchase_price > 0, "expansion land has a price")
 	_check_equal(core_count, 1, "exactly one core parcel")
+
+
+func _case_parcel_outline() -> void:
+	var registry = SampleAirportScript.build_registry()
+
+	for parcel_id in registry.parcel_ids():
+		var parcel = registry.get_parcel(parcel_id)
+		var corners: Array[Vector3] = parcel.outline_corners()
+		_check_equal(corners.size(), 4, "%s has four corners" % String(parcel_id))
+
+		var half: Vector2 = parcel.size * 0.5
+		var min_x: float = parcel.position.x - half.x
+		var max_x: float = parcel.position.x + half.x
+		var min_z: float = parcel.position.z - half.y
+		var max_z: float = parcel.position.z + half.y
+
+		_check_equal(corners[0], Vector3(min_x, parcel.position.y, min_z), "first corner")
+		_check_equal(corners[1], Vector3(max_x, parcel.position.y, min_z), "second corner")
+		_check_equal(corners[2], Vector3(max_x, parcel.position.y, max_z), "third corner")
+		_check_equal(corners[3], Vector3(min_x, parcel.position.y, max_z), "fourth corner")
+		for corner in corners:
+			_check_equal(corner.y, 0.0, "corner sits on the ground plane")
+			_check(parcel.contains_point(corner.x, corner.z), "a corner is inside its parcel")
+		_check_equal(int(parcel.to_dictionary()["outline"].size()), 4, "outline is in the data")
+
+	var core = registry.get_parcel(&"core_terminal")
+	for landmark in LayoutScript.landmarks():
+		var centre: Vector3 = landmark["position"]
+		_check(
+			core.contains_point(centre.x, centre.z),
+			"%s is inside the core parcel" % String(landmark["kind"])
+		)
+
+	# Outside points.
+	_check(not core.contains_point(0.0, 151.0), "a point beyond the core is outside it")
+	_check(not core.contains_point(-351.0, 0.0), "a point west of the core is outside it")
+
+
+func _case_parcel_lookup() -> void:
+	var registry = SampleAirportScript.build_registry()
+
+	for parcel_id in registry.parcel_ids():
+		var parcel = registry.get_parcel(parcel_id)
+		var found = registry.parcel_at(parcel.position.x, parcel.position.z)
+		_check(found != null, "%s is found at its centre" % String(parcel_id))
+		if found != null:
+			_check_equal(String(found.id), String(parcel_id), "the centre selects the right parcel")
+
+		var corners: Array[Vector3] = parcel.outline_corners()
+		for corner in corners:
+			var by_corner = registry.parcel_at(corner.x, corner.z)
+			_check(by_corner != null, "a corner of %s selects a parcel" % String(parcel_id))
+			if by_corner != null:
+				_check_equal(String(by_corner.id), String(parcel_id), "borders belong to the parcel")
+
+	# The runway sits on the core parcel, not in a gap.
+	var runway = registry.parcel_at(0.0, 92.0)
+	_check(runway != null, "the runway point is on a parcel")
+	if runway != null:
+		_check_equal(String(runway.id), "core_terminal", "the runway is inside the core parcel")
+
+	# Gaps between parcels return nothing.
+	_check(registry.parcel_at(425.0, 0.0) == null, "the gap east of the core is empty")
+	_check(registry.parcel_at(0.0, 205.0) == null, "the gap north of the core is empty")
+	_check(registry.parcel_at(0.0, -1000.0) == null, "far away is empty")
+	_check(registry.parcel_at(-1000.0, 1000.0) == null, "far away diagonally is empty")
 
 
 func _case_initial_ownership() -> void:

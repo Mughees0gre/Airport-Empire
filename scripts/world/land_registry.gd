@@ -137,6 +137,20 @@ func parcel_count() -> int:
 	return _order.size()
 
 
+## The [LandParcel] whose footprint contains the world point
+## ([param x], [param z]), or `null` when the point is outside every parcel.
+##
+## Borders belong to the parcel, so a point exactly on a corner or edge still
+## selects it. If two parcels touch, the first in registration order wins; the
+## sample layout has no shared borders at all.
+func parcel_at(x: float, z: float) -> Variant:
+	for key in _order:
+		var parcel = _parcels[key]
+		if bool(parcel.contains_point(x, z)):
+			return parcel
+	return null
+
+
 # --- Ownership queries -------------------------------------------------------
 
 

@@ -86,11 +86,44 @@ func footprint_area() -> float:
 	return maxf(size.x, 0.0) * maxf(size.y, 0.0)
 
 
+## The four outline corners on the ground plane, in order:
+## minimum-x/minimum-z, maximum-x/minimum-z, maximum-x/maximum-z,
+## minimum-x/maximum-z. Every corner shares the parcel's `y`.
+##
+## The presentation layer draws the selection outline and the locked-land
+## border from this; nothing here modifies the parcel.
+func outline_corners() -> Array[Vector3]:
+	var half: Vector2 = size * 0.5
+	var min_x: float = position.x - half.x
+	var max_x: float = position.x + half.x
+	var min_z: float = position.z - half.y
+	var max_z: float = position.z + half.y
+	var corners: Array[Vector3] = []
+	corners.append(Vector3(min_x, position.y, min_z))
+	corners.append(Vector3(max_x, position.y, min_z))
+	corners.append(Vector3(max_x, position.y, max_z))
+	corners.append(Vector3(min_x, position.y, max_z))
+	return corners
+
+
+## True when the ground point ([param x], [param z]) lies inside this footprint,
+## borders included.
+func contains_point(x: float, z: float) -> bool:
+	var half: Vector2 = size * 0.5
+	return (
+		x >= position.x - half.x
+		and x <= position.x + half.x
+		and z >= position.z - half.y
+		and z <= position.z + half.y
+	)
+
+
 ## Unlock requirements as plain data, for the UI and for validation.
 func requirements() -> Dictionary:
 	return {
 		"min_expansion_level": min_expansion_level,
 		"requires_parcels": requires_parcels.duplicate(),
+		"outline": outline_corners(),
 	}
 
 
