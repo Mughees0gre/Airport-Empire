@@ -45,13 +45,18 @@ static func airport() -> Dictionary:
 	}
 
 
-## Gate plates along the terminal. Four working gates plus two expansion gates.
+## Gate plates along the terminal.
+##
+## The first airport is the hero slice: a finished terminal section with two
+## aircraft stands, so exactly two gates are working (both occupied by the two
+## aircraft of the slice) and every later gate is locked until the airport is
+## expanded. `working` here means "not locked".
 static func gates() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	rows.append({"status": "occupied", "flight_id": "FL001", "aircraft_type": "small"})
 	rows.append({"status": "occupied", "flight_id": "FL002", "aircraft_type": "medium"})
-	rows.append({"status": "free", "flight_id": "", "aircraft_type": ""})
-	rows.append({"status": "maintenance", "flight_id": "", "aircraft_type": ""})
+	rows.append({"status": "locked", "flight_id": "", "aircraft_type": ""})
+	rows.append({"status": "locked", "flight_id": "", "aircraft_type": ""})
 	rows.append({"status": "locked", "flight_id": "", "aircraft_type": ""})
 	rows.append({"status": "locked", "flight_id": "", "aircraft_type": ""})
 	return rows

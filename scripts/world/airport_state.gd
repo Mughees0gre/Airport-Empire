@@ -225,6 +225,24 @@ func occupied_gate_count() -> int:
 	return count
 
 
+## Gates that are not locked: the stands the airport can actually use.
+func working_gate_count() -> int:
+	var count: int = 0
+	for gate_state in gates:
+		if not bool(gate_state.is_locked()):
+			count += 1
+	return count
+
+
+## Gates that are still locked.
+func locked_gate_count() -> int:
+	var count: int = 0
+	for gate_state in gates:
+		if bool(gate_state.is_locked()):
+			count += 1
+	return count
+
+
 ## Runways that can take traffic (idle or in use).
 func operational_runway_count() -> int:
 	var count: int = 0
@@ -238,8 +256,10 @@ func operational_runway_count() -> int:
 func gate_summary() -> Dictionary:
 	return {
 		"total": gates.size(),
+		"working": working_gate_count(),
 		"free": free_gate_count(),
 		"occupied": occupied_gate_count(),
+		"locked": locked_gate_count(),
 	}
 
 

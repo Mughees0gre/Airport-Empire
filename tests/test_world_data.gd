@@ -28,7 +28,7 @@ const RunwayStateScript = preload("res://scripts/world/runway_state.gd")
 const SampleAirportScript = preload("res://scripts/world/sample_airport.gd")
 
 ## Number of cases [_init] registers. A short run is a failure.
-const EXPECTED_CASES: int = 22
+const EXPECTED_CASES: int = 23
 
 var _checks: int = 0
 var _failures: int = 0
@@ -58,6 +58,7 @@ func _init() -> void:
 	_run_case("airport placeholder values", _case_airport_placeholder_values)
 	_run_case("state snapshot", _case_state_snapshot)
 	_run_case("state rejects bad values", _case_state_rejects_bad_values)
+	_run_case("gate layout", _case_gate_layout)
 	_run_case("gate and runway updates", _case_gate_and_runway_updates)
 	_run_case("parcel identification", _case_parcel_identification)
 	_run_case("parcel fields", _case_parcel_fields)
@@ -252,7 +253,8 @@ func _case_airport_placeholder_values() -> void:
 	_check_equal(state.gate_count(), LayoutScript.gates().size(), "gate count")
 	_check_equal(state.runway_count(), LayoutScript.runways().size(), "runway count")
 	_check(bool(state.gate(0).is_occupied()), "gate 0 is occupied")
-	_check(bool(state.gate(2).is_free()), "gate 2 is free")
+	_check(bool(state.gate(1).is_occupied()), "gate 1 is occupied")
+	_check(bool(state.gate(2).is_locked()), "gate 2 is locked")
 	_check(bool(state.gate(4).is_locked()), "gate 4 is locked")
 	_check_equal(String(state.gate(0).flight_id), "FL001", "gate 0 shows its flight")
 	_check(state.gate(99) == null, "unknown gate is null")
@@ -260,8 +262,10 @@ func _case_airport_placeholder_values() -> void:
 	_check(bool(state.runway(0).is_operational()), "runway 0 is operational")
 	_check(not bool(state.runway(1).is_operational()), "runway 1 is not operational")
 	_check(state.is_valid(), "state is valid")
-	_check_equal(state.free_gate_count(), 1, "one free gate")
+	_check_equal(state.free_gate_count(), 0, "both working gates are occupied")
 	_check_equal(state.occupied_gate_count(), 2, "two occupied gates")
+	_check_equal(state.working_gate_count(), 2, "two working gates")
+	_check_equal(state.locked_gate_count(), 4, "four locked gates")
 	_check_equal(state.operational_runway_count(), 1, "one operational runway")
 
 
@@ -328,10 +332,43 @@ func _case_state_rejects_bad_values() -> void:
 	_check_equal(state.gate_count(), LayoutScript.gates().size(), "gates unchanged")
 
 
+func _case_gate_layout() -> void:
+	var world = _make_world()
+	var state = world.state
+
+	_check_equal(state.gate_count(), 6, "six gates are described")
+	_check_equal(state.working_gate_count(), 2, "the hero slice has two working gates")
+	_check_equal(state.locked_gate_count(), 4, "every later gate is locked")
+
+	for index in state.gate_count():
+		var gate = state.gate(index)
+		if index < 2:
+			_check(not bool(gate.is_locked()), "gate %d is working" % index)
+			_check(bool(gate.is_usable()), "gate %d can take an aircraft" % index)
+		else:
+			_check(bool(gate.is_locked()), "gate %d is locked" % index)
+			_check(not bool(gate.is_usable()), "gate %d cannot be used yet" % index)
+
+	var summary: Dictionary = state.gate_summary()
+	_check_equal(int(summary["total"]), 6, "summary total")
+	_check_equal(int(summary["working"]), 2, "summary working")
+	_check_equal(int(summary["free"]), 0, "summary free")
+	_check_equal(int(summary["occupied"]), 2, "summary occupied")
+	_check_equal(int(summary["locked"]), 4, "summary locked")
+
+
 func _case_gate_and_runway_updates() -> void:
 	var world = _make_world()
 	var state = world.state
-	var free_before: int = state.free_gate_count()
+	var working_before: int = state.working_gate_count()
+
+	_check(
+		state.set_gate_status(2, GateStateScript.Status.FREE),
+		"a locked gate can be opened"
+	)
+	_check(bool(state.gate(2).is_free()), "gate 2 is free")
+	_check_equal(state.working_gate_count(), working_before + 1, "working gate count rose")
+	_check_equal(state.locked_gate_count(), 3, "one gate fewer is locked")
 
 	_check(
 		state.set_gate_status(2, GateStateScript.Status.OCCUPIED, &"FL009", &"small"),
@@ -339,7 +376,7 @@ func _case_gate_and_runway_updates() -> void:
 	)
 	_check(bool(state.gate(2).is_occupied()), "gate 2 is occupied")
 	_check_equal(String(state.gate(2).flight_id), "FL009", "gate 2 keeps the flight id")
-	_check_equal(state.free_gate_count(), free_before - 1, "free gate count dropped")
+	_check_equal(state.free_gate_count(), 0, "no gate is free again")
 
 	_check(state.set_runway_status(1, RunwayStateScript.Status.OPEN), "runway 1 can open")
 	_check(bool(state.runway(1).is_operational()), "runway 1 is operational again")
