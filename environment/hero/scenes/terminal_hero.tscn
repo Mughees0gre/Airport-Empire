@@ -1,6 +1,6 @@
 [gd_scene load_steps=50 format=3]
 
-[ext_resource type="Material" path="res://environment/materials/concrete_mid.tres" id="ext1"]
+[ext_resource type="Material" path="res://environment/hero/materials/terminal_wall.tres" id="ext1"]
 [ext_resource type="Material" path="res://environment/materials/concrete_light.tres" id="ext2"]
 [ext_resource type="Material" path="res://environment/materials/dark_roof.tres" id="ext3"]
 [ext_resource type="Material" path="res://environment/materials/white_metal.tres" id="ext4"]
@@ -10,7 +10,7 @@
 [ext_resource type="Material" path="res://environment/materials/accent_blue.tres" id="ext8"]
 [ext_resource type="Material" path="res://environment/materials/marking_white.tres" id="ext9"]
 [ext_resource type="Material" path="res://environment/materials/hero_aircraft_yellow.tres" id="ext10"]
-[ext_resource type="Material" path="res://environment/materials/hero_roof_white.tres" id="ext11"]
+[ext_resource type="Material" path="res://environment/hero/materials/roof_white_soft.tres" id="ext11"]
 [ext_resource type="Material" path="res://environment/materials/hero_glass_dark.tres" id="ext12"]
 [ext_resource type="Material" path="res://environment/materials/grey_metal.tres" id="ext13"]
 [ext_resource type="Material" path="res://environment/materials/concrete_dark.tres" id="ext14"]
@@ -244,10 +244,10 @@ multimesh = SubResource("submm8")
 [node name="MM_hero_aircraft_yellow_BoxMesh_2_9" type="MultiMeshInstance3D" parent="."]
 multimesh = SubResource("submm9")
 
-[node name="MM_hero_roof_white_BoxMesh_22_10" type="MultiMeshInstance3D" parent="."]
+[node name="MM_roof_white_soft_BoxMesh_22_10" type="MultiMeshInstance3D" parent="."]
 multimesh = SubResource("submm10")
 
-[node name="MM_hero_roof_white_CylinderMesh_2_11" type="MultiMeshInstance3D" parent="."]
+[node name="MM_roof_white_soft_CylinderMesh_2_11" type="MultiMeshInstance3D" parent="."]
 multimesh = SubResource("submm11")
 
 [node name="MM_hero_glass_dark_BoxMesh_4_12" type="MultiMeshInstance3D" parent="."]
@@ -260,7 +260,7 @@ multimesh = SubResource("submm13")
 [node name="MM_concrete_dark_CylinderMesh_3_14" type="MultiMeshInstance3D" parent="."]
 multimesh = SubResource("submm14")
 
-[node name="MM_concrete_mid_CylinderMesh_2_15" type="MultiMeshInstance3D" parent="."]
+[node name="MM_terminal_wall_CylinderMesh_2_15" type="MultiMeshInstance3D" parent="."]
 multimesh = SubResource("submm15")
 
 [node name="MM_grey_metal_CylinderMesh_4_16" type="MultiMeshInstance3D" parent="."]

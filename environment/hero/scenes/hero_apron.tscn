@@ -1,6 +1,6 @@
 [gd_scene load_steps=38 format=3]
 
-[ext_resource type="Material" path="res://environment/materials/hero_apron_concrete.tres" id="ext1"]
+[ext_resource type="Material" path="res://environment/hero/materials/apron_concrete_dark.tres" id="ext1"]
 [ext_resource type="Material" path="res://environment/materials/concrete_dark.tres" id="ext2"]
 [ext_resource type="Material" path="res://environment/materials/asphalt_light.tres" id="ext3"]
 [ext_resource type="Material" path="res://environment/materials/marking_yellow.tres" id="ext4"]

@@ -1,7 +1,7 @@
 [gd_scene load_steps=95 format=3]
 
-[ext_resource type="Material" path="res://environment/materials/concrete_light.tres" id="ext1"]
-[ext_resource type="Material" path="res://environment/materials/asphalt.tres" id="ext2"]
+[ext_resource type="Material" path="res://environment/hero/materials/pavement_concrete.tres" id="ext1"]
+[ext_resource type="Material" path="res://environment/hero/materials/road_asphalt_dark.tres" id="ext2"]
 [ext_resource type="Material" path="res://environment/materials/marking_yellow.tres" id="ext3"]
 [ext_resource type="Material" path="res://environment/materials/marking_white.tres" id="ext4"]
 [ext_resource type="Material" path="res://environment/materials/dark_roof.tres" id="ext5"]
@@ -478,10 +478,10 @@ buffer = PackedFloat32Array(2.1, 0, 0, -58.9, 0, 2, 0, 2.55, 0, 0, 2.1, -1.55, 2
 
 [node name="HeroLandside" type="Node3D"]
 
-[node name="MM_concrete_light_BoxMesh_34_1" type="MultiMeshInstance3D" parent="."]
+[node name="MM_pavement_concrete_BoxMesh_34_1" type="MultiMeshInstance3D" parent="."]
 multimesh = SubResource("submm1")
 
-[node name="MM_asphalt_BoxMesh_4_2" type="MultiMeshInstance3D" parent="."]
+[node name="MM_road_asphalt_dark_BoxMesh_4_2" type="MultiMeshInstance3D" parent="."]
 multimesh = SubResource("submm2")
 
 [node name="MM_marking_yellow_BoxMesh_3_3" type="MultiMeshInstance3D" parent="."]
