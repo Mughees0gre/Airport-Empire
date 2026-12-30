@@ -488,10 +488,12 @@ multimesh = SubResource("submm2")
 
 [node name="MM_marking_yellow_BoxMesh_3_3" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 140.0
 multimesh = SubResource("submm3")
 
 [node name="MM_marking_white_BoxMesh_122_4" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 140.0
 multimesh = SubResource("submm4")
 
 [node name="MM_dark_roof_BoxMesh_7_5" type="MultiMeshInstance3D" parent="."]
@@ -574,14 +576,17 @@ multimesh = SubResource("submm23")
 
 [node name="MM_lamp_lens_BoxMesh_5_24" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 160.0
 multimesh = SubResource("submm24")
 
 [node name="MM_grass_light_BoxMesh_5_25" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 180.0
 multimesh = SubResource("submm25")
 
 [node name="MM_grass_dark_BoxMesh_5_26" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 180.0
 multimesh = SubResource("submm26")
 
 [node name="MM_trunk_CylinderMesh_6_27" type="MultiMeshInstance3D" parent="."]

@@ -227,6 +227,7 @@ multimesh = SubResource("submm3")
 
 [node name="MM_hero_glass_BoxMesh_32_4" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 220.0
 multimesh = SubResource("submm4")
 
 [node name="MM_hero_interior_warm_BoxMesh_2_5" type="MultiMeshInstance3D" parent="."]
@@ -240,6 +241,7 @@ multimesh = SubResource("submm7")
 
 [node name="MM_marking_white_BoxMesh_2_8" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 140.0
 multimesh = SubResource("submm8")
 
 [node name="MM_hero_aircraft_yellow_BoxMesh_2_9" type="MultiMeshInstance3D" parent="."]
@@ -253,6 +255,7 @@ multimesh = SubResource("submm11")
 
 [node name="MM_hero_glass_dark_BoxMesh_4_12" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 220.0
 multimesh = SubResource("submm12")
 
 [node name="MM_grey_metal_BoxMesh_7_13" type="MultiMeshInstance3D" parent="."]

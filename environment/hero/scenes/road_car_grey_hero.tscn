@@ -90,14 +90,17 @@ mesh = SubResource("sub1")
 
 [node name="MM_hero_glass_dark_BoxMesh_5_2" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 220.0
 multimesh = SubResource("submm2")
 
 [node name="MM_lamp_lens_BoxMesh_2_3" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 160.0
 multimesh = SubResource("submm3")
 
 [node name="MM_beacon_red_BoxMesh_2_4" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 160.0
 multimesh = SubResource("submm4")
 
 [node name="MM_hero_tyre_CylinderMesh_4_5" type="MultiMeshInstance3D" parent="."]

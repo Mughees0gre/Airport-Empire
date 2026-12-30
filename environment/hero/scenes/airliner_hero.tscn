@@ -304,6 +304,7 @@ mesh = SubResource("sub6")
 
 [node name="MM_hero_glass_dark_BoxMesh_7_3" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 220.0
 multimesh = SubResource("submm3")
 
 [node name="MM_accent_blue_BoxMesh_5_4" type="MultiMeshInstance3D" parent="."]
@@ -323,6 +324,7 @@ multimesh = SubResource("submm8")
 
 [node name="MM_hero_glass_dark_CylinderMesh_2_9" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 220.0
 multimesh = SubResource("submm9")
 
 [node name="MM_dark_roof_CylinderMesh_2_10" type="MultiMeshInstance3D" parent="."]
@@ -331,10 +333,12 @@ multimesh = SubResource("submm10")
 [node name="NavLightL" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.2, 3.35, 7.2)
 cast_shadow = 0
+visibility_range_end = 160.0
 mesh = SubResource("sub7")
 
 [node name="MM_lamp_lens_SphereMesh_2_11" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 160.0
 multimesh = SubResource("submm11")
 
 [node name="MM_grey_metal_CylinderMesh_3_12" type="MultiMeshInstance3D" parent="."]

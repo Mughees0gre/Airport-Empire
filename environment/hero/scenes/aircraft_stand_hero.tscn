@@ -179,6 +179,7 @@ buffer = PackedFloat32Array(5.09346e-17, -0.29708, 0.116905, 12.1123, 0.84, 1.83
 
 [node name="MM_marking_yellow_BoxMesh_9_1" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 140.0
 multimesh = SubResource("submm1")
 
 [node name="GpuPanel" type="MeshInstance3D" parent="."]
@@ -205,22 +206,27 @@ multimesh = SubResource("submm4")
 
 [node name="MM_orange_cone_BoxMesh_5_5" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 120.0
 multimesh = SubResource("submm5")
 
 [node name="MM_orange_cone_CylinderMesh_5_6" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 120.0
 multimesh = SubResource("submm6")
 
 [node name="MM_marking_white_CylinderMesh_5_7" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 140.0
 multimesh = SubResource("submm7")
 
 [node name="MM_orange_cone_CylinderMesh_6_8" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 120.0
 multimesh = SubResource("submm8")
 
 [node name="MM_marking_white_BoxMesh_4_9" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 140.0
 multimesh = SubResource("submm9")
 
 [node name="Tank" type="MeshInstance3D" parent="."]
@@ -232,6 +238,7 @@ multimesh = SubResource("submm10")
 
 [node name="MM_hero_glass_dark_BoxMesh_2_11" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 220.0
 multimesh = SubResource("submm11")
 
 [node name="MM_hero_tyre_CylinderMesh_12_12" type="MultiMeshInstance3D" parent="."]

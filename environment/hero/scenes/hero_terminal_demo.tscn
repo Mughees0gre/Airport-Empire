@@ -1524,6 +1524,7 @@ mesh = SubResource("sub2")
 
 [node name="MM_marking_white_BoxMesh_152_1" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 320.0
 multimesh = SubResource("submm1")
 
 [node name="MM_asphalt_light_BoxMesh_5_2" type="MultiMeshInstance3D" parent="."]
@@ -1532,6 +1533,7 @@ multimesh = SubResource("submm2")
 
 [node name="MM_marking_yellow_BoxMesh_40_3" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 320.0
 multimesh = SubResource("submm3")
 
 [node name="MM_concrete_dark_CylinderMesh_20_4" type="MultiMeshInstance3D" parent="."]
@@ -1542,6 +1544,7 @@ multimesh = SubResource("submm5")
 
 [node name="MM_lamp_lens_SphereMesh_20_6" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 320.0
 multimesh = SubResource("submm6")
 
 [node name="MM_terrain_far_BoxMesh_4_7" type="MultiMeshInstance3D" parent="."]
@@ -1597,6 +1600,7 @@ multimesh = SubResource("submm21")
 
 [node name="MM_beacon_red_SphereMesh_4_22" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 320.0
 multimesh = SubResource("submm22")
 
 [node name="MM_water_tank_CylinderMesh_4_23" type="MultiMeshInstance3D" parent="."]
@@ -1678,6 +1682,7 @@ multimesh = SubResource("submm42")
 
 [node name="MM_lamp_lens_BoxMesh_44_43" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 320.0
 multimesh = SubResource("submm43")
 
 [node name="MM_concrete_dark_CylinderMesh_2_44" type="MultiMeshInstance3D" parent="."]
@@ -1821,6 +1826,7 @@ mesh = SubResource("sub12")
 [node name="Beacon" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, 54.1232, 29.9, -40.1218)
 cast_shadow = 0
+visibility_range_end = 320.0
 mesh = SubResource("sub13")
 
 [node name="MM_dark_roof_CylinderMesh_2_72" type="MultiMeshInstance3D" parent="."]
@@ -1832,18 +1838,22 @@ multimesh = SubResource("submm73")
 
 [node name="MM_orange_cone_BoxMesh_10_74" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 320.0
 multimesh = SubResource("submm74")
 
 [node name="MM_orange_cone_CylinderMesh_10_75" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 320.0
 multimesh = SubResource("submm75")
 
 [node name="MM_marking_white_CylinderMesh_10_76" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 320.0
 multimesh = SubResource("submm76")
 
 [node name="MM_orange_cone_CylinderMesh_12_77" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 320.0
 multimesh = SubResource("submm77")
 
 [node name="MM_white_metal_CylinderMesh_2_78" type="MultiMeshInstance3D" parent="."]
@@ -1883,10 +1893,12 @@ multimesh = SubResource("submm88")
 
 [node name="MM_beacon_red_SphereMesh_2_89" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 320.0
 multimesh = SubResource("submm89")
 
 [node name="MM_lamp_lens_SphereMesh_4_90" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 320.0
 multimesh = SubResource("submm90")
 
 [node name="MM_grey_metal_CylinderMesh_6_91" type="MultiMeshInstance3D" parent="."]
@@ -1945,21 +1957,25 @@ multimesh = SubResource("submm105")
 [node name="SockSeg0" type="MeshInstance3D" parent="."]
 transform = Transform3D(0, -0.819152, -0.573576, 1, 0, 0, 0, -0.573576, 0.819152, -83.5495, 6.05, 48.3155)
 cast_shadow = 0
+visibility_range_end = 320.0
 mesh = SubResource("sub15")
 
 [node name="SockSeg1" type="MeshInstance3D" parent="."]
 transform = Transform3D(0, -0.819152, -0.573576, 1, 0, 0, 0, -0.573576, 0.819152, -82.632, 6.05, 48.9579)
 cast_shadow = 0
+visibility_range_end = 320.0
 mesh = SubResource("sub16")
 
 [node name="SockSeg2" type="MeshInstance3D" parent="."]
 transform = Transform3D(0, -0.819152, -0.573576, 1, 0, 0, 0, -0.573576, 0.819152, -81.7146, 6.05, 49.6003)
 cast_shadow = 0
+visibility_range_end = 320.0
 mesh = SubResource("sub17")
 
 [node name="SockSeg3" type="MeshInstance3D" parent="."]
 transform = Transform3D(0, -0.819152, -0.573576, 1, 0, 0, 0, -0.573576, 0.819152, -80.7971, 6.05, 50.2427)
 cast_shadow = 0
+visibility_range_end = 320.0
 mesh = SubResource("sub18")
 
 [node name="SupportRing" type="MeshInstance3D" parent="."]
@@ -1973,6 +1989,7 @@ mesh = SubResource("sub20")
 
 [node name="MM_beacon_red_BoxMesh_16_106" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 320.0
 multimesh = SubResource("submm106")
 
 [node name="MM_grey_metal_CylinderMesh_32_107" type="MultiMeshInstance3D" parent="."]

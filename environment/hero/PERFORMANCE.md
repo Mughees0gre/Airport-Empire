@@ -159,3 +159,19 @@ Static primitives estimate now: ~86,500 (owner's engine count basis was 128,720 
 both < 300,000). Validator PASS (21 scenes) at every round-3 commit.
 NOTE: hero_terminal_demo.tscn is now a baked scene (no module instances). Module scenes remain
 as sources; to propagate module edits into the demo, rerun the grouping pipeline.
+
+## Round 4 (Tasks 8-12; commits 958bfc7..c0f3157 + this commit)
+8. Terminal pieces (958bfc7): wall/glass/roof/entrance/gate scenes in environment/hero/pieces/.
+9. Airfield pieces (e09fedb): runway_segment, taxiway_segment, taxiway_link, service_road.
+10. Vehicle/prop pieces (b6af318): fuel_truck, pushback_tug, baggage_cart, traffic_cone,
+    wheel_chocks, ground_power_unit, towbar; stand scene instances the vehicle pieces.
+11. Lighting presets (c0f3157): lighting/day_environment.tres, evening_environment.tres,
+    lighting_presets.gd (apply_day/apply_evening). GDScript parse-checked only.
+12. Visibility ranges (this commit): module scenes get per-class visibility_range_end
+    (paint 140 m, cones 120 m, lamps 160 m, grass stripes 180 m, glass 220 m); the baked
+    demo gets 320 m on paint/cone/lamp groups (beyond the farthest preset-camera distance
+    ~290 m, so nothing pops in Overview; far-side detail culls in close-up/landside views).
+Recount after Task 12 (static): baked demo = 127 render nodes (107 MultiMesh + 20 Mesh),
+63 shadow-casting, 17 nodes carry visibility ranges. Pieces are NOT instanced in the demo
+(budget discipline); demo draw calls NOT VERIFIED in sandbox (owner baseline 397 at 392 nodes).
+Only environment/hero/ edited this round; validator PASS (37 scenes incl. pieces).

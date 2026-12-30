@@ -123,6 +123,7 @@ multimesh = SubResource("submm3")
 
 [node name="MM_lamp_lens_BoxMesh_5_4" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 160.0
 multimesh = SubResource("submm4")
 
 [node name="MM_blue_grey_panel_BoxMesh_2_5" type="MultiMeshInstance3D" parent="."]

@@ -108,6 +108,7 @@ mesh = SubResource("sub2")
 
 [node name="MM_glass_blue_BoxMesh_5_1" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 220.0
 multimesh = SubResource("submm1")
 
 [node name="BaseRoof" type="MeshInstance3D" parent="."]
@@ -126,6 +127,7 @@ mesh = SubResource("sub5")
 [node name="CabGlass" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23.3, 0)
 cast_shadow = 0
+visibility_range_end = 220.0
 mesh = SubResource("sub6")
 
 [node name="CabLowerBand" type="MeshInstance3D" parent="."]
@@ -151,6 +153,7 @@ mesh = SubResource("sub11")
 [node name="Beacon" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 29.9, -1.5)
 cast_shadow = 0
+visibility_range_end = 160.0
 mesh = SubResource("sub12")
 
 [node name="Entrance" type="MeshInstance3D" parent="."]

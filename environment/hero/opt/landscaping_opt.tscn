@@ -126,6 +126,7 @@ mesh = SubResource("sub5")
 
 [node name="MM_grass_light_BoxMesh_8_5" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
+visibility_range_end = 180.0
 multimesh = SubResource("submm5")
 
 [node name="MM_mulch_BoxMesh_4_6" type="MultiMeshInstance3D" parent="."]
