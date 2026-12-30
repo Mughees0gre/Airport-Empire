@@ -197,6 +197,7 @@ mesh = SubResource("sub3")
 multimesh = SubResource("submm2")
 
 [node name="MM_hero_tyre_CylinderMesh_12_3" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm3")
 
 [node name="MM_grey_metal_BoxMesh_13_4" type="MultiMeshInstance3D" parent="."]
@@ -226,6 +227,7 @@ cast_shadow = 0
 multimesh = SubResource("submm9")
 
 [node name="MM_hero_tyre_CylinderMesh_8_10" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm10")
 
 [node name="MM_orange_cone_CylinderMesh_6_11" type="MultiMeshInstance3D" parent="."]

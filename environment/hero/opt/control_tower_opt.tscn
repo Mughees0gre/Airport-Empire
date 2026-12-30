@@ -103,6 +103,7 @@ mesh = SubResource("sub1")
 
 [node name="BaseBuilding" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+cast_shadow = 0
 mesh = SubResource("sub2")
 
 [node name="MM_glass_blue_BoxMesh_5_1" type="MultiMeshInstance3D" parent="."]
@@ -115,6 +116,7 @@ mesh = SubResource("sub3")
 
 [node name="Shaft" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 0, 12.9, 0)
+cast_shadow = 0
 mesh = SubResource("sub4")
 
 [node name="CabBalcony" type="MeshInstance3D" parent="."]

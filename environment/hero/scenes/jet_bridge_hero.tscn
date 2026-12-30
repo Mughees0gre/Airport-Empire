@@ -124,6 +124,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 9.8)
 mesh = SubResource("sub4")
 
 [node name="MM_hero_tyre_CylinderMesh_2_5" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm5")
 
 [node name="OperatorDoor" type="MeshInstance3D" parent="."]

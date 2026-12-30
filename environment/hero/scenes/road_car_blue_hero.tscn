@@ -102,6 +102,7 @@ cast_shadow = 0
 multimesh = SubResource("submm4")
 
 [node name="MM_hero_tyre_CylinderMesh_4_5" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm5")
 
 [node name="MM_grey_metal_CylinderMesh_4_6" type="MultiMeshInstance3D" parent="."]

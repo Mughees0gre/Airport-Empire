@@ -158,6 +158,7 @@ buffer = PackedFloat32Array(0, 0, 0.6, -57.5, 0, 1.5, 0, 0.93, -1.1, 0, 0, 19.1,
 
 [node name="Slab" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 6)
+cast_shadow = 0
 mesh = SubResource("sub1")
 
 [node name="MM_concrete_dark_BoxMesh_13_1" type="MultiMeshInstance3D" parent="."]
@@ -165,6 +166,7 @@ multimesh = SubResource("submm1")
 
 [node name="ServiceRoad" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -25.5)
+cast_shadow = 0
 mesh = SubResource("sub2")
 
 [node name="MM_marking_yellow_BoxMesh_17_2" type="MultiMeshInstance3D" parent="."]
@@ -173,10 +175,12 @@ multimesh = SubResource("submm2")
 
 [node name="Walkway" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, -21.8)
+cast_shadow = 0
 mesh = SubResource("sub3")
 
 [node name="Taxiway" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 34)
+cast_shadow = 0
 mesh = SubResource("sub4")
 
 [node name="MM_marking_white_BoxMesh_2_3" type="MultiMeshInstance3D" parent="."]

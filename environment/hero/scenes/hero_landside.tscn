@@ -479,9 +479,11 @@ buffer = PackedFloat32Array(2.1, 0, 0, -58.9, 0, 2, 0, 2.55, 0, 0, 2.1, -1.55, 2
 [node name="HeroLandside" type="Node3D"]
 
 [node name="MM_pavement_concrete_BoxMesh_34_1" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm1")
 
 [node name="MM_road_asphalt_dark_BoxMesh_4_2" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm2")
 
 [node name="MM_marking_yellow_BoxMesh_3_3" type="MultiMeshInstance3D" parent="."]
@@ -496,6 +498,7 @@ multimesh = SubResource("submm4")
 multimesh = SubResource("submm5")
 
 [node name="MM_asphalt_light_BoxMesh_2_6" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm6")
 
 [node name="MM_gravel_BoxMesh_2_7" type="MultiMeshInstance3D" parent="."]
@@ -517,33 +520,43 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14, 2.52, -18.02)
 mesh = SubResource("sub2")
 
 [node name="MM_trunk_CylinderMesh_6_10" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm10")
 
 [node name="MM_trunk_CylinderMesh_6_11" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm11")
 
 [node name="MM_trunk_CylinderMesh_6_12" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm12")
 
 [node name="MM_trunk_CylinderMesh_6_13" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm13")
 
 [node name="MM_trunk_SphereMesh_6_14" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm14")
 
 [node name="MM_foliage_light_BoxMesh_30_15" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm15")
 
 [node name="MM_foliage_BoxMesh_24_16" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm16")
 
 [node name="MM_trunk_CylinderMesh_6_17" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm17")
 
 [node name="MM_foliage_SphereMesh_12_18" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm18")
 
 [node name="MM_foliage_light_SphereMesh_6_19" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm19")
 
 [node name="MM_vegetation_dark_BoxMesh_6_20" type="MultiMeshInstance3D" parent="."]
@@ -572,12 +585,15 @@ cast_shadow = 0
 multimesh = SubResource("submm26")
 
 [node name="MM_trunk_CylinderMesh_6_27" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm27")
 
 [node name="MM_foliage_light_SphereMesh_6_28" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm28")
 
 [node name="MM_foliage_SphereMesh_8_29" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm29")
 
 [node name="MM_vegetation_dark_SphereMesh_6_30" type="MultiMeshInstance3D" parent="."]
@@ -585,6 +601,7 @@ cast_shadow = 0
 multimesh = SubResource("submm30")
 
 [node name="MM_trunk_CylinderMesh_4_31" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm31")
 
 [node name="MM_vegetation_dark_CylinderMesh_2_32" type="MultiMeshInstance3D" parent="."]
@@ -592,18 +609,23 @@ cast_shadow = 0
 multimesh = SubResource("submm32")
 
 [node name="MM_foliage_CylinderMesh_2_33" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm33")
 
 [node name="MM_foliage_light_SphereMesh_2_34" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm34")
 
 [node name="MM_trunk_CylinderMesh_6_35" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm35")
 
 [node name="MM_foliage_SphereMesh_4_36" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm36")
 
 [node name="MM_foliage_light_SphereMesh_2_37" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm37")
 
 [node name="AirportSign" type="Node3D" parent="."]

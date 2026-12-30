@@ -132,7 +132,9 @@ multimesh = SubResource("submm5")
 multimesh = SubResource("submm6")
 
 [node name="MM_concrete_light_BoxMesh_6_7" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm7")
 
 [node name="MM_foliage_BoxMesh_2_8" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm8")

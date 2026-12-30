@@ -216,6 +216,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 mesh = SubResource("sub1")
 
 [node name="MM_concrete_light_BoxMesh_3_1" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
 multimesh = SubResource("submm1")
 
 [node name="MM_dark_roof_BoxMesh_4_2" type="MultiMeshInstance3D" parent="."]
