@@ -1,18 +1,27 @@
 extends Control
-## Demo scene: HUD + land purchase panel with sample data only.
-## The DEMO bar switches the land panel between its states. The mock
+## Demo scene: HUD + sample land data over a mid-grey backdrop, with a
+## DEMO bar that switches the land panel between its states. The mock
 ## purchase flow (balance -= price, panel -> Owned) is demo glue showing
 ## the intended integrator wiring — it is NOT game/economy logic and must
 ## not ship. Real wiring: registry.request_purchase(id) on
 ## purchase_requested, then refresh from AirportState.
+##
+## Side panels start closed. Open them with the HUD bottom bar
+## (Flights / Gates / Land). Only one panel is open at a time.
 
 var _balance: int = 24500
 
+## Sample data: two working gates (1 and 2). Gates 3 and 4 are locked.
+var _gates: Array = [
+	{"gate_index": 0, "status": "Occupied", "flight_id": "FL001", "aircraft_type": "Medium"},
+	{"gate_index": 1, "status": "Free", "flight_id": "", "aircraft_type": ""},
+	{"gate_index": 2, "status": "Locked", "flight_id": "", "aircraft_type": ""},
+	{"gate_index": 3, "status": "Locked", "flight_id": "", "aircraft_type": ""},
+]
+
 var _flights: Array = [
 	{"flight_id": "FL001", "aircraft_type": "Medium", "route": "NOR - SKP", "status_label": "At gate", "status_kind": "ok", "gate_label": "Gate 1"},
-	{"flight_id": "FL002", "aircraft_type": "Small", "route": "SKP - NOR", "status_label": "Ready for departure", "status_kind": "warn", "gate_label": "Gate 2"},
-	{"flight_id": "FL003", "aircraft_type": "Small", "route": "NOR - SKP", "status_label": "Waiting for runway", "status_kind": "warn", "gate_label": "Gate 3"},
-	{"flight_id": "FL004", "aircraft_type": "Large", "route": "SKP - NOR", "status_label": "Taxiing in", "status_kind": "info", "gate_label": "Gate 4"},
+	{"flight_id": "FL002", "aircraft_type": "Small", "route": "SKP - NOR", "status_label": "Taxiing in", "status_kind": "info", "gate_label": "Gate 2"},
 ]
 
 var _views: Dictionary = {
@@ -23,14 +32,14 @@ var _views: Dictionary = {
 }
 
 @onready var _hud: Control = %HUD
-@onready var _land: PanelContainer = %LandPanel
+@onready var _land: PanelContainer = _hud.get_land_panel()
 
 func _ready() -> void:
 	_refresh_hud()
 	_hud.call("set_flights", _flights)
 	_hud.call("set_selected_flight", _flights[0])
 	_hud.connect("flight_selected", _on_flight_selected)
-	_hud.connect("land_requested", func() -> void: show_land_state("affordable"))
+	_hud.connect("land_requested", func() -> void: _apply_land_state("affordable"))
 	_hud.connect("pause_requested", func() -> void: print("DEMO: pause requested (integrator would open the pause menu)"))
 	_land.connect("purchase_requested", _on_purchase_requested)
 	(%BtnAffordable as Button).pressed.connect(func() -> void: show_land_state("affordable"))
@@ -38,40 +47,39 @@ func _ready() -> void:
 	(%BtnLocked as Button).pressed.connect(func() -> void: show_land_state("locked"))
 	(%BtnOwned as Button).pressed.connect(func() -> void: show_land_state("owned"))
 	(%BtnHideLand as Button).pressed.connect(hide_land_panel)
-	show_land_state("affordable")
 
 func _refresh_hud() -> void:
 	_hud.call("set_state_dict", {
 		"airport_name": "International Airport", "balance": _balance,
-		"passenger_count": 1480, "active_flights": 3, "expansion_level": 2,
-		"gates": [
-			{"gate_index": 0, "status": "Occupied", "flight_id": "FL001", "aircraft_type": "Medium"},
-			{"gate_index": 1, "status": "Occupied", "flight_id": "FL002", "aircraft_type": "Small"},
-			{"gate_index": 2, "status": "Reserved", "flight_id": "FL003", "aircraft_type": "Small"},
-			{"gate_index": 3, "status": "Free", "flight_id": "", "aircraft_type": ""},
-			{"gate_index": 4, "status": "Locked", "flight_id": "", "aircraft_type": ""},
-			{"gate_index": 5, "status": "Free", "flight_id": "", "aircraft_type": ""},
-		],
+		"passenger_count": 1480, "active_flights": 2, "expansion_level": 2,
+		"gates": _gates.duplicate(true),
 	})
 
 ## state_key: affordable | lowfunds | locked | owned
+## Opens the land panel (HUD closes the other side panels) and fills it.
 func show_land_state(state_key: String) -> void:
+	if _apply_land_state(state_key):
+		_hud.call("open_panel", &"land")
+
+func _apply_land_state(state_key: String) -> bool:
 	var view: Dictionary = (_views.get(state_key, {}) as Dictionary).duplicate()
 	if view.is_empty():
-		return
+		return false
 	view["balance_known"] = true
 	# "lowfunds" simulates a 5,000-credit wallet so the insufficient state
 	# can be shown without draining the HUD mock balance.
 	view["available_funds"] = int(view.get("funds_override", _balance))
 	view["can_afford"] = int(view["available_funds"]) >= int(view["purchase_price"])
 	view["expansion_level"] = 2
-	_land.visible = true
 	_land.call("set_parcel_view", view)
-	_hud.call("set_gate_panel_collapsed", true)
+	return true
 
 func hide_land_panel() -> void:
-	_land.visible = false
-	_hud.call("set_gate_panel_collapsed", false)
+	if StringName(_hud.call("get_open_panel")) == &"land":
+		_hud.call("close_panels")
+
+func get_land_panel() -> Control:
+	return _land
 
 func _on_flight_selected(flight_id: StringName) -> void:
 	for f_v in _flights:

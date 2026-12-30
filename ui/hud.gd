@@ -4,16 +4,30 @@ extends Control
 ## in with set_state_dict() / set_flights() / set_selected_flight() and
 ## listens to the signals below. Centre of the screen is intentionally
 ## left clear for the 3D airport (the root Control ignores mouse input).
+##
+## Side panels: the three side panels (Flights, Gates, Land) start closed.
+## They open from the bottom bar, one at a time. Opening one panel closes
+## the others, so the Land panel and the Gate panel are never both visible.
 
 signal flight_selected(flight_id: StringName)
 signal land_requested
 signal pause_requested
+## Emitted when the open side panel changes. "" means all panels are closed.
+signal panel_changed(panel: StringName)
 
 const FLIGHT_ROW_SCENE: PackedScene = preload("res://ui/components/flight_row.tscn")
+const PANEL_FLIGHTS: StringName = &"flights"
+const PANEL_GATES: StringName = &"gates"
+const PANEL_LAND: StringName = &"land"
+const PANELS: Array[StringName] = [PANEL_FLIGHTS, PANEL_GATES, PANEL_LAND]
+## 252 canvas units = about 280 px on a 1280x720 window (stretch base
+## 1152x648, scale 1.111).
+const PANEL_WIDTH: float = 252.0
 
+const MUTED_COLOR: Color = Color(0.624, 0.69, 0.8, 1)
+
+var _open_panel: StringName = &""
 var _rows: Array[Node] = []
-var _flights_collapsed: bool = false
-var _gates_collapsed: bool = false
 
 @onready var _top_bar: PanelContainer = %TopBar
 @onready var _flight_panel: PanelContainer = %FlightPanel
@@ -27,43 +41,115 @@ var _gates_collapsed: bool = false
 @onready var _hide_gates_btn: Button = %HideGatesBtn
 @onready var _gate_summary: Label = %GateSummary
 @onready var _gate_list: VBoxContainer = %GateList
+@onready var _land_panel: PanelContainer = %LandPanel
 @onready var _detail_code: Label = %DetailCode
 @onready var _detail_badge: PanelContainer = %DetailBadge
 @onready var _detail_gate: Label = %DetailGate
 @onready var _detail_progress: VBoxContainer = %DetailProgress
 
 func _ready() -> void:
-	_hide_flights_btn.pressed.connect(func() -> void: set_flight_panel_collapsed(not _flights_collapsed))
-	_hide_gates_btn.pressed.connect(func() -> void: set_gate_panel_collapsed(not _gates_collapsed))
-	(%FlightsToggleBtn as Button).pressed.connect(func() -> void: set_flight_panel_collapsed(not _flights_collapsed))
-	(%GatesToggleBtn as Button).pressed.connect(func() -> void: set_gate_panel_collapsed(not _gates_collapsed))
-	(%LandBtn as Button).pressed.connect(func() -> void: land_requested.emit())
+	_hide_flights_btn.pressed.connect(close_panels)
+	_hide_gates_btn.pressed.connect(close_panels)
+	(%FlightsToggleBtn as Button).pressed.connect(func() -> void: toggle_panel(PANEL_FLIGHTS))
+	(%GatesToggleBtn as Button).pressed.connect(func() -> void: toggle_panel(PANEL_GATES))
+	(%LandBtn as Button).pressed.connect(_on_land_pressed)
 	var pause_btn: Node = _top_bar.get_node_or_null("HBox/PauseButton")
 	if pause_btn is Button:
 		(pause_btn as Button).pressed.connect(func() -> void: pause_requested.emit())
+	close_panels()
+
+## Name of the open side panel: "flights", "gates", "land", or "".
+func get_open_panel() -> StringName:
+	return _open_panel
+
+## The land purchase panel node (set_parcel_view() / purchase_requested).
+func get_land_panel() -> Control:
+	return _land_panel
+
+## Open the given side panel and close the others. Same panel twice = no-op.
+func open_panel(panel: StringName) -> void:
+	if not PANELS.has(panel):
+		return
+	_open_panel = panel
+	_apply_panel_state()
+	panel_changed.emit(_open_panel)
+
+## Close every side panel.
+func close_panels() -> void:
+	if _open_panel == &"":
+		_apply_panel_state()
+		return
+	_open_panel = &""
+	_apply_panel_state()
+	panel_changed.emit(_open_panel)
+
+## Bottom-bar button action: open the panel, or close it if already open.
+func toggle_panel(panel: StringName) -> void:
+	if _open_panel == panel:
+		close_panels()
+	else:
+		open_panel(panel)
+
+func _apply_panel_state() -> void:
+	_flight_panel.visible = _open_panel == PANEL_FLIGHTS
+	_gate_panel.visible = _open_panel == PANEL_GATES
+	_land_panel.visible = _open_panel == PANEL_LAND
+
+func _on_land_pressed() -> void:
+	if _open_panel == PANEL_LAND:
+		close_panels()
+		return
+	land_requested.emit()
+	open_panel(PANEL_LAND)
+
+## Back-compat helpers. collapsed = true closes the panel; false opens it
+## (and closes the other panels).
+func set_flight_panel_collapsed(collapsed: bool) -> void:
+	if collapsed:
+		if _open_panel == PANEL_FLIGHTS:
+			close_panels()
+	else:
+		open_panel(PANEL_FLIGHTS)
+
+func set_gate_panel_collapsed(collapsed: bool) -> void:
+	if collapsed:
+		if _open_panel == PANEL_GATES:
+			close_panels()
+	else:
+		open_panel(PANEL_GATES)
 
 ## Top bar + gates from an AirportState.to_dictionary() shaped Dictionary.
 ## Gates entries: {gate_index:int, status:String label, flight_id:String,
 ## aircraft_type:String}. A ready-made "gate_summary" {total,free,occupied}
-## is used when present; otherwise counts are derived from "gates".
+## is used when present; otherwise counts are derived from the working
+## (non-locked) gates in "gates". Locked gates are counted separately.
 func set_state_dict(state: Dictionary) -> void:
 	_top_bar.call("set_from_state_dict", state)
 	var gates: Array = state.get("gates", [])
 	_rebuild_gate_list(gates)
+	var locked_count: int = 0
+	var working_count: int = 0
+	var free_count: int = 0
+	var occupied_count: int = 0
+	for g_v in gates:
+		var g: Dictionary = g_v
+		var st: String = String(g.get("status", "")).to_lower()
+		if st.begins_with("locked"):
+			locked_count += 1
+			continue
+		working_count += 1
+		if st.begins_with("free"):
+			free_count += 1
+		elif st.begins_with("occupied") or not String(g.get("flight_id", "")).is_empty():
+			occupied_count += 1
 	var summary: Dictionary = state.get("gate_summary", {})
 	if summary.is_empty():
-		var free_count: int = 0
-		var occupied_count: int = 0
-		for g_v in gates:
-			var g: Dictionary = g_v
-			var st: String = String(g.get("status", "")).to_lower()
-			if st.begins_with("free"):
-				free_count += 1
-			elif st.begins_with("occupied") or not String(g.get("flight_id", "")).is_empty():
-				occupied_count += 1
-		summary = {"total": gates.size(), "free": free_count, "occupied": occupied_count}
-	_gate_summary.text = "Gates free: %d of %d (occupied: %d)" % [
+		summary = {"total": working_count, "free": free_count, "occupied": occupied_count}
+	var text := "Gates free: %d of %d (occupied: %d)" % [
 		int(summary.get("free", 0)), int(summary.get("total", 0)), int(summary.get("occupied", 0))]
+	if locked_count > 0:
+		text += " · %d locked" % locked_count
+	_gate_summary.text = text
 
 func _rebuild_gate_list(gates: Array) -> void:
 	for child in _gate_list.get_children():
@@ -73,7 +159,10 @@ func _rebuild_gate_list(gates: Array) -> void:
 		var g: Dictionary = g_v
 		var lbl := Label.new()
 		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var line := "Gate %d — %s" % [int(g.get("gate_index", 0)) + 1, String(g.get("status", "-"))]
+		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var status_text: String = String(g.get("status", "-"))
+		var line := "Gate %d — %s" % [int(g.get("gate_index", 0)) + 1, status_text]
 		var fid: String = String(g.get("flight_id", ""))
 		if not fid.is_empty():
 			line += " · %s" % fid
@@ -81,6 +170,8 @@ func _rebuild_gate_list(gates: Array) -> void:
 			if not ac.is_empty():
 				line += " (%s)" % ac
 		lbl.text = line
+		if status_text.to_lower().begins_with("locked"):
+			lbl.add_theme_color_override("font_color", MUTED_COLOR)
 		_gate_list.add_child(lbl)
 
 ## Replace the flight list. Each entry: {flight_id, aircraft_type, route,
@@ -110,20 +201,6 @@ func set_selected_flight(data: Dictionary) -> void:
 		_detail_progress.call("set_progress", pct, Color(0.9098, 0.6314, 0.2353), "Turnaround %.0f%%" % pct)
 	else:
 		_detail_progress.call("set_progress", 0.0, Color(0.3725, 0.6275, 0.9255), "")
-
-func set_flight_panel_collapsed(collapsed: bool) -> void:
-	_flights_collapsed = collapsed
-	_flight_body.visible = not collapsed
-	_flight_title.visible = not collapsed
-	_flight_panel.custom_minimum_size.x = 64.0 if collapsed else 340.0
-	_hide_flights_btn.text = ">" if collapsed else "Hide"
-
-func set_gate_panel_collapsed(collapsed: bool) -> void:
-	_gates_collapsed = collapsed
-	_gate_body.visible = not collapsed
-	_gates_title.visible = not collapsed
-	_gate_panel.custom_minimum_size.x = 64.0 if collapsed else 320.0
-	_hide_gates_btn.text = "<" if collapsed else "Hide"
 
 func _on_flight_row_selected(flight_id: StringName) -> void:
 	for row in _rows:

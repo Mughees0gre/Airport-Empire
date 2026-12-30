@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://ui/hud.gd" id="1"]
 [ext_resource type="Theme" path="res://ui/theme/ui_theme.tres" id="2"]
@@ -6,6 +6,21 @@
 [ext_resource type="PackedScene" path="res://ui/components/ui_button.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://ui/components/status_badge.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://ui/components/ui_progress_bar.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://ui/components/land_purchase_panel.tscn" id="7"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bottombar"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+bg_color = Color(0.0745, 0.1176, 0.2, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.1686, 0.2353, 0.3882, 1)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_scroll"]
 
 [node name="HUD" type="Control"]
 layout_mode = 3
@@ -25,6 +40,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/separation = 0
 
 [node name="TopBar" parent="Layout" instance=ExtResource("3")]
 unique_name_in_owner = true
@@ -33,10 +49,12 @@ layout_mode = 2
 [node name="Middle" type="HBoxContainer" parent="Layout"]
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_constants/separation = 0
 
 [node name="FlightPanel" type="PanelContainer" parent="Layout/Middle"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(340, 0)
+visible = false
+custom_minimum_size = Vector2(252, 0)
 layout_mode = 2
 
 [node name="FlightVBox" type="VBoxContainer" parent="Layout/Middle/FlightPanel"]
@@ -63,6 +81,7 @@ text = "Hide"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxEmpty_scroll")
 horizontal_scroll_mode = 0
 
 [node name="FlightList" type="VBoxContainer" parent="Layout/Middle/FlightPanel/FlightVBox/FlightBody"]
@@ -90,7 +109,7 @@ offset_bottom = 14.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.624, 0.69, 0.8, 0.35)
+theme_override_colors/font_color = Color(0.9569, 0.9686, 0.9882, 0.55)
 theme_override_font_sizes/font_size = 18
 text = "Airport"
 horizontal_alignment = 1
@@ -98,7 +117,8 @@ vertical_alignment = 1
 
 [node name="GatePanel" type="PanelContainer" parent="Layout/Middle"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(320, 0)
+visible = false
+custom_minimum_size = Vector2(252, 0)
 layout_mode = 2
 
 [node name="GateVBox" type="VBoxContainer" parent="Layout/Middle/GatePanel"]
@@ -167,11 +187,19 @@ text = "Gate: -"
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="BottomBar" type="PanelContainer" parent="Layout"]
+[node name="LandPanel" parent="Layout/Middle" instance=ExtResource("7")]
+unique_name_in_owner = true
+visible = false
 layout_mode = 2
+
+[node name="BottomBar" type="PanelContainer" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bottombar")
 
 [node name="HBox" type="HBoxContainer" parent="Layout/BottomBar"]
 layout_mode = 2
+theme_override_constants/separation = 8
 
 [node name="FlightsToggleBtn" parent="Layout/BottomBar/HBox" instance=ExtResource("4")]
 unique_name_in_owner = true

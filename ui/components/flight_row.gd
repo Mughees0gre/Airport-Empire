@@ -5,6 +5,8 @@ extends PanelContainer
 ##   status_label (String), status_kind (String: ok|warn|bad|info|locked),
 ##   gate_label (String)
 ## Emits selected(flight_id) on click / ui_accept.
+## Layout fits a 280 px side panel (1280x720): line 1 = code + gate,
+## line 2 = status, line 3 = aircraft type + route.
 
 signal selected(flight_id: StringName)
 
@@ -20,18 +22,23 @@ var flight_id: StringName = &""
 
 @onready var _dot: Panel = $VBox/Top/Dot
 @onready var _code: Label = $VBox/Top/Code
-@onready var _aircraft: Label = $VBox/Top/Aircraft
-@onready var _route: Label = $VBox/Bottom/Route
-@onready var _status: Label = $VBox/Bottom/Status
+@onready var _route: Label = $VBox/Route
+@onready var _status: Label = $VBox/Status
 @onready var _gate: Label = $VBox/Top/Gate
 
 func setup(data: Dictionary) -> void:
 	flight_id = StringName(String(data.get("flight_id", "")))
 	_code.text = String(flight_id)
-	_aircraft.text = String(data.get("aircraft_type", ""))
-	_route.text = String(data.get("route", ""))
+	var aircraft: String = String(data.get("aircraft_type", ""))
+	var route: String = String(data.get("route", ""))
+	_route.text = route
+	if not aircraft.is_empty() and not route.is_empty():
+		_route.text = "%s · %s" % [aircraft, route]
+	elif not aircraft.is_empty():
+		_route.text = aircraft
 	_status.text = String(data.get("status_label", ""))
 	_gate.text = String(data.get("gate_label", ""))
+	_gate.visible = not _gate.text.is_empty()
 	var kind: String = String(data.get("status_kind", "info"))
 	var col: Color = KIND_COLORS.get(kind, KIND_COLORS["info"])
 	var sb := StyleBoxFlat.new()
