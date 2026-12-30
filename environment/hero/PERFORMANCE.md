@@ -136,3 +136,26 @@ Owner report: d5b844b loads but renders wrong in Godot 4.8.
    tools/merge_hero_and_save.gd for the flattened demo if a hard <300 is required.
 Validator: PASS (21 scenes) at every task commit. No NPCs, no new areas, no hand-written
 mesh data; all node names unique per scene.
+
+## Round 3 cleanup (commits d1bc56f..7ca1c5b + this note) — owner baseline at 57c0e34: 397 draws / 128,720 primitives (measured in Godot 4.8)
+Owner-rendered baseline for this round: 397 draw calls, 128,720 primitives at 1280x720 Compatibility.
+1. Washout (d1bc56f): sun 0.78, ambient 0.30, exposure 0.82; hero-local materials in
+   environment/hero/materials/ separate apron (0.40) / road (0.23) / pavement (0.55) / terminal wall / roof white.
+2. Stray lines (7d1ff91): removed 81 m overhang lips; roof seams 80.2->79.6 m; mullions reseated
+   from floating |z|=9.80 to the recessed glass |z|=9.06; skylights matched to roof slope and sunk;
+   apron slab extended to meet the taxiway so link lines stay on pavement.
+3. Markings (bb203c8): 59 nodes removed per stand; one lead-in (38 m), one stop bar, one safety box.
+4. Aircraft (53937a6): full connectivity audit passed except accent wingtip panels floating 0.59 m
+   off WingL3/R3 — reseated; accent cheatlines sunk into contact.
+5. Draws (7ca1c5b): shadow casters cut (foliage/tyres/flat grounds off); demo baked into
+   107 MultiMesh groups + 20 singles = 127 render nodes, 63 shadow-casting (was 392/303).
+   Draw calls NOT VERIFIED in sandbox; static headroom should land <300.
+6. Own-engine verification: FAILED PLAINLY. Godot 4.8-stable linux x86_64 asset exists on the
+   official GitHub release (63 MB), but this sandbox cannot fetch it: the redirect targets
+   objects.githubusercontent.com and both curl (exit 35, SSL connect error) and Python urllib
+   (TLS connection closed EOF) fail; no godot binary, Xvfb or GL libs exist locally either.
+   No screenshots were rendered by the agent this round.
+Static primitives estimate now: ~86,500 (owner's engine count basis was 128,720 pre-cleanup;
+both < 300,000). Validator PASS (21 scenes) at every round-3 commit.
+NOTE: hero_terminal_demo.tscn is now a baked scene (no module instances). Module scenes remain
+as sources; to propagate module edits into the demo, rerun the grouping pipeline.
