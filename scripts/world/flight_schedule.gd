@@ -12,7 +12,9 @@ class_name FlightSchedule
 ## Times are **minutes after midnight**. A flight occupies its gate for the whole
 ## `arrival` .. `departure` span, so two flights on one gate may not overlap;
 ## [method gate_conflicts] reports any that do and [method is_gate_free] answers
-## for one window.
+## for one window. Each flight also carries a passenger count, which
+## [method passengers_on_ground] and [method peak_load] turn into the demand the
+## terminal has to hold (see [TerminalCapacity]).
 
 ## Aircraft sizes the data may name.
 const AIRCRAFT_TYPES: Array[String] = ["small", "medium", "wide"]
@@ -63,6 +65,10 @@ func parse(specs: Array, problems: Array) -> bool:
 		if not (gate is int) or int(gate) < 0:
 			problems.append("flight %s: gate must be an index" % flight_id)
 			continue
+		var passengers: Variant = spec.get("passengers", 0)
+		if not (passengers is int) or int(passengers) < 0:
+			problems.append("flight %s: passengers must be zero or more" % flight_id)
+			continue
 		var aircraft: String = String(spec.get("aircraft", "")).strip_edges().to_lower()
 		if not AIRCRAFT_TYPES.has(aircraft):
 			problems.append("flight %s: unknown aircraft '%s'" % [flight_id, aircraft])
@@ -74,6 +80,7 @@ func parse(specs: Array, problems: Array) -> bool:
 			"arrival": int(arrival),
 			"departure": int(departure),
 			"gate": int(gate),
+			"passengers": int(passengers),
 		}
 		_flights.append(flight)
 		_by_id[flight_id] = flight
@@ -132,6 +139,48 @@ func duration_minutes(flight_id: Variant) -> int:
 	if found.is_empty():
 		return 0
 	return int(found["departure"]) - int(found["arrival"])
+
+
+## Passengers the flight brings in, `0` for an unknown flight.
+func passengers_of(flight_id: Variant) -> int:
+	var found: Dictionary = flight(flight_id)
+	if found.is_empty():
+		return 0
+	return int(found["passengers"])
+
+
+## Passengers across the whole day.
+func total_passengers() -> int:
+	var total: int = 0
+	for flight in _flights:
+		total += int(flight["passengers"])
+	return total
+
+
+## How many people are in the terminal at [param minute]: every flight that is on
+## the ground then, `arrival <= minute < departure`.
+func passengers_on_ground(minute: int) -> int:
+	var total: int = 0
+	for flight in _flights:
+		if int(flight["arrival"]) <= minute and minute < int(flight["departure"]):
+			total += int(flight["passengers"])
+	return total
+
+
+## The busiest minute of the day, as `{minute: int, passengers: int}`.
+##
+## Demand only rises when a flight arrives, so checking each arrival minute finds
+## the peak. An empty schedule reports `{minute: -1, passengers: 0}`.
+func peak_load() -> Dictionary:
+	var best_minute: int = -1
+	var best: int = 0
+	for flight in _flights:
+		var minute: int = int(flight["arrival"])
+		var load: int = passengers_on_ground(minute)
+		if load > best:
+			best = load
+			best_minute = minute
+	return {"minute": best_minute, "passengers": best}
 
 
 ## Flights assigned to [param gate_index], in data order.

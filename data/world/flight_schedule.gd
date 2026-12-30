@@ -14,13 +14,15 @@ extends RefCounted
 ##
 ## [b]PLACEHOLDER VALUES.[/b] Every flight, airline, time and gate here is
 ## invented to give the demo a day's traffic. Freebuff's simulation will own the
-## real schedule; passengers per flight are added in the next step.
+## real schedule, and the economy service will own money.
 
 ## One day of flights, in arrival order.
 ##
 ## `aircraft` is one of `small`, `medium` or `wide` (see
 ## [constant FlightSchedule.AIRCRAFT_TYPES]); `arrival` and `departure` are
 ## minutes after midnight and `departure` must be later than `arrival`.
+## `passengers` is how many people that flight brings into the terminal - a
+## PLACEHOLDER count, not a booking system.
 static func flights() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	rows.append(
@@ -31,6 +33,7 @@ static func flights() -> Array[Dictionary]:
 			"arrival": 420,
 			"departure": 495,
 			"gate": 0,
+			"passengers": 140,
 		}
 	)
 	rows.append(
@@ -41,6 +44,7 @@ static func flights() -> Array[Dictionary]:
 			"arrival": 470,
 			"departure": 560,
 			"gate": 1,
+			"passengers": 220,
 		}
 	)
 	rows.append(
@@ -51,6 +55,7 @@ static func flights() -> Array[Dictionary]:
 			"arrival": 540,
 			"departure": 620,
 			"gate": 2,
+			"passengers": 180,
 		}
 	)
 	rows.append(
@@ -61,6 +66,7 @@ static func flights() -> Array[Dictionary]:
 			"arrival": 610,
 			"departure": 680,
 			"gate": 0,
+			"passengers": 120,
 		}
 	)
 	rows.append(
@@ -71,6 +77,7 @@ static func flights() -> Array[Dictionary]:
 			"arrival": 700,
 			"departure": 800,
 			"gate": 3,
+			"passengers": 340,
 		}
 	)
 	rows.append(
@@ -81,6 +88,7 @@ static func flights() -> Array[Dictionary]:
 			"arrival": 780,
 			"departure": 845,
 			"gate": 4,
+			"passengers": 90,
 		}
 	)
 	rows.append(
@@ -91,6 +99,7 @@ static func flights() -> Array[Dictionary]:
 			"arrival": 860,
 			"departure": 950,
 			"gate": 5,
+			"passengers": 200,
 		}
 	)
 	rows.append(
@@ -101,6 +110,7 @@ static func flights() -> Array[Dictionary]:
 			"arrival": 930,
 			"departure": 1030,
 			"gate": 3,
+			"passengers": 320,
 		}
 	)
 	return rows

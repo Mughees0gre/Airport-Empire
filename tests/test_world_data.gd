@@ -30,6 +30,7 @@ const AirportStateStoreScript = preload("res://scripts/world/airport_state_store
 const BuildCatalogueScript = preload("res://scripts/world/build_catalogue.gd")
 const ExpansionRulesScript = preload("res://scripts/world/expansion_rules.gd")
 const FlightScheduleScript = preload("res://scripts/world/flight_schedule.gd")
+const TerminalCapacityScript = preload("res://scripts/world/terminal_capacity.gd")
 const GateStateScript = preload("res://scripts/world/gate_state.gd")
 const HudFormatterScript = preload("res://scripts/world/hud_formatter.gd")
 const LandParcelScript = preload("res://scripts/world/land_parcel.gd")
@@ -39,7 +40,7 @@ const RunwayStateScript = preload("res://scripts/world/runway_state.gd")
 const SampleAirportScript = preload("res://scripts/world/sample_airport.gd")
 
 ## Number of cases [_init] registers. A short run is a failure.
-const EXPECTED_CASES: int = 31
+const EXPECTED_CASES: int = 32
 
 var _checks: int = 0
 var _failures: int = 0
@@ -79,6 +80,7 @@ func _init() -> void:
 	_run_case("expansion rules", _case_expansion_rules)
 	_run_case("build catalogue", _case_build_catalogue)
 	_run_case("flight schedule", _case_flight_schedule)
+	_run_case("terminal capacity", _case_terminal_capacity)
 	_run_case("initial ownership", _case_initial_ownership)
 	_run_case("locked and available", _case_locked_and_available)
 	_run_case("selection view", _case_selection_view)
@@ -1007,6 +1009,112 @@ func _case_flight_schedule() -> void:
 	_done()
 
 
+func _case_terminal_capacity() -> void:
+	var schedule = FlightScheduleScript.build_sample()
+	var catalogue = BuildCatalogueScript.build_sample()
+	var capacity = TerminalCapacityScript.build_sample()
+
+	_check_equal(capacity.base_seats, 500, "the finished terminal seats 500")
+	_check_equal(capacity.validate(catalogue).size(), 0, "the capacity data is coherent")
+	_check_equal(schedule.total_passengers(), 1610, "the day brings 1,610 passengers")
+	_check_equal(schedule.passengers_of(&"FL001"), 140, "FL001 brings 140 passengers")
+	_check_equal(schedule.passengers_of(&"FL005"), 340, "FL005 brings 340 passengers")
+	_check_equal(schedule.passengers_of(&"nope"), 0, "an unknown flight brings nobody")
+
+	# Demand is every flight on the ground at that minute.
+	_check_equal(schedule.passengers_on_ground(0), 0, "the terminal is empty at midnight")
+	_check_equal(schedule.passengers_on_ground(420), 140, "only FL001 is in at 07:00")
+	_check_equal(schedule.passengers_on_ground(470), 360, "FL002 doubles the load at 07:50")
+	_check_equal(schedule.passengers_on_ground(540), 400, "FL001 has left by 09:00")
+	_check_equal(schedule.passengers_on_ground(930), 520, "the evening peak is 520")
+	_check_equal(schedule.passengers_on_ground(1030), 0, "the terminal empties after the last flight")
+
+	var peak: Dictionary = schedule.peak_load()
+	_check_equal(int(peak["minute"]), 930, "the peak arrives with FL008")
+	_check_equal(int(peak["passengers"]), 520, "and is 520 passengers")
+	_check_equal(capacity.demand_at(schedule, 930), 520, "demand_at agrees with the schedule")
+	_check_equal(int(capacity.peak_demand(schedule)["passengers"]), 520, "peak_demand agrees too")
+
+	# Capacity is the base plus built terminal sections.
+	_check_equal(capacity.capacity_for([], catalogue), 500, "the base terminal seats 500")
+	_check_equal(capacity.section_seats([], catalogue), 0, "nothing built adds nothing")
+	_check_equal(
+		capacity.capacity_for([&"terminal_section_basic"], catalogue),
+		950,
+		"the first section adds 450 seats"
+	)
+	_check_equal(
+		capacity.capacity_for(
+			[&"terminal_section_basic", &"terminal_section_cargo"], catalogue
+		),
+		1250,
+		"both sections add 750 seats"
+	)
+	_check_equal(capacity.section_seats([&"terminal_section_basic"], catalogue), 450, "450 seats")
+	_check_equal(
+		capacity.capacity_for([&"gate_stand_small"], catalogue),
+		500,
+		"a gate stand adds no seats"
+	)
+	_check_equal(
+		capacity.capacity_for([&"terminal_section_basic"]),
+		500,
+		"without a catalogue only the base counts"
+	)
+
+	# The starting airport is over capacity at the peak, and one section fixes it.
+	_check(capacity.is_over_capacity(schedule, [], catalogue), "the base terminal is too small")
+	_check_equal(capacity.spare_seats(schedule, [], catalogue), -20, "it is 20 seats short")
+	_check(
+		not capacity.is_over_capacity(schedule, [&"terminal_section_basic"], catalogue),
+		"one terminal section is enough"
+	)
+	_check_equal(
+		capacity.spare_seats(schedule, [&"terminal_section_basic"], catalogue),
+		430,
+		"and leaves 430 spare seats"
+	)
+	var ratio: float = capacity.occupancy_ratio(schedule, [], catalogue)
+	_check(absf(ratio - 1.04) < 0.001, "the peak fills 104% of the base terminal (got %s)" % str(ratio))
+	var calm: float = capacity.occupancy_ratio(
+		schedule, [&"terminal_section_basic"], catalogue
+	)
+	_check(absf(calm - 0.547) < 0.002, "one section brings it to 55% (got %s)" % str(calm))
+
+	# An empty or missing schedule is handled, not crashed on.
+	var empty = FlightScheduleScript.new()
+	_check_equal(int(empty.peak_load()["minute"]), -1, "an empty schedule has no peak")
+	_check_equal(int(empty.peak_load()["passengers"]), 0, "and no demand")
+	_check(not capacity.is_over_capacity(empty, [], catalogue), "an empty day is never over capacity")
+	_check_equal(capacity.demand_at(empty, 500), 0, "an empty schedule has no demand at any minute")
+	_check_equal(capacity.demand_at(null, 500), 0, "a missing schedule has no demand")
+	_check_equal(int(capacity.peak_demand(null)["minute"]), -1, "a missing schedule has no peak")
+	_check_equal(capacity.spare_seats(empty, [], catalogue), 500, "an empty day leaves every seat")
+
+	# Bad data is refused.
+	var broken = FlightScheduleScript.new()
+	var problems: Array = []
+	broken.parse(
+		[
+			{
+				"flight_id": "X1",
+				"aircraft": "small",
+				"arrival": 10,
+				"departure": 20,
+				"gate": 0,
+				"passengers": -5,
+			}
+		],
+		problems
+	)
+	_check(problems.size() > 0, "negative passengers are refused")
+	var broken_capacity = TerminalCapacityScript.new()
+	broken_capacity.base_seats = -1
+	_check(broken_capacity.validate(catalogue).size() > 0, "a negative base is reported")
+	_check_equal(broken_capacity.capacity_for([], catalogue), 0, "and never seats fewer than zero")
+	_done()
+
+
 func _case_initial_ownership() -> void:
 	var registry = SampleAirportScript.build_registry()
 	var owned: Array[StringName] = registry.owned_ids()
@@ -1809,6 +1917,7 @@ func _preflight() -> void:
 	_check_script("expansion_rules.gd", ExpansionRulesScript)
 	_check_script("build_catalogue.gd", BuildCatalogueScript)
 	_check_script("flight_schedule.gd", FlightScheduleScript)
+	_check_script("terminal_capacity.gd", TerminalCapacityScript)
 	_check_script("gate_state.gd", GateStateScript)
 	_check_script("land_parcel.gd", LandParcelScript)
 	_check_script("land_registry.gd", LandRegistryScript)

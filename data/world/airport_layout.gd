@@ -42,6 +42,10 @@ static func airport() -> Dictionary:
 		"active_flights": 3,
 		"passenger_count": 1480,
 		"expansion_level": 2,
+		# Seats in the finished terminal section. PLACEHOLDER, like every other
+		# number here: TerminalCapacity reads it as the base before any terminal
+		# section from the build catalogue is added.
+		"terminal_capacity": 500,
 	}
 
 
