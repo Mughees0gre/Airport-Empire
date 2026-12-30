@@ -1,0 +1,88 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Material" path="res://environment/materials/hero_aircraft_yellow.tres" id="mat_1"]
+[ext_resource type="Material" path="res://environment/materials/grey_metal.tres" id="mat_2"]
+[ext_resource type="Material" path="res://environment/materials/hero_glass_dark.tres" id="mat_3"]
+[ext_resource type="Material" path="res://environment/materials/hero_tyre.tres" id="mat_4"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_0"]
+material = ExtResource("mat_1")
+size = Vector3(2.3, 0.85, 4.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+material = ExtResource("mat_2")
+size = Vector3(2.0, 0.75, 1.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+material = ExtResource("mat_3")
+size = Vector3(2.02, 0.42, 1.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3"]
+material = ExtResource("mat_2")
+size = Vector3(0.4, 0.3, 0.7)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_4"]
+material = ExtResource("mat_4")
+top_radius = 0.38
+bottom_radius = 0.38
+height = 0.28
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_5"]
+material = ExtResource("mat_4")
+top_radius = 0.38
+bottom_radius = 0.38
+height = 0.28
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_6"]
+material = ExtResource("mat_4")
+top_radius = 0.38
+bottom_radius = 0.38
+height = 0.28
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_7"]
+material = ExtResource("mat_4")
+top_radius = 0.38
+bottom_radius = 0.38
+height = 0.28
+radial_segments = 14
+rings = 1
+
+[node name="PushbackTug" type="Node3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0)
+mesh = SubResource("BoxMesh_0")
+
+[node name="Cab" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.42, -0.5)
+mesh = SubResource("BoxMesh_1")
+
+[node name="CabGlass" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.52, -0.5)
+mesh = SubResource("BoxMesh_2")
+
+[node name="Hitch" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -2.35)
+mesh = SubResource("BoxMesh_3")
+
+[node name="Wheel0" type="MeshInstance3D" parent="."]
+transform = Transform3D(6.12323e-17, -1, 0, 1, 6.12323e-17, 0, 0, 0, 1, -1, 0.38, -1.4)
+mesh = SubResource("CylinderMesh_4")
+
+[node name="Wheel1" type="MeshInstance3D" parent="."]
+transform = Transform3D(6.12323e-17, -1, 0, 1, 6.12323e-17, 0, 0, 0, 1, 1, 0.38, -1.4)
+mesh = SubResource("CylinderMesh_5")
+
+[node name="Wheel2" type="MeshInstance3D" parent="."]
+transform = Transform3D(6.12323e-17, -1, 0, 1, 6.12323e-17, 0, 0, 0, 1, -1, 0.38, 1.4)
+mesh = SubResource("CylinderMesh_6")
+
+[node name="Wheel3" type="MeshInstance3D" parent="."]
+transform = Transform3D(6.12323e-17, -1, 0, 1, 6.12323e-17, 0, 0, 0, 1, 1, 0.38, 1.4)
+mesh = SubResource("CylinderMesh_7")
