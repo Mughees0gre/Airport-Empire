@@ -13,6 +13,7 @@ extends SceneTree
 ## world with [SampleAirport] and drives the public API only.
 
 const GateStateScript = preload("res://scripts/world/gate_state.gd")
+const HudFormatterScript = preload("res://scripts/world/hud_formatter.gd")
 const LayoutScript = preload("res://data/world/airport_layout.gd")
 const LandRegistryScript = preload("res://scripts/world/land_registry.gd")
 const RunwayStateScript = preload("res://scripts/world/runway_state.gd")
@@ -29,6 +30,7 @@ func _init() -> void:
 	_print_airport(world.state)
 	_print_parcels(world.registry)
 	_print_layout(world)
+	_print_hud_formatting(world)
 	_print_selection(world)
 	_print_purchase_flow(world)
 	_print_boundary()
@@ -149,6 +151,31 @@ func _inside(centre: Vector3, footprint: Vector2, parcel: Variant) -> bool:
 		and centre.z - half.y >= parcel_centre.y - parcel_half.y - 0.001
 		and centre.z + half.y <= parcel_centre.y + parcel_half.y + 0.001
 	)
+
+
+func _print_hud_formatting(world: Variant) -> void:
+	print("-- HUD formatting (read-only helpers) ----------------------------")
+	var money: Dictionary = HudFormatterScript.money_values(world.state)
+	print(
+		"   money ............ %s, %s, net %s"
+		% [String(money["balance_label"]), String(money["total_income_label"]), String(money["net"])]
+	)
+	var gates: Dictionary = HudFormatterScript.gate_values(world.state)
+	print(
+		"   gates ............ %s (%s)"
+		% [String(gates["label"]), String(gates["detail_label"])]
+	)
+	var flights: Dictionary = HudFormatterScript.flight_values(world.state)
+	print(
+		"   flights .......... %s, %s"
+		% [String(flights["active_label"]), String(flights["passenger_label"])]
+	)
+	var parcels: Dictionary = HudFormatterScript.parcel_values(world.registry)
+	print(
+		"   parcels .......... %s, %s"
+		% [String(parcels["level_label"]), String(parcels["owned_label"])]
+	)
+	print("")
 
 
 func _print_selection(world: Variant) -> void:

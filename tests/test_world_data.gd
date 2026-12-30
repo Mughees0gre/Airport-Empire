@@ -21,6 +21,7 @@ extends SceneTree
 
 const AirportStateScript = preload("res://scripts/world/airport_state.gd")
 const GateStateScript = preload("res://scripts/world/gate_state.gd")
+const HudFormatterScript = preload("res://scripts/world/hud_formatter.gd")
 const LandParcelScript = preload("res://scripts/world/land_parcel.gd")
 const LandRegistryScript = preload("res://scripts/world/land_registry.gd")
 const LayoutScript = preload("res://data/world/airport_layout.gd")
@@ -28,7 +29,7 @@ const RunwayStateScript = preload("res://scripts/world/runway_state.gd")
 const SampleAirportScript = preload("res://scripts/world/sample_airport.gd")
 
 ## Number of cases [_init] registers. A short run is a failure.
-const EXPECTED_CASES: int = 25
+const EXPECTED_CASES: int = 26
 
 var _checks: int = 0
 var _failures: int = 0
@@ -77,6 +78,7 @@ func _init() -> void:
 	_run_case("data consistency", _case_data_consistency)
 	_run_case("expansion level tracks ownership", _case_expansion_level_tracking)
 	_run_case("summary counters", _case_summary_counters)
+	_run_case("hud formatter", _case_hud_formatter)
 
 	_report()
 	quit(_exit_code())
@@ -922,6 +924,85 @@ func _check(condition: bool, message: String) -> void:
 
 func _check_equal(actual: Variant, expected: Variant, message: String) -> void:
 	_check(actual == expected, "%s (expected %s, got %s)" % [message, str(expected), str(actual)])
+
+
+func _case_hud_formatter() -> void:
+	# Primitives.
+	_check_equal(HudFormatterScript.format_number(0), "0", "zero")
+	_check_equal(HudFormatterScript.format_number(5), "5", "single digit")
+	_check_equal(HudFormatterScript.format_number(999), "999", "three digits")
+	_check_equal(HudFormatterScript.format_number(1000), "1,000", "four digits")
+	_check_equal(HudFormatterScript.format_number(24500), "24,500", "five digits")
+	_check_equal(HudFormatterScript.format_number(1234567), "1,234,567", "seven digits")
+	_check_equal(HudFormatterScript.format_number(-800), "-800", "negative number")
+	_check_equal(HudFormatterScript.format_money(24500), "24,500", "money uses grouping")
+	_check_equal(HudFormatterScript.format_signed_number(1200), "+1,200", "positive is signed")
+	_check_equal(HudFormatterScript.format_signed_number(-800), "-800", "negative keeps its sign")
+	_check_equal(HudFormatterScript.format_signed_number(0), "0", "zero has no sign")
+	_check_equal(HudFormatterScript.format_count(0, "gate"), "0 gates", "zero is plural")
+	_check_equal(HudFormatterScript.format_count(1, "gate"), "1 gate", "one is singular")
+	_check_equal(HudFormatterScript.format_count(3, "flight"), "3 flights", "plural adds s")
+	_check_equal(
+		HudFormatterScript.format_count(2, "parcel", "parcels"), "2 parcels", "explicit plural"
+	)
+
+	var world = _make_world()
+	var state = world.state
+
+	var money: Dictionary = HudFormatterScript.money_values(state)
+	_check_equal(String(money["balance"]), "24,500", "formatted balance")
+	_check_equal(String(money["balance_label"]), "24,500 credits", "balance label")
+	_check_equal(String(money["total_income"]), "86,300", "formatted income")
+	_check_equal(String(money["total_income_label"]), "86,300 earned", "income label")
+	_check_equal(String(money["total_expenses"]), "61,800", "formatted expenses")
+	_check_equal(String(money["total_expenses_label"]), "61,800 spent", "expenses label")
+	_check_equal(String(money["net"]), "+24,500", "net carries its sign")
+	_check(not bool(money["net_is_negative"]), "the sample airport is in surplus")
+
+	var gates: Dictionary = HudFormatterScript.gate_values(state)
+	_check_equal(String(gates["total"]), "6", "gate total")
+	_check_equal(String(gates["working"]), "2", "working gates")
+	_check_equal(String(gates["free"]), "0", "free gates")
+	_check_equal(String(gates["occupied"]), "2", "occupied gates")
+	_check_equal(String(gates["locked"]), "4", "locked gates")
+	_check_equal(String(gates["label"]), "2 of 6 gates working", "gate label")
+	_check_equal(String(gates["detail_label"]), "0 free, 2 occupied, 4 locked", "gate detail")
+
+	var flights: Dictionary = HudFormatterScript.flight_values(state)
+	_check_equal(String(flights["active"]), "3", "active flights")
+	_check_equal(String(flights["active_label"]), "3 flights active", "flight label")
+	_check_equal(String(flights["passengers"]), "1,480", "passenger count is grouped")
+	_check_equal(String(flights["passenger_label"]), "1,480 passengers", "passenger label")
+
+	var parcels: Dictionary = HudFormatterScript.parcel_values(world.registry)
+	_check_equal(String(parcels["total"]), "7", "parcel total")
+	_check_equal(String(parcels["owned"]), "2", "owned parcels")
+	_check_equal(String(parcels["available"]), "3", "parcels on offer")
+	_check_equal(String(parcels["locked"]), "5", "parcels not owned")
+	_check_equal(String(parcels["level"]), "2", "expansion level")
+	_check_equal(String(parcels["level_label"]), "Expansion level 2", "level label")
+	_check_equal(String(parcels["owned_label"]), "2 of 7 parcels owned", "owned label")
+	_check_equal(String(parcels["available_value"]), "25,700", "value of land on offer")
+
+	# A deficit reads as a negative net.
+	var deficit_state = SampleAirportScript.build_state()
+	deficit_state.set_financials(100, 50, 150)
+	var deficit: Dictionary = HudFormatterScript.money_values(deficit_state)
+	_check_equal(String(deficit["net"]), "-100", "deficit is negative")
+	_check(bool(deficit["net_is_negative"]), "deficit flag is set")
+	_check_equal(String(deficit["balance"]), "100", "no separator under a thousand")
+
+	# Formatting is read-only.
+	var balance_before: int = state.balance
+	var owned_before: int = world.registry.owned_count()
+	var level_before: int = world.registry.expansion_level()
+	HudFormatterScript.money_values(state)
+	HudFormatterScript.gate_values(state)
+	HudFormatterScript.flight_values(state)
+	HudFormatterScript.parcel_values(world.registry)
+	_check_equal(state.balance, balance_before, "formatting changed no money")
+	_check_equal(world.registry.owned_count(), owned_before, "formatting changed no ownership")
+	_check_equal(world.registry.expansion_level(), level_before, "formatting changed no level")
 
 
 func _report() -> void:
