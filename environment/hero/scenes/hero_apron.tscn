@@ -14,7 +14,7 @@
 
 [sub_resource type="BoxMesh" id="sub1"]
 material = ExtResource("ext1")
-size = Vector3(150, 0.18, 58)
+size = Vector3(150, 0.18, 70)
 
 [sub_resource type="BoxMesh" id="subu1"]
 material = ExtResource("ext2")
@@ -157,7 +157,7 @@ buffer = PackedFloat32Array(0, 0, 0.6, -57.5, 0, 1.5, 0, 0.93, -1.1, 0, 0, 19.1,
 [node name="HeroApron" type="Node3D"]
 
 [node name="Slab" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 6)
 mesh = SubResource("sub1")
 
 [node name="MM_concrete_dark_BoxMesh_13_1" type="MultiMeshInstance3D" parent="."]
